@@ -653,6 +653,16 @@ body.anki-page .ak-inner{max-width:var(--w);margin:0 auto;padding-bottom:120px}
 <style id="absTipSideCss">
 .celltip{pointer-events:none!important}
 </style>
+<style id="absSwipeMenuCss">
+/* swiping the drawer open must never scroll the page sideways, and on a phone the drawer is one column */
+html,body{overscroll-behavior-x:none}
+@media (max-width:980px){
+ body.nav #side{display:flex!important;flex-direction:column!important;gap:12px}
+ body.nav #side > *{width:100%!important;max-width:100%!important;flex:0 0 auto;min-width:0}
+ body.nav #side .tools{grid-template-columns:1fr!important}
+ body.nav #side .gh,body.nav #side button,body.nav #side label{white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:none}
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -2796,12 +2806,12 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
     doc.setFillColor(ACC2[0],ACC2[1],ACC2[2]); doc.rect(0,96,210,2.5,'F');
     doc.setTextColor(255,255,255); doc.setFont('times','bold'); doc.setFontSize(30);
     doc.text('Absalam',M,38);
-    doc.setFont('times','normal'); doc.setFontSize(12); doc.setTextColor(205,232,232);
+    doc.setFont('helvetica','normal'); doc.setFontSize(12); doc.setTextColor(205,232,232);
     doc.text('DIG 206  \u00b7  MCQ PRACTICE SHEET',M,49);
     doc.setFont('times','bold'); doc.setFontSize(15); doc.setTextColor(255,255,255);
     doc.text(doc.splitTextToSize(lab,W),M,68);
-    doc.setFont('times','normal'); doc.setFontSize(9.5); doc.setTextColor(200,228,228);
-    doc.text(list.length+' questions  \u00b7  '+when.toLocaleDateString(),M,86);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(200,228,228);
+    doc.text(list.length+' questions  \u00b7  '+(when.getFullYear()+'-'+('0'+(when.getMonth()+1)).slice(-2)+'-'+('0'+when.getDate()).slice(-2)),M,86);
 
     /* contents: how this set breaks down by topic (max two lines) */
     try {
@@ -2809,7 +2819,7 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
       list.forEach(function (q) { var k = q.topic || 'Other'; if (!_c[k]) { _c[k] = 0; _ord.push(k); } _c[k]++; });
       if (_ord.length > 1) {                       /* only worth listing when the export spans several topics */
         var _cs = _ord.map(function (k) { return k + ' ' + _c[k]; }).join('   \u00b7   ');
-        doc.setFont('times','italic'); doc.setFontSize(8.4); setC(MUT);
+        doc.setFont('helvetica','italic'); doc.setFontSize(8.4); setC(MUT);
         var _ln = doc.splitTextToSize(_cs, W);
         var _y = 92.5;
         _ln.slice(0, 2).forEach(function (l) { doc.text(l, M, _y); _y += 4.0; });
@@ -2823,7 +2833,7 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
     doc.roundedRect(M,by,W,40,3,3,'S');
     doc.setFont('times','bold'); doc.setFontSize(9.5); setC(INK);
     doc.text('How to use this sheet',M+6,by+8);
-    doc.setFont('times','normal'); doc.setFontSize(8.7); setC(MUT);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.7); setC(MUT);
     var notes=[
       'Questions are printed WITHOUT the answers marked \u2014 attempt them first.',
       'The answer key, the explanation and the refutation of every option are at the back.',
@@ -2832,14 +2842,14 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
     var ny=by+15.5;
     notes.forEach(function(t){ var ls=doc.splitTextToSize('\u2022  '+t,W-12); doc.text(ls,M+6,ny); ny+=ls.length*4.2+1; });
     doc.setFontSize(7.4);
-    doc.text('Source: Department Book 206  \u00b7  generated '+when.toLocaleString(),M,by+36);
+    doc.text('Source: Department Book 206  \u00b7  generated '+(function(d){var p=function(n){return (n<10?'0':'')+n;};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());})(when),M,by+36);
 
     /* ---------------- running header ---------------- */
     function header(){
       doc.setFillColor(ACC[0],ACC[1],ACC[2]); doc.rect(0,0,210,12,'F');
       doc.setTextColor(255,255,255); doc.setFont('times','bold'); doc.setFontSize(8.6);
       doc.text('ABSALAM  \u00b7  DIG 206',M,7.8);
-      doc.setFont('times','normal'); doc.setFontSize(7.6);
+      doc.setFont('helvetica','normal'); doc.setFontSize(7.6);
       doc.text(String(doc.splitTextToSize(lab,120)[0]||''),210-M,7.8,{align:'right'});
     }
 
@@ -2852,7 +2862,7 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
       var q=list[i];
       doc.setFont('times','bold'); doc.setFontSize(11.2);
       var stem=doc.splitTextToSize(pdfSafe(q.stem),W-16);
-      doc.setFont('times','normal'); doc.setFontSize(10);
+      doc.setFont('helvetica','normal'); doc.setFontSize(10);
       var opts=(q.options||[]).map(function(o,ix){ return doc.splitTextToSize(L[ix]+')  '+pdfSafe(o),W-24); });
       var optH=0; opts.forEach(function(o){ optH+=o.length*4.1+2.6; });
       var tl=tagLine(q); doc.setFontSize(7.6);
@@ -2870,9 +2880,22 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
       doc.setFont('times','bold'); doc.setFontSize(11.2); setC(INK);
       doc.text(stem,M+15,top+8.6);
       y=top+8.6+stem.length*4.8+1.4;
-      opts.forEach(function(o){ doc.setFont('times','normal'); doc.setFontSize(10); setC(INK); doc.text(o,M+17,y); y+=o.length*4.1+2.6; });
+      opts.forEach(function(o,oi){
+        /* each choice sits in a soft box with its letter chip, like the app card */
+        var bh=o.length*4.1+1.1;
+        doc.setFillColor(CHIP[0],CHIP[1],CHIP[2]);
+        doc.roundedRect(M+14.4,y-3.5,W-15.4,bh,1.8,1.8,'F');
+        doc.setFillColor(ACC[0],ACC[1],ACC[2]);
+        doc.roundedRect(M+15.8,y-2.9,4.6,3.6,1.0,1.0,'F');
+        doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(6.6);
+        doc.text(L[oi],M+18.1,y-0.4,{align:'center'});
+        doc.setFont('helvetica','normal'); doc.setFontSize(10); setC(INK);
+        var first=o[0]||'';
+        first=first.slice(0,3)===L[oi]+') '?first.slice(3):first;      /* the chip already shows the letter */
+        doc.text(o[0]===first?o:[first].concat(o.slice(1)),M+22.4,y); y+=o.length*4.1+2.6;
+      });
       if(tags.length){
-        y+=0.6; doc.setFont('times','italic'); doc.setFontSize(7.6);
+        y+=0.6; doc.setFont('helvetica','italic'); doc.setFontSize(7.6);
         var tw0=doc.getTextWidth(String(tags[0]||''))+7;
         doc.setFillColor(CHIP[0],CHIP[1],CHIP[2]);
         doc.roundedRect(M+3.6,y-3.2,Math.min(tw0,W-8),4.9,2.4,2.4,'F');
@@ -2907,7 +2930,7 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
       y+=4.6;
     }
     y+=2.4;
-    doc.setFont('times','normal'); doc.setFontSize(8); setC(MUT);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8); setC(MUT);
     doc.text('Each item below repeats the key, explains the correct option and why the others fail.',M,y); y+=7;
 
     function need(h){ if(y+h>276){ doc.addPage(); header(); y=24; } }
@@ -2922,7 +2945,7 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
       doc.text(hl,M,y); y+=hl.length*4.4+1.2;
 
       if(qq.why){
-        doc.setFont('times','normal'); doc.setFontSize(9.2); setC(INK);
+        doc.setFont('helvetica','normal'); doc.setFontSize(9.2); setC(INK);
         var wl=doc.splitTextToSize(pdfSafe(String(qq.why)),W-4);
         for(var w1=0;w1<wl.length;w1++){ if(y>273){ doc.addPage(); header(); y=24; } doc.text(wl[w1],M,y); y+=3.9; }
         y+=1.4;
@@ -2935,10 +2958,10 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
         doc.text('Why the other options fail',M,y,{charSpace:0.2}); y+=3.8;
         for(var k2=0;k2<keys.length;k2++){
           var idx=Number(keys[k2]);
-          var line='\u2717  '+L[idx]+')  '+pdfSafe(String(wr[keys[k2]]));
+          var line='\u00d7  '+L[idx]+')  '+pdfSafe(String(wr[keys[k2]]));
           var ll=doc.splitTextToSize(line,W-4);
           if(y+ll.length*3.8>273){ doc.addPage(); header(); y=24; }
-          doc.setFont('times','normal'); doc.setFontSize(8.9); setC(INK);
+          doc.setFont('helvetica','normal'); doc.setFontSize(8.9); setC(INK);
           doc.text(ll,M+3,y); y+=ll.length*3.8+0.8;
         }
         y+=1.2;
@@ -2947,7 +2970,7 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
       if(tl2){
         var tgl=doc.splitTextToSize(tl2,W-4);
         if(y+tgl.length*3.6>273){ doc.addPage(); header(); y=24; }
-        doc.setFont('times','italic'); doc.setFontSize(7.3); setC(MUT);
+        doc.setFont('helvetica','italic'); doc.setFontSize(7.3); setC(MUT);
         doc.text(tgl,M,y); y+=tgl.length*3.6;
       }
       y+=3.4;
@@ -2959,7 +2982,7 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
     var total=doc.internal.getNumberOfPages();
     for(var p2=2;p2<=total;p2++){
       doc.setPage(p2);
-      doc.setFont('times','normal'); doc.setFontSize(7.2); setC(MUT);
+      doc.setFont('helvetica','normal'); doc.setFontSize(7.2); setC(MUT);
       doc.text('Absalam  \u00b7  DIG 206',M,292);
       doc.text('page '+p2+' of '+total,210-M,292,{align:'right'});
     }
@@ -4570,6 +4593,29 @@ body.absFs #absToast{bottom:calc(26px + var(--abs-safe-bottom))!important}
    }).catch(function(){});
   }catch(e){}
  },6000); });
+})();
+</script>
+<script id="absSwipeMenuJs">
+(function(){'use strict';
+ var sx=0, sy=0, tracking=false, wasOpen=false;
+ function navOpen(){ return document.body.classList.contains('nav'); }
+ function fire(v){ try{ if(typeof toggleMenu==='function') toggleMenu(v); }catch(e){} }
+ document.addEventListener('touchstart',function(e){
+  if(e.touches.length!==1) return;
+  var t=e.touches[0], side=document.getElementById('side');
+  wasOpen=navOpen(); sx=t.clientX; sy=t.clientY;
+  if(wasOpen){ var r=side?side.getBoundingClientRect():null; tracking=!!(r && t.clientX <= r.right+16); }
+  else { tracking = t.clientX <= 36; }          /* open only from the left edge */
+ },{passive:true});
+ document.addEventListener('touchmove',function(e){
+  if(!tracking||e.touches.length!==1) return;
+  var t=e.touches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+  if(Math.abs(dy)>Math.abs(dx)){ tracking=false; return; }   /* vertical scroll wins */
+  if(!wasOpen && dx>52){ tracking=false; fire(true); }
+  else if(wasOpen && dx<-52){ tracking=false; fire(false); }
+ },{passive:true});
+ document.addEventListener('touchend',function(){ tracking=false; },{passive:true});
+ document.addEventListener('touchcancel',function(){ tracking=false; },{passive:true});
 })();
 </script>
 </body>

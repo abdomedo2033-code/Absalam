@@ -759,6 +759,9 @@ const ANATOMY ={"title":"Anatomy","parts":[{"title":"Anterior abdominal wall","g
       window.__absBackend = be;
       if (!this.initData) { try { window.__absSyncInfo = { reason: 'no_initdata' }; } catch (e) {} }
       if (be && this.initData) {
+        /* push this device's answers first, so /me reflects them and the two
+           devices converge instead of each keeping its own version */
+        try { await this.flushAnswers(); } catch (e) {}
         try {
           const r = await fetch(be + '/me', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: this.initData }) });
           const j = await r.json();
@@ -766,9 +769,27 @@ const ANATOMY ={"title":"Anatomy","parts":[{"title":"Anterior abdominal wall","g
           if (j && j.ok && j.data) {
             this.progress = { score: j.data.score || 0, answers: j.data.answers || {}, bookmarks: j.data.bookmarks || {} };
             this._fromWorker = true;
-            if (j.data.streak) window.__absRemoteStreak = j.data.streak;
+            if (j.data.streak) { window.__absRemoteStreak = j.data.streak;
+              /* was only stored, never applied: the streak never crossed devices */
+              try { var _ls2 = loadStreak(), _rs3 = j.data.streak;
+                if (_rs3 && (+_rs3.n || 0) > (+_ls2.n || 0)) { saveStreak(_rs3); }
+              } catch (e) {} }
             if (j.data.srs) window.__absRemoteSrs = j.data.srs;
             if (j.data.free) window.__absFreeSeen = Object.keys(j.data.free);
+            try{ window.__absFreeReady=true; }catch(e){}
+            try{ if (j.data.pass && window.__absSetPass) window.__absSetPass(j.data.pass); }catch(e){}
+            /* a reset on another device must not be undone by this device's stale copy */
+            try {
+              var _ra = Number(j.data.resetAt) || 0, _la = Number(ld('dig_mcq_resetAt_v1', 0)) || 0;
+              if (_ra && _ra > _la) {
+                ['dig_mcq_res_v1','dig_mcq_picked_v1','dig_mcq_at_v1','dig_mcq_bookmarks_v1',
+                 'absalam_progress_' + this.user.id].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+                try { this._queue = []; this._saveQueue(); } catch (e) {}
+                sv('dig_mcq_resetAt_v1', _ra);
+                if (!sessionStorage.getItem('abs_rs_' + _ra)) { sessionStorage.setItem('abs_rs_' + _ra, '1');
+                  setTimeout(function () { location.reload(); }, 400); }
+              }
+            } catch (e) {}
             /* ---- cross-device merge: Anki scheduling (import-only, never overwrite) ---- */
             try {
               var _rs = j.data.srs || {}, _SK = 'absalam_srs_v1', _imp = 0;
@@ -781,6 +802,17 @@ const ANATOMY ={"title":"Anatomy","parts":[{"title":"Anterior abdominal wall","g
                 if (!(cardId in _loc) && rec && typeof rec === 'object') { _loc[cardId] = rec; _imp++; }
               });
               if (_imp) { try { localStorage.setItem(_SK, JSON.stringify(_loc)); } catch (e) {} }
+              /* SRS used to be import-only, so a card scheduled on phone never reached
+                 the laptop. Push the merged map back (the endpoint replaces the map,
+                 so we send the union, never a partial one). */
+              var self_ = this;
+              try {
+                var _extra = Object.keys(_loc).filter(function (k) { return !(k in _rs); });
+                if (_extra.length && self_.initData) {
+                  fetch(be + '/srs', { method: 'POST', headers: { 'content-type': 'application/json' },
+                    body: JSON.stringify({ initData: self_.initData, map: _loc }) });
+                }
+              } catch (e) {}
             } catch (e) {}
             /* ---- cross-device merge: bookmarks (true / {on:false} tombstones) ---- */
             try {
@@ -793,29 +825,48 @@ const ANATOMY ={"title":"Anatomy","parts":[{"title":"Anterior abdominal wall","g
                 if (on && !_set[qid]) { _set[qid] = 1; _ch++; }
                 else if (!on && _set[qid]) { delete _set[qid]; _ch++; }
               });
+              /* a bookmark deleted on another device must go away here as well.
+                 ones still waiting to be pushed are protected by bmpend. */
+              try {
+                var _pb = ld('dig_mcq_bmpend_v1', {}) || {};
+                Object.keys(_bm).forEach(function (qid) { if (_pb[qid]) delete _pb[qid]; });
+                Object.keys(_set).forEach(function (qid) { if (!(qid in _bm) && !_pb[qid]) { delete _set[qid]; _ch++; } });
+                sv('dig_mcq_bmpend_v1', _pb);
+              } catch (e) {}
               if (_ch) { try { localStorage.setItem(_BKK, JSON.stringify(Object.keys(_set))); } catch (e) {} }
             } catch (e) {}
             /* ---- cross-device merge: answers saved by another device ---- */
+            var self2 = this;
             try {
               var _ans = j.data.answers || {}, _RK = 'dig_mcq_res_v1', _PK2 = 'dig_mcq_picked_v1';
               var _res = {}; try { _res = JSON.parse(localStorage.getItem(_RK) || '{}') || {}; } catch (e) {}
               var _pick = {}; try { _pick = JSON.parse(localStorage.getItem(_PK2) || '{}') || {}; } catch (e) {}
+              var _at = {}; try { _at = JSON.parse(localStorage.getItem('dig_mcq_at_v1') || '{}') || {}; } catch (e) {}
               var _added = 0;
+              /* answers still queued on this device are newer than the server's copy — keep ours.
+                 everything else takes the server value, so both devices end up identical. */
+              var _pend = {}; ((self2 && self2._queue) || []).forEach(function (it) { if (it && it.q) _pend[it.q] = 1; });
               Object.keys(_ans).forEach(function (qid) {
                 var a = _ans[qid] || {};
                 var v = a.correct ? 1 : 0;
-                if (!(qid in _res)) { _res[qid] = v; _added++; }
-                if (a.selected != null && !(qid in _pick)) _pick[qid] = +a.selected;
+                if (_pend[qid]) return;
+                var _srvAt = Number(a.at) || 0, _locAt = Number(_at[qid]) || 0;
+                if (qid in _res && _srvAt && _locAt && _srvAt < _locAt) return;   /* ours is newer */
+                if (!(qid in _res) || _res[qid] !== v) { _res[qid] = v; _added++; }
+                if (a.selected != null) _pick[qid] = +a.selected;
+                if (_srvAt) _at[qid] = _srvAt;
               });
               if (_added) {
                 try { localStorage.setItem(_RK, JSON.stringify(_res)); } catch (e) {}
                 try { localStorage.setItem(_PK2, JSON.stringify(_pick)); } catch (e) {}
+                try { localStorage.setItem('dig_mcq_at_v1', JSON.stringify(_at)); } catch (e) {}
                 if (!sessionStorage.getItem('abs_merged')) {
                   sessionStorage.setItem('abs_merged', '1');
                   setTimeout(function () { location.reload(); }, 400);   /* one reload so counters/cells match */
                 }
               }
             } catch (e) {}
+            try{ window.__absMerged=1; }catch(e){}
             try{ window.__absSyncInfo={fromWorker:true,answers:Object.keys(this.progress.answers||{}).length,srs:Object.keys(j.data.srs||{}).length,initData:!!this.initData,uid:this.user.id}; }catch(e){}
             localStorage.setItem("absalam_progress_" + this.user.id, JSON.stringify(this.progress));
           }
@@ -869,15 +920,15 @@ const ANATOMY ={"title":"Anatomy","parts":[{"title":"Anterior abdominal wall","g
     },
 
     _queue: [],
-    _saveQueue() { try { localStorage.setItem('dig_mcq_pending_answers_v1', JSON.stringify(this._queue.slice(-400))); } catch (e) {} },
-    _pushQueue(qid, chosen, rev) { this._queue.push({ q: qid, c: chosen, r: rev ? 1 : 0 }); this._saveQueue(); },
+    _saveQueue() { try { localStorage.setItem('dig_mcq_pending_answers_v1', JSON.stringify(this._queue.slice(-2000))); } catch (e) {} },
+    _pushQueue(qid, chosen, rev) { this._queue.push({ q: qid, c: chosen, r: rev ? 1 : 0, t: Date.now() }); this._saveQueue(); },
     async flushAnswers() {
       const be = window.__absBackend || 'https://absalam-bot.abdomedo2033.workers.dev';
       if (!be || !this.initData || !this._queue || !this._queue.length) return;
-      for (let i = 0; i < 40 && this._queue.length; i++) {
+      for (let i = 0; i < 120 && this._queue.length; i++)   /* worker rate limit is 120/min */ {
         const it = this._queue[0];
         try {
-          const r = await fetch(be + '/answer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: this.initData, q: it.q, chosen: it.c, rev: it.r || 0 }) });
+          const r = await fetch(be + '/answer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: this.initData, q: it.q, chosen: it.c, rev: it.r || 0, t: it.t || 0 }) });
           const j = await r.json();
           if (j && (j.ok || j.dup)) { this._queue.shift(); this._saveQueue(); continue; }
           if (j && j.error === 'unknown_q') { this._queue.shift(); this._saveQueue(); continue; }
@@ -890,7 +941,7 @@ const ANATOMY ={"title":"Anatomy","parts":[{"title":"Anterior abdominal wall","g
       if (!this.user) return;
       const prev = this.progress.answers[questionId];
       if (!prev && isCorrect && !noScore) this.progress.score += 1;
-      this.progress.answers[questionId] = { selected: selectedIndex, correct: isCorrect };
+      this.progress.answers[questionId] = { selected: selectedIndex, correct: isCorrect, at: Date.now() };
       localStorage.setItem("absalam_progress_" + this.user.id, JSON.stringify(this.progress));
 
       /* score is owned by the worker; fall back to a direct write if it is not configured */
@@ -925,6 +976,11 @@ const ANATOMY ={"title":"Anatomy","parts":[{"title":"Anterior abdominal wall","g
       }
     },
     async toggleBookmark(questionId, isBookmarked) {
+    /* remember it until the server shows the change, so the merge cannot
+       resurrect a bookmark you just removed (or drop one you just made) */
+    try { var _pbv = ld('dig_mcq_bmpend_v1', {}) || {};
+      if (isBookmarked) _pbv[questionId] = 1; else delete _pbv[questionId];
+      sv('dig_mcq_bmpend_v1', _pbv); } catch (e) {}
       if (!this.user) return;
       if (isBookmarked) this.progress.bookmarks[questionId] = true;
       else delete this.progress.bookmarks[questionId];
@@ -1809,7 +1865,7 @@ function grade(el,q,i){
    try{ if(window.AbsalamDB&&AbsalamDB.progress) AbsalamDB.progress.score=(AbsalamDB.progress.score||0)+1; }catch(e){}
   }
  }
- if(!(q.num in res)){res[q.num]=i===q.answer?1:0;sv(RK,res)}seen(q.num);
+ if(!(q.num in res)){res[q.num]=i===q.answer?1:0;sv(RK,res);try{var _AT0=ld('dig_mcq_at_v1',{});if(!_AT0[q.num]){_AT0[q.num]=Date.now();sv('dig_mcq_at_v1',_AT0)}}catch(e){}}seen(q.num);
  try{if(window.AbsalamDB)AbsalamDB.saveAnswer(q.num,i,i===q.answer,_rev)}catch(e){}
  try{if(window.AbsalamDB&&AbsalamDB.recordAnswer&&!_rev)AbsalamDB.recordAnswer(q.num,i,i===q.answer)}catch(e){}
  try{if(window.__absCrowd)window.__absCrowd(el,q,i)}catch(e){}
@@ -2265,6 +2321,9 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorag
 var mem=0; /* in-memory fallback if storage is blocked */
 function passUntil(){return Math.max(mem,+ls(PK)||0)}
 function passOn(){return Date.now()<passUntil()}
+/* the reward time is server-owned; apply what /me returns so a pass granted on
+   another device (or while this app was closed) is honoured here too */
+window.__absSetPass=function(v){try{var t=Number(v)||0;if(t>passUntil()){mem=t;ls(PK,String(t));}}catch(e){}};
 function grant(min){mem=Date.now()+min*60000;ls(PK,String(mem));toast('Explanations unlocked for '+(min>=60?Math.round(min/60)+(min>=120?' hours':' hour'):min+' min'))}
 var tt;function toast(t){var e=document.getElementById('absToast');if(!e){e=document.createElement('div');e.id='absToast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('on')},3200)}
 
@@ -2622,6 +2681,23 @@ function showGate(el,q){
  if(el.querySelector('.adgate'))return;
  var g=document.createElement('div');g.className='adgate';
  g.innerHTML='<div class="hd"><b>🔒 Unlock explanations</b><i class="free">'+freeLeft()+' of '+FREE_N+' free left</i></div><div class="row"><button class="btn pri" data-g="ad"><span>🎬 Watch ad</span><em>'+AD_MIN+' min</em></button><button class="btn" data-g="pop"><span>⚡ Quick unlock</span><em>1 hour</em></button><button class="btn" data-g="share"><span>🎁 Share</span><em>up to 3 days</em></button><button class="btn" data-g="x"><span>Cancel</span><em>later</em></button></div><div class="ads-st"></div><div class="msg" hidden></div>';
+ /* PROVEN (2026-12-04): Monetag registers no impression at all on Telegram Desktop
+    — the mobile test produced a postback instantly, the desktop test produced none.
+    So the ad button is decorative there: no payment, no reward. Offer Share instead. */
+ try{
+  var _tgx=window.Telegram&&window.Telegram.WebApp;
+  var _plx=_tgx?String(_tgx.platform||''):'';
+  var _desktop=!_tgx || /^(tdesktop|macos|web|linux|unknown)$/i.test(_plx);
+  if(_desktop){
+   var _ad=g.querySelector('[data-g="ad"]'), _pop=g.querySelector('[data-g="pop"]');
+   if(_ad&&_ad.parentNode) _ad.parentNode.removeChild(_ad);
+   if(_pop&&_pop.parentNode) _pop.parentNode.removeChild(_pop);
+   var _sh=g.querySelector('[data-g="share"]');
+   if(_sh) _sh.classList.add('pri');
+   var _st0=g.querySelector('.ads-st');
+   if(_st0) _st0.textContent='Ads only count in Telegram on a phone \u2014 use Share here.';
+  }
+ }catch(e){}
  try{ var _st=g.querySelector('.ads-st');
   _st.textContent='Ad provider: '+(typeof window[ZONE]==='function'?'ready':'BLOCKED by this browser');
   _st.style.color=(typeof window[ZONE]==='function')?'var(--ok)':'var(--bad)';
@@ -2650,7 +2726,10 @@ function freeSeen(){try{var a=JSON.parse(ls(FREE_K)||'[]');if(!Array.isArray(a))
 function freeAll(){var a=freeSeen();
   try{(window.__absFreeSeen||[]).forEach(function(k){k=String(k);if(/^[QAH]\d{1,4}$/.test(k)&&a.indexOf(k)<0)a.push(k)})}catch(e){}
   return a}
-function freeLeft(){return Math.max(0,FREE_N-freeAll().length)}
+/* the free-explanation count lives on the server. Until /me answers, an empty
+   local list would hand out free unlocks — so report 0 until we know. */
+function freeLeft(){ if(!window.__absFreeReady) return 0; return Math.max(0,FREE_N-freeAll().length) }
+setTimeout(function(){ try{ window.__absFreeReady=true; }catch(e){} },2500);
 window.openEx=function(el,q){
  if(window.AbsalamDB&&AbsalamDB.isVip){closeGate(el);return _openEx.apply(this,arguments)}
  if(el.classList.contains('open')||passOn()){closeGate(el);return _openEx.apply(this,arguments)}
@@ -2679,6 +2758,7 @@ var counted={},n=0,_grade=window.grade;
 if(typeof _grade==='function')window.grade=function(el,q){
  var r=_grade.apply(this,arguments);
  try{if(el.classList.contains('graded')&&q&&!counted[q.num]){counted[q.num]=1;n++;
+  try{window.__inapp={n:n,every:INAPP_EVERY,fires:Math.floor(n/INAPP_EVERY)};}catch(e){}
   if(n%INAPP_EVERY===0&&!(window.AbsalamDB&&AbsalamDB.isVip)&&typeof window[ZONE]==='function')window[ZONE]({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:4,everyPage:false}})}}catch(e){}
  return r;
 };
@@ -2767,6 +2847,9 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
  /* ---------- B. cross-device restore ---------- */
  document.addEventListener('absalam-ready',function(e){
   try{
+   /* the timestamp-aware merge in AbsalamDB.init already ran; this older
+      first-writer-wins copy would fight it, so stand down when it has */
+   if(window.__absMerged){ return; }
    var p=(e.detail&&e.detail.progress)||{};
    var touched=false;
    Object.keys(p.bookmarks||{}).forEach(function(k){ if(!bm.has(k)){ bm.add(k); touched=true; } });

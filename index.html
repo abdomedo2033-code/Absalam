@@ -39,7 +39,7 @@
 })();
 </script>
 <!-- Monetag Telegram Mini App SDK (zone 12344340) -->
-<script src="https://libtl.com/sdk.js" data-zone="12344340" data-sdk="show_12344340"></script>
+<!-- Monetag SDK is loaded once by the injector below (self-hosted first) -->
 
 <meta charset="utf-8">
 <script>window.__absT0=performance.now();</script>
@@ -1829,7 +1829,7 @@ function hideAns(el){ revealedOnce.delete(el.dataset.num);try{localStorage.setIt
 const shown=el=>el.classList.contains('graded')||el.classList.contains('revealed');
 function openEx(el,q){
  const x=el.querySelector('.expl');if(!x.innerHTML)x.innerHTML=expl(q);
- if(!x.querySelector('.exShare')){const b=document.createElement('button');b.type='button';b.className='exShare';b.dataset.q=q.num;b.textContent='Share as picture';x.appendChild(b);}
+ if(!x.querySelector('.exShare')){const b=document.createElement('button');b.type='button';b.className='exShare';b.dataset.q=q.num;b.innerHTML='<span>\uD83D\uDCE4</span><span>Share this explanation</span>';x.insertBefore(b,x.firstChild);}
  el.querySelector('[data-a=exp]').textContent=el.classList.toggle('open')?'Hide explanation':'Explanation';
 }
 function absExShare(q){
@@ -1855,10 +1855,33 @@ function absExShare(q){
  x.fillStyle='#0f766e';x.fillRect(0,0,W,12);
  blocks.forEach(function(b){x.font=b.f;x.fillStyle=b.c;b.ls.forEach(function(ln){x.fillText(ln,PAD,b.top);b.top+=Math.round(px(b.f)*LH);});});
  cv.toBlob(function(blob){ if(!blob) return; var name='dig206-'+q.num+'.png';
-  try{ var file=new File([blob],name,{type:'image/png'});
-   if(navigator.canShare&&navigator.canShare({files:[file]})){ navigator.share({files:[file],title:'DIG 206 \u2014 '+q.num,text:'DIG 206 MCQ explanation'}).catch(function(){}); return; } }catch(e){}
-  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+  var btn=document.querySelector('.exShare[data-q="'+q.num+'"]');
+  function reset(){ if(btn){ btn.disabled=false; btn.innerHTML='<span>\uD83D\uDCE4</span><span>Share this explanation</span>'; } }
+  function local(){ try{ var file=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){ navigator.share({files:[file],title:'DIG 206 \u2014 '+q.num,text:'DIG 206 MCQ explanation'}).catch(function(){}); return; } }catch(e){}
+   var a2=document.createElement('a');a2.href=URL.createObjectURL(blob);a2.download=name;document.body.appendChild(a2);a2.click();
+   setTimeout(function(){URL.revokeObjectURL(a2.href);a2.remove();},1500); }
+  /* inside the Telegram Mini App the reliable route is: bot sends the picture to the chat */
+  var tg=window.Telegram&&window.Telegram.WebApp, be=window.__absBackend;
+  if(tg&&tg.initData&&be&&window.FileReader){
+   var fr=new FileReader();
+   fr.onload=function(){
+    var b64=String(fr.result||'').split(',')[1]||''; if(!b64){ reset(); local(); return; }
+    if(btn){ btn.disabled=true; btn.innerHTML='<span>\u23F3</span><span>Sending to your chat\u2026</span>'; }
+    fetch(be+'/img/send',{method:'POST',headers:{'content-type':'application/json'},
+     body:JSON.stringify({initData:tg.initData,data:b64,caption:'DIG 206 \u00b7 '+q.num+' \u00b7 '+(q.topic||'')})})
+     .then(function(r){return r.json()})
+     .then(function(j){
+      if(j&&j.ok){ if(btn){ btn.innerHTML='<span>\u2705</span><span>Sent to your chat</span>'; } try{toast('Sent to your Telegram chat')}catch(e){} return; }
+      reset();
+      if(j&&j.error==='start_bot'){ try{toast('Open the bot and press Start, then try again')}catch(e){} return; }
+      local();
+     }).catch(function(){ reset(); local(); });
+   };
+   fr.onerror=function(){ reset(); local(); };
+   fr.readAsDataURL(blob); return;
+  }
+  local();
  },'image/png');
 }
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.exShare');if(!b)return;e.preventDefault();e.stopPropagation();try{var qq=(typeof BY!=='undefined'&&BY)?BY[b.dataset.q]:null;if(qq)absExShare(qq);}catch(err){}},true);
@@ -2193,7 +2216,7 @@ var BAN="<script>\n  atOptions = {\n    'key' : 'd9996f324a7c7747f7e81ba003285f9
 var host=null,last=0;
 function frame(kind){var f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-same-origin');f.setAttribute('scrolling','no');f.setAttribute('title','Advertisement');
  if(kind==='b'){f.width=320;f.height=50}else{f.style.width='100%';f.style.maxWidth='320px';f.height=270}
- f._doc='<!doctype html><html><body style="margin:0;display:flex;justify-content:center;background:transparent">'+(kind==='b'?BAN:NAT)+'<style id="absExShareCss">.exShare{display:block;margin:18px 0 4px;padding:11px 16px;border:1.5px solid #0f766e;border-radius:12px;background:#f0fdfa;color:#0f766e;font:600 14px/1.2 system-ui,Arial;cursor:pointer;width:100%;text-align:center}.exShare:active{transform:scale(.985)}</style>
+ f._doc='<!doctype html><html><body style="margin:0;display:flex;justify-content:center;background:transparent">'+(kind==='b'?BAN:NAT)+'<style id="absExShareCss">.exShare{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 14px;padding:13px 16px;border:0;border-radius:14px;background:linear-gradient(180deg,#12857b,#0d635c);color:#fff;font:700 14.5px/1 system-ui,Arial;cursor:pointer;width:100%;box-shadow:0 4px 14px rgba(13,99,92,.28)}.exShare span:first-child{font-size:17px}.exShare:active{transform:scale(.985);filter:brightness(.95)}.exShare[disabled]{opacity:.85}</style>
 </body></html>';return f}
 var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);if(e.target._doc){e.target.srcdoc=e.target._doc;e.target._doc=null}}})},{threshold:0.4}):null;
 function afterAnswer(el){
@@ -2213,7 +2236,7 @@ var _render=window.render;window.render=function(){host=null;return _render.appl
 </script>
 <script id="absMonetagJs">
 (function(){'use strict';
-var BACKEND='https://absalam-bot.abdomedo2033.workers.dev' /* paste your Cloudflare Worker URL here, no trailing slash */,ZONE='show_12344340',BOT='Absalam_bot',AD_MIN=20,SHARE_MIN=1440,INAPP_EVERY=10,PK='dig_mcq_pass_v1';
+var BACKEND='https://absalam-bot.abdomedo2033.workers.dev' /* paste your Cloudflare Worker URL here, no trailing slash */,ZONE='show_12344340',BOT='Absalam_bot',AD_MIN=20,SHARE_MIN=1440,INAPP_EVERY=6,PK='dig_mcq_pass_v1';
 var tg=window.Telegram&&Telegram.WebApp;
 try{if(tg){tg.ready();tg.expand();}}catch(e){}
 
@@ -2245,6 +2268,34 @@ function passOn(){return Date.now()<passUntil()}
 function grant(min){mem=Date.now()+min*60000;ls(PK,String(mem));toast('Explanations unlocked for '+(min>=60?Math.round(min/60)+(min>=120?' hours':' hour'):min+' min'))}
 var tt;function toast(t){var e=document.getElementById('absToast');if(!e){e=document.createElement('div');e.id='absToast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('on')},3200)}
 
+/* ---- Rewarded popup: straight to the offer page, no banner. Optional path. ---- */
+function watchPop(done,fail){
+ if(window.AbsalamDB&&AbsalamDB.isVip){try{done()}catch(e){}return}
+ var f=window[ZONE];
+ if(typeof f!=='function'){ fail('No ad service. Use Share, or ask for VIP.'); return; }
+ var settled=false,t0=Date.now(),visMs=0,lastVis=(document.visibilityState==='visible')?Date.now():0;
+ function onVis(){var n=Date.now();if(document.visibilityState==='visible'){lastVis=n}else if(lastVis){visMs+=n-lastVis;lastVis=0}}
+ try{ document.addEventListener('visibilitychange',onVis); }catch(e){}
+ function fin(okAd,msg){
+  if(settled)return; settled=true;
+  try{ document.removeEventListener('visibilitychange',onVis); }catch(e){}
+  if(lastVis) visMs+=Date.now()-lastVis;
+  var ms=Date.now()-t0;
+  try{ window.__adsLast={kind:'pop',ms:ms,vis:visMs}; }catch(e){}
+  if(!okAd){ fail(msg||'The offer page did not open. Try again, or use Share.'); return; }
+  if(ms<1500){ fail('That closed too fast to count. Keep the offer page open a moment, or use Share.'); return; }
+  try{ window.__adsHow='pop'; }catch(e){}
+  done();
+ }
+ var p;
+ try{ p=f('pop'); }catch(e){ fin(false,'Ad could not start. Use Share, or ask for VIP.'); return; }
+ Promise.resolve(p).then(function(res){
+  var rt=res&&(res.reward_event_type||res.rewardEventType);
+  if(rt==='valued'){ fin(true); return; }
+  fin(false,'No reward for this ad \u2014 Monetag did not confirm it as watched. Try again, or use Share.');
+ }).catch(function(){ fin(false); });
+ setTimeout(function(){ if(!settled) fin(false,'The offer page timed out. Try again, or use Share.'); },120000);
+}
 /* ---- Rewarded interstitial: only ever fired from an explicit tap ---- */
 function watchAd(done,fail){
  if(window.AbsalamDB&&AbsalamDB.isVip){try{done()}catch(e){}return}
@@ -2267,24 +2318,7 @@ function watchAd(done,fail){
  function no(m){ if(settled)return; settled=true; untrack(); fail(m||'Ad could not be shown. Try again, or share the question instead.'); }
 
  /* the server, not the SDK promise, decides whether the view was worth a reward */
- function confirmView(n){
-  if(!(be&&tg&&tg.initData&&rid)){ settled=true; untrack(); try{ window.__adsHow='local'; }catch(e){} done(); return; }   /* no server session: do not punish the user */
-  fetch(be+'/ad/status',{method:'POST',headers:{'content-type':'application/json'},
-   body:JSON.stringify({initData:tg.initData,rid:rid})})
-   .then(function(r){return r.json()})
-   .then(function(j){
-    if(settled)return;
-    if(j&&j.granted){ settled=true; untrack(); try{ window.__adsHow='server'; }catch(e){} done(); return; }
-    if(n>=2){ settled=true; untrack(); try{ window.__adsHow='provisional'; }catch(e){} done(); return; }   /* bridge: postback not wired yet */
-    setTimeout(function(){ confirmView(n+1); },1500);
-   })
-   .catch(function(){
-    if(settled)return;
-    if(n>=2){ settled=true; untrack(); try{ window.__adsHow='provisional'; }catch(e){} done(); return; }
-    setTimeout(function(){ confirmView(n+1); },1500);
-   });
- }
- function absImp(){ try{ if(window.__absImpSent) return; window.__absImpSent=1;
+  function absImp(){ try{ if(window.__absImpSent) return; window.__absImpSent=1;
   fetch(BACKEND+'/ad/imp',{method:'POST',headers:{'content-type':'application/json'},keepalive:true,
    body:JSON.stringify({z:ZONE,how:window.__adsHow||'',vis:window.__adsVisible||0,t:Date.now()})}).catch(function(){});
  }catch(e){} }
@@ -2294,30 +2328,29 @@ function watchAd(done,fail){
   if(lastVis) visMs+=Date.now()-lastVis;
   try{ window.__adsLast=ms; window.__adsVisible=Math.round(visMs);
        window.__adsLastTry={ms:Math.round(ms/100)/10,view:Math.round(visMs/100)/10,confirmed:!!confirmed}; }catch(e){}
-  if(ms<AD_MIN_TOTAL){ untrack(); no('No ad was shown ('+(ms/1000).toFixed(1)+' s). Watch it to the end, or use Share / VIP.'); return; }
-  /* a cancelled browser/app chooser hides the app for a moment but serves no ad: only a
-     real view (>= 5 s away) or an SDK-confirmed "valued" reward is worth paying for */
-  if(!confirmed&&visMs<AD_MIN_VIEW){
-   untrack();
-   no(visMs<800
-     ? 'The ad never opened \u2014 the browser picker was cancelled, so no ad was served and nothing can be unlocked. Tap Watch ad and choose a browser, or use Share / VIP.'
-     : 'The ad ran for only '+(visMs/1000).toFixed(1)+' s. It must stay open at least '+(AD_MIN_VIEW/1000)+' s to count \u2014 or use Share / VIP.');
-   return;
-  }
-  confirmView(0);
+  untrack();
+  /* Monetag rule: reward only when reward_event_type === 'valued'. No time-based gate,
+     no provisional grant, no offline grant. */
+  if(!confirmed){ no('The ad was not confirmed as watched, so no unlock this time. Try again, or use Share / VIP.'); return; }
+  try{ window.__adsHow='valued'; }catch(e){}
+  done();
+  /* fire-and-forget: record it server-side for accounting; never blocks the reward */
+  try{ if(be&&tg&&tg.initData){ fetch(be+'/ad/status',{method:'POST',headers:{'content-type':'application/json'},
+   body:JSON.stringify({initData:tg.initData,rid:rid})}).catch(function(){}); } }catch(e){}
  }
  function launch(){
   var p;
-  try{ p = rid ? f({ymid:uid, requestVar:rid}) : f(); }
+  try{ p = f({ymid:uid, requestVar:'gate'}); }
   catch(e){ var e0='';try{e0=String((e&&(e.message||e))||'').slice(0,120)}catch(_){}
    try{window.__adsLastErr=e0||'threw with no message'}catch(_){}
    no('Ad could not start'+(e0?(': '+e0):'')+'. Use Share, or ask for VIP.'); return; }
   Promise.resolve(p).then(function(res){
    var rt=res&&(res.reward_event_type||res.rewardEventType);
-   if(rt===undefined){ yes(false); return; }
    if(rt==='valued'){ yes(true); return; }
-   try{ window.__adsLastErr='closed early ('+rt+')'; }catch(e){}
-   no('You closed the ad early \u2014 no reward this time. Watch it to the end, or use Share.');
+   if(rt==='non_valued'){ try{ window.__adsLastErr='closed early ('+rt+')'; }catch(e){}
+    no('You closed the ad early \u2014 no reward this time. Watch it to the end, or use Share.'); return; }
+   try{ window.__adsLastErr='unconfirmed ('+rt+')'; }catch(e){}
+   no('The ad could not be confirmed as watched. Try again in a minute, or use Share / VIP.');
   },function(e){
    var why='';try{why=String((e&&(e.message||e.reason||e.error||e))||'').slice(0,120)}catch(_){}
    try{window.__adsLastErr=why||'no reason given'}catch(_){}
@@ -2554,12 +2587,15 @@ function closeGate(el){var g=el.querySelector('.adgate');if(g)g.remove()}
 function showGate(el,q){
  if(el.querySelector('.adgate'))return;
  var g=document.createElement('div');g.className='adgate';
- g.innerHTML='<div class="hd"><b>🔒 Unlock explanations</b><i class="free">'+freeLeft()+' of '+FREE_N+' free left</i></div><div class="row"><button class="btn pri" data-g="ad"><span>🎬 Watch ad</span><em>'+AD_MIN+' min</em></button><button class="btn" data-g="share"><span>🎁 Share</span><em>up to 3 days</em></button><button class="btn" data-g="x"><span>Cancel</span><em>later</em></button></div><div class="ads-st"></div><div class="msg" hidden></div>';
+ g.innerHTML='<div class="hd"><b>🔒 Unlock explanations</b><i class="free">'+freeLeft()+' of '+FREE_N+' free left</i></div><div class="row"><button class="btn pri" data-g="ad"><span>🎬 Watch ad</span><em>'+AD_MIN+' min</em></button><button class="btn" data-g="pop"><span>⚡ Quick unlock</span><em>1 hour</em></button><button class="btn" data-g="share"><span>🎁 Share</span><em>up to 3 days</em></button><button class="btn" data-g="x"><span>Cancel</span><em>later</em></button></div><div class="ads-st"></div><div class="msg" hidden></div>';
  try{ var _st=g.querySelector('.ads-st');
   _st.textContent='Ad provider: '+(typeof window[ZONE]==='function'?'ready':'BLOCKED by this browser');
   _st.style.color=(typeof window[ZONE]==='function')?'var(--ok)':'var(--bad)';
  }catch(e){}
- var anchor=el.querySelector('.expl');anchor.parentNode.insertBefore(g,anchor);
+ try{ var _z=window.__absZone||'show_12344340';
+  if(typeof window[_z]==='function') window[_z]({type:'preload',
+   ymid:(window.AbsalamDB&&AbsalamDB.user&&AbsalamDB.user.id)||'', requestVar:'gate'}); }catch(e){}
+var anchor=el.querySelector('.expl');anchor.parentNode.insertBefore(g,anchor);
  var msg=g.querySelector('.msg');
  function ok(min){grant(min);closeGate(el);_openEx.call(window,el,q)}
  function bad(t){msg.textContent=t;msg.style.color='';msg.hidden=false;g.querySelectorAll('button').forEach(function(b){b.disabled=false})}
@@ -2567,6 +2603,7 @@ function showGate(el,q){
   var b=e.target.closest('button[data-g]');if(!b)return;e.stopPropagation();
   msg.hidden=true;msg.style.color='';g.querySelectorAll('button').forEach(function(x){x.disabled=true});
   if(b.dataset.g==='ad')watchAd(function(){ok(AD_MIN)},bad);
+  else if(b.dataset.g==='pop'){ watchPop(function(){ok(60)},bad); }
   else if(b.dataset.g==='x'){ closeGate(el); }
   else startShare(q,true,function(s,m){if(s==='ok')ok(m||SHARE_MIN);else if(s==='wait'){msg.textContent=m;msg.style.color='var(--mut)';msg.hidden=false;g.querySelectorAll('button').forEach(function(x){x.disabled=false})}else bad(m)});
  });
@@ -2607,7 +2644,7 @@ var counted={},n=0,_grade=window.grade;
 if(typeof _grade==='function')window.grade=function(el,q){
  var r=_grade.apply(this,arguments);
  try{if(el.classList.contains('graded')&&q&&!counted[q.num]){counted[q.num]=1;n++;
-  if(n%INAPP_EVERY===0&&!(window.AbsalamDB&&AbsalamDB.isVip)&&typeof window[ZONE]==='function')window[ZONE]({type:'inApp',inAppSettings:{frequency:1,capping:0.05,interval:30,timeout:3,everyPage:false}})}}catch(e){}
+  if(n%INAPP_EVERY===0&&!(window.AbsalamDB&&AbsalamDB.isVip)&&typeof window[ZONE]==='function')window[ZONE]({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:4,everyPage:false}})}}catch(e){}
  return r;
 };
 })();
@@ -2872,9 +2909,10 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
  function loadJsPDF(cb){
   if(window.jspdf&&window.jspdf.jsPDF)return cb(window.jspdf.jsPDF);
   var urls=[
-   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
-   'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
-   'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'
+   'jspdf.umd.min.js?v=4.2.1',
+   'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js',
+   'https://unpkg.com/jspdf@4.2.1/dist/jspdf.umd.min.js',
+   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
   ];
   var i=0;
   function next(){
@@ -3912,7 +3950,18 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
  function watchAd(ok,fail){ if(window.__absWatchAd) return window.__absWatchAd(ok,fail); ok(); }
  function vip(){ return !!(window.AbsalamDB&&AbsalamDB.isVip); }
 
- /* put our button where the old one was, and hide the old flow */
+ function printNow(){
+ var list=currentList();
+ if(!list.length){ toast('Nothing shown to print'); return; }
+ var crumb=document.getElementById('crumb');
+ var label=(crumb&&crumb.textContent.trim())||(st.subject?String(st.subject):'Selected group');
+ var box=document.getElementById('absPrint');
+ if(!box){ box=document.createElement('div'); box.id='absPrint'; document.body.appendChild(box); }
+ box.innerHTML=buildPrint(list,label);
+ toast('Opening print \u2014 choose "Save as PDF"');
+ setTimeout(function(){ try{ window.print(); }catch(e){ toast('Print is not available in this browser'); } },250);
+}
+/* put our button where the old one was, and hide the old flow */
  var old=document.getElementById('absPdfBtn');
  if(old){
   old.hidden=true;
@@ -3920,6 +3969,17 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
   nb.type='button'; nb.className='btn'; nb.id='absPdfPick';
   nb.textContent='\u21e9 New: choose & export to PDF';
   old.parentNode.insertBefore(nb, old);
+  /* window.print() is a no-op inside the Telegram mobile WebView, so only offer it on desktop */
+  var _tg=window.Telegram&&window.Telegram.WebApp;
+  var _mobile=_tg&&/^(ios|android|android_x)$/i.test(_tg.platform||'');
+  if(!_mobile){
+  var pb=document.createElement('button');
+  pb.type='button'; pb.className='btn'; pb.id='absPrintBtn';
+  pb.textContent='\uD83D\uDDA8 Print / Save as PDF';
+  pb.title='Prints the questions currently shown using your browser \u2014 best quality, selectable text';
+  pb.addEventListener('click', printNow);
+  old.parentNode.insertBefore(pb, old.nextSibling);
+  }
   var note=document.getElementById('absPdfNote');
   if(note) note.textContent='Pick subject / chapter / group, then export \u00b7 sent to your chat';
  }

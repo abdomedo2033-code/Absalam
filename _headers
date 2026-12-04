@@ -1,20 +1,24 @@
-# Cloudflare Pages header rules — offline survival for the Telegram Mini App.
-# GitHub Pages cannot set headers, which is why a cold start offline shows
-# "No internet connection": its cache entry is only fresh for 10 minutes.
-#
-# Put this file in the SAME folder as index.html on Cloudflare Pages.
-# Docs: https://developers.cloudflare.com/pages/configuration/headers/
+# Cloudflare header rules — offline survival + fast updates for the Telegram Mini App.
 
 /*
   X-Content-Type-Options: nosniff
 
-# the app shell: keep it fresh for a day so the browser can serve it offline
+# the app shell: short cache so a new deploy reaches users quickly.
+# (the service worker holds the offline copy, so 5 minutes is safe)
 /index.html
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=300
 
 /
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=300
 
-# the service worker itself must never be cached for long, or updates stall
+# the service worker must be checked often, or updates stall
 /absalam_sw.js
-  Cache-Control: public, max-age=600
+  Cache-Control: public, max-age=300
+
+# self-hosted Monetag SDK — fetched once, never changes
+/sdk.js
+  Cache-Control: public, max-age=31536000, immutable
+
+# self-hosted jsPDF — versioned filename, never changes
+/jspdf.umd.min.js
+  Cache-Control: public, max-age=31536000, immutable

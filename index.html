@@ -2269,7 +2269,7 @@ function grant(min){mem=Date.now()+min*60000;ls(PK,String(mem));toast('Explanati
 var tt;function toast(t){var e=document.getElementById('absToast');if(!e){e=document.createElement('div');e.id='absToast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('on')},3200)}
 
 /* ---- Rewarded popup: straight to the offer page, no banner. Optional path. ---- */
-function watchPop(done,fail){
+function watchPop(done,fail,softDone){
  if(window.AbsalamDB&&AbsalamDB.isVip){try{done()}catch(e){}return}
  var f=window[ZONE];
  if(typeof f!=='function'){ fail('No ad service. Use Share, or ask for VIP.'); return; }
@@ -2289,12 +2289,21 @@ function watchPop(done,fail){
  }
  var p;
  try{ p=f('pop'); }catch(e){ fin(false,'Ad could not start. Use Share, or ask for VIP.'); return; }
+ function popFallback(why){
+  if(settled) return;
+  settled=true;
+  try{ document.removeEventListener('visibilitychange',onVis); }catch(e){}
+  try{ toast(why+' \u2014 showing a normal ad instead'); }catch(e){}
+  try{ window.__adsHow='pop_fallback'; }catch(e){}
+  try{ watchAd(softDone||done,fail); }catch(e){ fail('Popup unavailable. Use Share, or ask for VIP.'); }
+ }
  Promise.resolve(p).then(function(res){
   var rt=res&&(res.reward_event_type||res.rewardEventType);
   if(rt==='valued'){ fin(true); return; }
-  fin(false,'No reward for this ad \u2014 Monetag did not confirm it as watched. Try again, or use Share.');
- }).catch(function(){ fin(false); });
- setTimeout(function(){ if(!settled) fin(false,'The offer page timed out. Try again, or use Share.'); },120000);
+  /* no confirmation from the popup: never dead-end the user, run a normal rewarded ad */
+  popFallback(rt==='non_valued'?'Popup closed without watching':'Popup was not confirmed');
+ }).catch(function(){ popFallback('Popup could not open'); });
+ setTimeout(function(){ if(!settled) popFallback('Popup timed out'); },45000);
 }
 /* ---- Rewarded interstitial: only ever fired from an explicit tap ---- */
 function watchAd(done,fail){
@@ -2350,12 +2359,37 @@ function watchAd(done,fail){
    if(rt==='non_valued'){ try{ window.__adsLastErr='closed early ('+rt+')'; }catch(e){}
     no('You closed the ad early \u2014 no reward this time. Watch it to the end, or use Share.'); return; }
    try{ window.__adsLastErr='unconfirmed ('+rt+')'; }catch(e){}
+   /* Desktop / zones without a reward postback return no event field. Ask OUR server
+      instead \u2014 Monetag's postback is server-to-server and still lands. */
+   if(be&&tg&&tg.initData){
+    var _n=0;
+    (function poll(){
+     _n++;
+     fetch(be+'/ad/status',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({initData:tg.initData,rid:rid})})
+      .then(function(r){return r.json()})
+      .then(function(j){
+        if(j&&j.granted){ try{ window.__adsHow='server'; }catch(e){} yes(true); return; }
+        if(_n>=5){ no('Monetag did not confirm this view. Try again, or use Share.'); return; }
+        setTimeout(poll,1500);
+      })
+      .catch(function(){
+        if(_n>=5){ no('Could not confirm the view. Try again, or use Share.'); return; }
+        setTimeout(poll,1500);
+      });
+    })();
+    return;
+   }
    no('The ad could not be confirmed as watched. Try again in a minute, or use Share / VIP.');
   },function(e){
    var why='';try{why=String((e&&(e.message||e.reason||e.error||e))||'').slice(0,120)}catch(_){}
    try{window.__adsLastErr=why||'no reason given'}catch(_){}
    no('Ad could not be shown'+(why?(': '+why):'')+'. Try again in a minute, or use Share / VIP.');
   });
+  /* watchdog: if the ad overlay never closes (no X on some desktop webviews),
+     never leave the gate stuck with its buttons disabled. */
+  setTimeout(function(){ if(!settled){ untrack(); try{ window.__adsLastErr='no-close'; }catch(e){}
+   no('The ad did not close. If you cannot see a close button, reopen the app and use Share.'); } },90000);
  }
  if(be&&tg&&tg.initData){
   fetch(be+'/ad/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:tg.initData})})
@@ -2603,7 +2637,7 @@ var anchor=el.querySelector('.expl');anchor.parentNode.insertBefore(g,anchor);
   var b=e.target.closest('button[data-g]');if(!b)return;e.stopPropagation();
   msg.hidden=true;msg.style.color='';g.querySelectorAll('button').forEach(function(x){x.disabled=true});
   if(b.dataset.g==='ad')watchAd(function(){ok(AD_MIN)},bad);
-  else if(b.dataset.g==='pop'){ watchPop(function(){ok(60)},bad); }
+  else if(b.dataset.g==='pop'){ watchPop(function(){ok(60)},bad,function(){ok(AD_MIN)}); }
   else if(b.dataset.g==='x'){ closeGate(el); }
   else startShare(q,true,function(s,m){if(s==='ok')ok(m||SHARE_MIN);else if(s==='wait'){msg.textContent=m;msg.style.color='var(--mut)';msg.hidden=false;g.querySelectorAll('button').forEach(function(x){x.disabled=false})}else bad(m)});
  });

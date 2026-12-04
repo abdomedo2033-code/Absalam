@@ -763,7 +763,7 @@ const ANATOMY ={"title":"Anatomy","parts":[{"title":"Anterior abdominal wall","g
            devices converge instead of each keeping its own version */
         try { await this.flushAnswers(); } catch (e) {}
         try {
-          const r = await fetch(be + '/me', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: this.initData }) });
+          const r = await fetch(be + '/me', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: this.initData, since: Number(ld('dig_mcq_me_at_v1', 0)) || 0 }) });
           const j = await r.json();
           if (!(j && j.ok && j.data)) { try { window.__absSyncInfo = { reason: 'me_' + ((j && j.error) || 'bad'), initData: true }; } catch (e) {} }
           if (j && j.ok && j.data) {
@@ -867,6 +867,7 @@ const ANATOMY ={"title":"Anatomy","parts":[{"title":"Anterior abdominal wall","g
               }
             } catch (e) {}
             try{ window.__absMerged=1; }catch(e){}
+            try{ if (j.t) sv('dig_mcq_me_at_v1', Number(j.t)||0); }catch(e){}
             try{ window.__absSyncInfo={fromWorker:true,answers:Object.keys(this.progress.answers||{}).length,srs:Object.keys(j.data.srs||{}).length,initData:!!this.initData,uid:this.user.id}; }catch(e){}
             localStorage.setItem("absalam_progress_" + this.user.id, JSON.stringify(this.progress));
           }
@@ -925,16 +926,31 @@ const ANATOMY ={"title":"Anatomy","parts":[{"title":"Anterior abdominal wall","g
     async flushAnswers() {
       const be = window.__absBackend || 'https://absalam-bot.abdomedo2033.workers.dev';
       if (!be || !this.initData || !this._queue || !this._queue.length) return;
-      for (let i = 0; i < 120 && this._queue.length; i++)   /* worker rate limit is 120/min */ {
-        const it = this._queue[0];
+      if (this._flushing) return; this._flushing = true;
+      try {
+      while (this._queue.length) {
+        const batch = this._queue.slice(0, 20);
+        let done = false, used = 0;
         try {
-          const r = await fetch(be + '/answer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: this.initData, q: it.q, chosen: it.c, rev: it.r || 0, t: it.t || 0 }) });
+          const r = await fetch(be + '/answers', { method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ initData: this.initData,
+              batch: batch.map(function (it) { return { q: it.q, chosen: it.c, rev: it.r || 0, t: it.t || 0 }; }) }) });
           const j = await r.json();
-          if (j && (j.ok || j.dup)) { this._queue.shift(); this._saveQueue(); continue; }
-          if (j && j.error === 'unknown_q') { this._queue.shift(); this._saveQueue(); continue; }
-          break;   /* auth / not_configured / fb_failed: stop, retry later */
-        } catch (e) { break; }
+          if (j && (j.ok || j.error === 'unknown_q')) { done = true; used = batch.length; }
+        } catch (e) {}
+        if (!done) {            /* older worker without /answers: send them one at a time */
+          const it = this._queue[0];
+          try {
+            const r = await fetch(be + '/answer', { method: 'POST', headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ initData: this.initData, q: it.q, chosen: it.c, rev: it.r || 0, t: it.t || 0 }) });
+            const j = await r.json();
+            if (j && (j.ok || j.dup || j.error === 'unknown_q')) { done = true; used = 1; }
+          } catch (e) {}
+        }
+        if (!done) break;       /* auth / rate / fb_failed: retry later */
+        this._queue.splice(0, used); this._saveQueue();
       }
+      } finally { this._flushing = false; }
     },
 
     async saveAnswer(questionId, selectedIndex, isCorrect, noScore) {
@@ -2273,6 +2289,7 @@ var host=null,last=0;
 function frame(kind){var f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-same-origin');f.setAttribute('scrolling','no');f.setAttribute('title','Advertisement');
  if(kind==='b'){f.width=320;f.height=50}else{f.style.width='100%';f.style.maxWidth='320px';f.height=270}
  f._doc='<!doctype html><html><body style="margin:0;display:flex;justify-content:center;background:transparent">'+(kind==='b'?BAN:NAT)+'<style id="absExShareCss">.exShare{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 14px;padding:13px 16px;border:0;border-radius:14px;background:linear-gradient(180deg,#12857b,#0d635c);color:#fff;font:700 14.5px/1 system-ui,Arial;cursor:pointer;width:100%;box-shadow:0 4px 14px rgba(13,99,92,.28)}.exShare span:first-child{font-size:17px}.exShare:active{transform:scale(.985);filter:brightness(.95)}.exShare[disabled]{opacity:.85}</style>
+
 </body></html>';return f}
 var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);if(e.target._doc){e.target.srcdoc=e.target._doc;e.target._doc=null}}})},{threshold:0.4}):null;
 function afterAnswer(el){
@@ -4948,6 +4965,39 @@ body.absFs #absToast{bottom:calc(26px + var(--abs-safe-bottom))!important}
  },{passive:true});
  document.addEventListener('touchend',function(){ tracking=false; },{passive:true});
  document.addEventListener('touchcancel',function(){ tracking=false; },{passive:true});
+})();
+</script>
+<script id="absSyncJs">
+(function(){'use strict';
+ var KEY='dig_mcq_syncv_v1', seen=Number(localStorage.getItem(KEY)||0), busy=false;
+ function be(){ return window.__absBackend||'https://absalam-bot.abdomedo2033.workers.dev'; }
+ function id(){ try{ return (window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||''; }catch(e){ return ''; } }
+ function toast(t){ try{ if(window.__absToast) window.__absToast(t); else console.log(t); }catch(e){} }
+ function flush(){ try{ if(window.AbsalamDB&&AbsalamDB.flushAnswers) AbsalamDB.flushAnswers(); }catch(e){} }
+ function pull(manual){
+  var d=id(); if(!d) return;
+  if(busy) return; busy=true;
+  fetch(be()+'/sync',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:d})})
+   .then(function(r){return r.json()})
+   .then(function(j){
+     busy=false;
+     if(!j||!j.ok) return;
+     var v=Number(j.v)||0;
+     if(manual){ localStorage.setItem(KEY,String(v)); toast('\u2601 Synced \u2014 reloading'); setTimeout(function(){ location.reload(); },700); return; }
+     if(v&&v>seen){ localStorage.setItem(KEY,String(v)); toast('\u2601 Another device changed your progress \u2014 tap Sync now'); }
+   }).catch(function(){ busy=false; });
+ }
+ /* poll while the app is open and visible: realtime is not possible without a socket */
+ setInterval(function(){ if(document.visibilityState==='visible') pull(false); },45000);
+ document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') pull(false); });
+ document.addEventListener('absalam-ready',function(){
+  var old=document.getElementById('absLbBtn');
+  if(!old||!old.parentNode||document.getElementById('absSyncBtn')) return;
+  var b=document.createElement('button'); b.type='button'; b.className='btn'; b.id='absSyncBtn';
+  b.textContent='\u2601 Sync now';
+  b.addEventListener('click',function(){ var x=this; x.disabled=true; x.textContent='Syncing\u2026'; flush(); setTimeout(function(){ pull(true); },1000); });
+  old.parentNode.insertBefore(b,old.nextSibling);
+ });
 })();
 </script>
 </body>

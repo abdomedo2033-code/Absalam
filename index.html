@@ -2349,7 +2349,7 @@ function watchAd(done,fail){
  }
  function launch(){
   var p;
-  try{ p = f({ymid:uid, requestVar:'gate'}); }
+  try{ p = f({ymid:(window.__absYmid||uid), requestVar:'gate'}); }
   catch(e){ var e0='';try{e0=String((e&&(e.message||e))||'').slice(0,120)}catch(_){}
    try{window.__adsLastErr=e0||'threw with no message'}catch(_){}
    no('Ad could not start'+(e0?(': '+e0):'')+'. Use Share, or ask for VIP.'); return; }
@@ -2626,9 +2626,10 @@ function showGate(el,q){
   _st.textContent='Ad provider: '+(typeof window[ZONE]==='function'?'ready':'BLOCKED by this browser');
   _st.style.color=(typeof window[ZONE]==='function')?'var(--ok)':'var(--bad)';
  }catch(e){}
- try{ var _z=window.__absZone||'show_12344340';
+ try{ window.__absYmid=((window.AbsalamDB&&AbsalamDB.user&&AbsalamDB.user.id)||'u')+'-'+Date.now()+'-'+Math.floor(Math.random()*1000000); }catch(e){}
+try{ var _z=window.__absZone||'show_12344340';
   if(typeof window[_z]==='function') window[_z]({type:'preload',
-   ymid:(window.AbsalamDB&&AbsalamDB.user&&AbsalamDB.user.id)||'', requestVar:'gate'}); }catch(e){}
+   ymid:window.__absYmid||'', requestVar:'gate'}); }catch(e){}
 var anchor=el.querySelector('.expl');anchor.parentNode.insertBefore(g,anchor);
  var msg=g.querySelector('.msg');
  function ok(min){grant(min);closeGate(el);_openEx.call(window,el,q)}

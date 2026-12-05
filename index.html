@@ -860,9 +860,22 @@ const ANATOMY ={"title":"Anatomy","parts":[{"title":"Anterior abdominal wall","g
                 try { localStorage.setItem(_RK, JSON.stringify(_res)); } catch (e) {}
                 try { localStorage.setItem(_PK2, JSON.stringify(_pick)); } catch (e) {}
                 try { localStorage.setItem('dig_mcq_at_v1', JSON.stringify(_at)); } catch (e) {}
-                if (!sessionStorage.getItem('abs_merged')) {
-                  sessionStorage.setItem('abs_merged', '1');
-                  setTimeout(function () { location.reload(); }, 400);   /* one reload so counters/cells match */
+                /* apply it live. The UI reads res / answered / picked in memory,
+                   while the merge only wrote to storage -- that is why a reload used
+                   to be needed for the progress bar to move. */
+                try {
+                  var _k3, _k4;
+                  for (_k3 in _res) { if (res[_k3] !== _res[_k3]) res[_k3] = _res[_k3]; answered.add(_k3); }
+                  for (_k4 in _pick) picked[_k4] = _pick[_k4];
+                  try { sv(RK, res); sv(AK, [...answered]); sv('dig_mcq_picked_v1', picked); } catch (e) {}
+                  if (typeof render === 'function') render();
+                  if (typeof paintStats === 'function') paintStats();
+                } catch (e) {
+                  /* if the live patch ever fails, fall back to the old reload */
+                  if (!sessionStorage.getItem('abs_merged')) {
+                    sessionStorage.setItem('abs_merged', '1');
+                    setTimeout(function () { location.reload(); }, 400);
+                  }
                 }
               }
             } catch (e) {}

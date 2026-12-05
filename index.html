@@ -856,6 +856,7 @@ const ANATOMY ={"title":"Anatomy","parts":[{"title":"Anterior abdominal wall","g
                 if (a.selected != null) _pick[qid] = +a.selected;
                 if (_srvAt) _at[qid] = _srvAt;
               });
+              try{ window.__absMergeInfo={srv:Object.keys(_ans).length, added:_added, local:Object.keys(_res).length}; }catch(e){}
               if (_added) {
                 try { localStorage.setItem(_RK, JSON.stringify(_res)); } catch (e) {}
                 try { localStorage.setItem(_PK2, JSON.stringify(_pick)); } catch (e) {}
@@ -3614,7 +3615,7 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
     return true;
    }
    var n=(i.answers||0);
-   span('\u2601 '+(n?n+' answers':'synced'));
+   span('\u2601 '+(n?n+' answers':'synced')+(window.__absMergeInfo?(' \u00b7 srv '+window.__absMergeInfo.srv+' \u00b7 new '+window.__absMergeInfo.added):''));
    if(!fired){ fired=true; toast('\u2601 Synced with your account'+(n?(' \u2014 '+n+' answers'):'')); }
    return true;
   }

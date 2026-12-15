@@ -571,7 +571,7 @@ body.nodk .dk{display:none}
 @media (min-width:981px){body{zoom:1.25}}
 @media (min-width:981px) and (max-height:760px){body{zoom:1.12}}
 #absVipBtn{display:none!important}
-#absAnkiBtn,#absFsBtn{display:none!important}
+#absAnkiBtn{display:none!important}
 </style>
 <style id="absSideScrollFix">
 .side{overflow-y:auto!important;overscroll-behavior:contain}
@@ -2100,7 +2100,7 @@ const card=(q,n)=>`<article class="q ${CL[q.topic]}" id="${q.num}" data-num="${q
 <div class="bd"><div class="sb"><span class="tags">${tagsOf(q).map(([v,k])=>`<span class="tg ${k}">${v}</span>`).join('')}</span></div><p class="stem">${hl(q.stem)}</p>
 ${q.image?`<img class="qimage" loading="lazy" decoding="async" src="${q.image}" alt="${esc(q.image_alt||'Question figure')}">`:''}
 <ol class="opts">${q.options.map((o,i)=>`<li class="opt" data-i="${i}" tabindex="0" role="button"><b>${L(i)}</b><span>${hl(o)}</span><em class="tk"></em></li>`).join('')}</ol>
-<div class="acts"><button class="btn pri" data-a="ans">${q.answer===-1?'Unkeyed — review':'Reveal'}</button><button class="btn explainAction" data-a="exp">Explanation</button><button class="btn iconAction" data-share="1" aria-label="Share question" title="Share question"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg><span class="share-label">Share</span></button><i class="brk"></i><button class="chk iconAction" data-a="bm" aria-pressed="false" aria-label="Bookmark" title="Bookmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.75h11a1 1 0 0 1 1 1V21l-6.5-4.3L5.5 21V4.75a1 1 0 0 1 1-1Z"/></svg></button><button class="btn iconAction noteAction" type="button" data-nb="edit" data-note-action="1" aria-label="Add note" title="Add note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button class="btn iconAction" data-a="rep" aria-label="Report question" title="Report question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4c6-4 10 4 16 0v11c-6 4-10-4-16 0"/></svg></button></div>
+<div class="acts"><button class="btn pri" data-a="ans">${q.answer===-1?'Unkeyed — review':'Reveal'}</button><button class="btn explainAction" data-a="exp">Explanation</button><button class="btn iconAction" data-share="1" aria-label="Share question" title="Share question"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg><span class="share-label">Share</span></button><i class="brk"></i><div class="actTools" role="group" aria-label="Question tools"><button class="chk iconAction" data-a="bm" aria-pressed="false" aria-label="Bookmark" title="Bookmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.75h11a1 1 0 0 1 1 1V21l-6.5-4.3L5.5 21V4.75a1 1 0 0 1 1-1Z"/></svg></button><button class="btn iconAction noteAction" type="button" data-nb="edit" data-note-action="1" aria-label="Add note" title="Add note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button class="btn iconAction" data-a="rep" aria-label="Report question" title="Report question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4c6-4 10 4 16 0v11c-6 4-10-4-16 0"/></svg></button></div></div>
 <div class="expl"></div></div></article>`;
 const tagOf=(num,own)=>{const z=ALL.find(o=>o.num===num)||{};const src=(own&&own.length?own:z.sources)||[];const ys=yearsOf({sources:src,histo:z.histo,anat:z.anat,num:'__tag'});const isDep=x=>!/^DIG 206 Dept Book p\./.test(x)&&/\bDEP\b|Dept\.? Book|\bDepartment\b/i.test(x);const dep=src.some(isDep);let dy='';for(const x of src){const m=x.match(/Department\s+(20\d{2})/i);if(m){dy=' '+m[1];break}}const parts=[];if(ys.length)parts.push('Exam '+ys.join(' · '));if(dep)parts.push('DEP'+dy);if(!parts.length){const o=src.filter(x=>!/Dept Book p\./.test(x)).map(x=>x.replace(/\s*Q\d+\s*$/,'')).slice(0,2);parts.push(o.length?o.join(' · '):'Year not recorded')}return parts.join(' + ')};
 const mergedFormDetails=q=>{
@@ -2902,6 +2902,7 @@ function frame(kind){var f=document.createElement('iframe');f.setAttribute('sand
 #cards .q .acts>.noteAction{width:38px!important;min-width:38px!important;max-width:38px!important;height:32px!important;flex:0 0 38px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--card)!important;color:var(--mut)!important}
 #cards .q .acts>.noteAction svg{width:17px!important;height:17px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 </style>
+
 
 </body></html>';return f}
 var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);if(e.target._doc){e.target.srcdoc=e.target._doc;e.target._doc=null}}})},{threshold:0.4}):null;
@@ -6131,34 +6132,26 @@ body.absFs #absToast{bottom:calc(26px + var(--abs-safe-bottom))!important}
      var v=Number(j.v)||0;
      if(manual){ localStorage.setItem(KEY,String(v)); toast('\u2601 Synced \u2014 reloading'); setTimeout(function(){ location.reload(); },700); return; }
      if(quiet)return; /* never advance the watermark from a blind read: it could hide a concurrent write */
-     if(v&&v>seen){ var first=!seen; seen=v; localStorage.setItem(KEY,String(v)); if(!first){
-        var editingNote=!!document.querySelector('.absNoteTa');
-        var busyUi=editingNote||document.getElementById('absAnki')||document.getElementById('absPrac')||document.querySelector('#absChal.on');
-        if(busyUi){ toast(editingNote?'\u2601 Another device changed notes. Save or cancel your current note, then tap Sync now.':'\u2601 Another device changed your progress \u2014 tap Sync now'); }
-        else { toast('\u2601 Updating from your other device\u2026'); flush().then(function(){ setTimeout(function(){ location.reload(); },1200); }); }
-     } }
+     if(v&&v>seen){
+        var first=!seen, editingNote=!!document.querySelector('.absNoteTa');
+        if(editingNote){ toast('\u2601 New data is waiting. Save or close your note and it will sync automatically.'); return; }
+        seen=v; localStorage.setItem(KEY,String(v));
+        if(!first){ toast('\u2601 Updating from your other device\u2026'); flush().then(function(){ setTimeout(function(){ if(!document.querySelector('.absNoteTa')) location.reload(); },900); }); }
+     }
    }).catch(function(){ busy=false; });
  }
  window.__absQuietPull=function(){ busy=false; pull(false,true); };
  /* poll while the app is open and visible: realtime is not possible without a socket */
- setInterval(function(){ if(document.visibilityState==='visible'&&(Date.now()-(window.__absLastTouch||Date.now()))<180000) pull(false); },120000);
+ setInterval(function(){ if(document.visibilityState==='visible') pull(false); },60000);
  ['pointerdown','keydown','scroll','touchstart'].forEach(function(ev){ document.addEventListener(ev,function(){ window.__absLastTouch=Date.now(); },{passive:true,capture:true}); });
  window.__absLastTouch=Date.now();
  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') pull(false); });
+ /* Recheck immediately when a suspended Telegram/WebView page is resumed or refreshed. */
+ window.addEventListener('focus',function(){ pull(false); });
+ window.addEventListener('pageshow',function(){ if(document.visibilityState==='visible') pull(false); });
  document.addEventListener('absalam-ready',function(){
   try{ var A=window.AbsalamDB; if(A&&A.flushAnswers&&!A.__w){ var of=A.flushAnswers.bind(A); A.flushAnswers=function(){ return Promise.resolve(of()).then(function(r){ setTimeout(function(){ pull(false,true); },1500); return r; }); }; A.__w=1; } }catch(e){}
-  var old=document.getElementById('absLbBtn');
-  if(!old||!old.parentNode||document.getElementById('absSyncBtn')) return;
-  var b=document.createElement('button'); b.type='button'; b.className='btn'; b.id='absSyncBtn';
-  b.textContent='\u2601 Sync now';
-  b.addEventListener('click',function(){
-   if(document.querySelector('.absNoteTa')){
-    toast('Save or cancel your note before syncing.'); return;
-   }
-   var x=this; x.disabled=true; x.textContent='Syncing\u2026';
-   flush().then(function(){ setTimeout(function(){ busy=false; pull(true); },400); });
-  });
-  old.parentNode.insertBefore(b,old.nextSibling);
+  var old=document.getElementById('absSyncBtn'); if(old) old.remove();
  });
 })();
 </script>
@@ -7925,5 +7918,266 @@ if(f&&l&&f.parentNode!==l){l.insertBefore(f,sp||null);clearInterval(iv)}}catch(e
 @media(hover:none){#cards .q .opt:not(.correct):not(.wrong):hover{background:var(--card)!important;border-color:var(--line)!important;transform:none!important;box-shadow:none!important}}
 </style>
 
+<style id="absalamV14ActionLayoutAndSoftTaupe">
+/* Light mode: replace the heavy brown with a lighter, desaturated warm taupe. */
+:root[data-theme="light"]{
+  --pri:#ad9b8d!important;
+  --ok:#ad9b8d!important;
+  --ok-bg:#f7f3ef!important;
+  --focus:#cbb9aa!important;
+  --hover:rgba(105,88,73,.055)!important;
+}
+@media(prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --pri:#ad9b8d!important;--ok:#ad9b8d!important;--ok-bg:#f7f3ef!important;
+    --focus:#cbb9aa!important;--hover:rgba(105,88,73,.055)!important;
+  }
+}
+/* Keep all question actions in one deliberate row: Reveal, Explanation, Share, then utility icons. */
+#cards .q .acts{
+  display:flex!important;flex-flow:row wrap!important;align-items:center!important;
+  justify-content:flex-start!important;gap:7px!important;width:100%!important;
+}
+#cards .q .acts>.brk{display:none!important;flex:none!important;width:0!important;height:0!important;margin:0!important;padding:0!important}
+#cards .q .acts>[data-a="ans"]{order:1!important;flex:0 1 auto!important;min-width:78px!important}
+#cards .q .acts>[data-a="exp"]{order:2!important;flex:0 1 auto!important;min-width:108px!important}
+#cards .q .acts>[data-share]{order:3!important;flex:0 0 88px!important;width:88px!important;min-width:88px!important;margin:0!important}
+#cards .q .acts>[data-a="bm"]{order:4!important;margin-left:auto!important}
+#cards .q .acts>.noteAction{order:5!important}
+#cards .q .acts>[data-a="rep"]{order:6!important;margin-left:0!important}
+#cards .q .acts>[data-a="bm"],
+#cards .q .acts>.noteAction,
+#cards .q .acts>[data-a="rep"]{
+  display:inline-flex!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;
+  max-width:36px!important;height:36px!important;align-items:center!important;justify-content:center!important;
+  margin-top:0!important;margin-bottom:0!important;padding:0!important;border:1px solid var(--line)!important;
+  border-radius:9px!important;background:var(--card)!important;color:var(--mut)!important;
+  box-shadow:none!important;vertical-align:middle!important;
+}
+#cards .q .acts>[data-a="bm"] svg,
+#cards .q .acts>.noteAction svg,
+#cards .q .acts>[data-a="rep"] svg{width:17px!important;height:17px!important;flex:none!important}
+#cards .q .acts>[data-a="bm"]:hover,
+#cards .q .acts>.noteAction:hover,
+#cards .q .acts>[data-a="rep"]:hover{background:var(--hover)!important;border-color:var(--line)!important;color:var(--ink)!important}
+@media(max-width:520px){
+  #cards .q .acts{gap:6px!important}
+  #cards .q .acts>[data-a="bm"]{margin-left:auto!important}
+  #cards .q .acts>[data-a="ans"],#cards .q .acts>[data-a="exp"]{min-width:0!important}
+}
+</style>
+<style id="absalamV15ChestnutPaletteAndTightActionGroup">
+/* Light mode: restrained chestnut brown with warm neutral surfaces. */
+:root[data-theme="light"]{
+  --pri:#8b6340!important;
+  --on-pri:#fff!important;
+  --ok:#8b6340!important;
+  --ok-bg:#f3ebe1!important;
+  --focus:#b18a65!important;
+  --hover:rgba(139,99,64,.085)!important;
+  --chip:#efe8df!important;
+  --side:#eee7df!important;
+}
+@media(prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --pri:#8b6340!important;
+    --on-pri:#fff!important;
+    --ok:#8b6340!important;
+    --ok-bg:#f3ebe1!important;
+    --focus:#b18a65!important;
+    --hover:rgba(139,99,64,.085)!important;
+    --chip:#efe8df!important;
+    --side:#eee7df!important;
+  }
+}
+/* Dark mode remains on its original cool teal palette. */
+/* Keep the MCQ action row compact; only Bookmark pushes the utility group right. */
+#cards .q .acts{
+  display:flex!important;
+  flex-flow:row wrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  column-gap:6px!important;
+  row-gap:8px!important;
+  width:100%!important;
+}
+#cards .q .acts>.brk{
+  display:none!important;width:0!important;height:0!important;flex:0 0 0!important;
+  margin:0!important;padding:0!important;
+}
+#cards .q .acts>[data-a="ans"]{order:1!important;flex:0 1 auto!important;min-width:78px!important}
+#cards .q .acts>[data-a="exp"]{order:2!important;flex:0 1 auto!important;min-width:108px!important}
+#cards .q .acts>[data-share]{order:3!important;flex:0 0 88px!important;width:88px!important;min-width:88px!important;margin:0!important}
+#cards .q .acts>[data-a="bm"]{
+  order:4!important;margin-left:auto!important;margin-right:0!important;
+}
+#cards .q .acts>.noteAction{
+  order:5!important;margin-left:0!important;margin-right:0!important;
+}
+#cards .q .acts>[data-a="rep"]{
+  order:6!important;margin-left:0!important;margin-right:0!important;
+}
+#cards .q .acts>[data-a="bm"],
+#cards .q .acts>.noteAction,
+#cards .q .acts>[data-a="rep"]{
+  display:inline-flex!important;
+  flex:0 0 36px!important;width:36px!important;min-width:36px!important;
+  max-width:36px!important;height:36px!important;min-height:36px!important;
+  align-items:center!important;justify-content:center!important;
+  padding:0!important;border:1px solid var(--line)!important;border-radius:9px!important;
+  background:var(--card)!important;color:var(--mut)!important;
+  box-shadow:none!important;vertical-align:middle!important;
+}
+/* Override older mobile/legacy rules that auto-spaced Report away from Note. */
+#cards .q .acts>.brk~[data-a="rep"],
+#cards .q .acts>.noteAction+[data-a="rep"],
+#cards .q .acts>[data-a="rep"]{
+  margin-left:0!important;margin-right:0!important;
+}
+#cards .q .acts>[data-a="bm"] svg,
+#cards .q .acts>.noteAction svg,
+#cards .q .acts>[data-a="rep"] svg{
+  display:block!important;width:17px!important;height:17px!important;flex:none!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#cards .q .acts>[data-a="bm"]:hover,
+#cards .q .acts>.noteAction:hover,
+#cards .q .acts>[data-a="rep"]:hover{
+  background:var(--hover)!important;border-color:var(--line)!important;color:var(--pri)!important;
+}
+@media(max-width:520px){
+  #cards .q .acts{column-gap:6px!important;row-gap:8px!important}
+  #cards .q .acts>[data-a="ans"],#cards .q .acts>[data-a="exp"]{min-width:0!important}
+  #cards .q .acts>[data-a="bm"]{margin-left:auto!important}
+  #cards .q .acts>.noteAction,#cards .q .acts>[data-a="rep"]{margin-left:0!important}
+}
+</style>
+
+<style id="absalamV16WarmChestnutAndActionTools">
+/* Warm chestnut palette: retain the requested #8B6340 character, soften supporting states. */
+:root[data-theme="light"]{
+  --pri:#8b6340!important;
+  --on-pri:#fff!important;
+  --ok:#8b6340!important;
+  --ok-bg:#f4eee7!important;
+  --focus:#b28d6b!important;
+  --hover:rgba(139,99,64,.075)!important;
+  --chip:#f1eae2!important;
+  --side:#eee7de!important;
+}
+@media(prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --pri:#8b6340!important;--on-pri:#fff!important;--ok:#8b6340!important;
+    --ok-bg:#f4eee7!important;--focus:#b28d6b!important;
+    --hover:rgba(139,99,64,.075)!important;--chip:#f1eae2!important;--side:#eee7de!important;
+  }
+}
+/* One compact tools cluster. The three icons stay adjacent; no auto-margin separates Note and Report. */
+#cards .q .acts{
+  display:flex!important;flex-flow:row wrap!important;align-items:center!important;
+  justify-content:flex-start!important;column-gap:7px!important;row-gap:8px!important;width:100%!important;
+}
+#cards .q .acts>.brk{display:none!important;flex:0 0 0!important;width:0!important;height:0!important;margin:0!important;padding:0!important}
+#cards .q .acts>[data-a="ans"]{order:1!important;min-width:78px!important;flex:0 1 auto!important}
+#cards .q .acts>[data-a="exp"]{
+  order:2!important;min-width:112px!important;flex:0 1 auto!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  min-height:40px!important;padding:0 13px!important;border:1px solid color-mix(in srgb,var(--pri) 48%,var(--line))!important;
+  border-radius:10px!important;background:linear-gradient(135deg,color-mix(in srgb,var(--pri) 17%,var(--card)),color-mix(in srgb,var(--pri) 8%,var(--card)))!important;
+  color:var(--pri)!important;font-weight:800!important;letter-spacing:.005em!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 1px 3px rgba(28,22,16,.07)!important;
+  transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease!important;
+}
+#cards .q .acts>[data-a="exp"]::before{content:"✦";font-size:13px;line-height:1;opacity:.9}
+#cards .q .acts>[data-a="exp"]:hover{
+  background:color-mix(in srgb,var(--pri) 22%,var(--card))!important;
+  border-color:color-mix(in srgb,var(--pri) 62%,var(--line))!important;
+  box-shadow:0 2px 7px color-mix(in srgb,var(--pri) 15%,transparent)!important;transform:translateY(-1px)!important;
+}
+#cards .q .acts>[data-a="exp"]:active{transform:translateY(0)!important;box-shadow:none!important}
+#cards .q .acts>[data-share]{order:3!important;display:inline-flex!important;flex:0 0 88px!important;width:88px!important;min-width:88px!important;height:40px!important;margin:0!important;align-items:center!important;justify-content:center!important;gap:6px!important}
+#cards .q .acts>.actTools{
+  order:4!important;display:inline-flex!important;flex:0 0 auto!important;flex-flow:row nowrap!important;
+  align-items:center!important;justify-content:flex-start!important;gap:4px!important;
+  margin:0 0 0 auto!important;padding:0!important;border:0!important;background:transparent!important;
+  min-width:max-content!important;white-space:nowrap!important;
+}
+#cards .q .acts>.actTools>.iconAction{
+  display:inline-flex!important;flex:0 0 34px!important;width:34px!important;min-width:34px!important;max-width:34px!important;
+  height:34px!important;min-height:34px!important;align-items:center!important;justify-content:center!important;
+  margin:0!important;padding:0!important;border:1px solid var(--line)!important;border-radius:9px!important;
+  background:var(--card)!important;color:var(--mut)!important;box-shadow:none!important;transform:none!important;
+}
+#cards .q .acts>.actTools>.iconAction svg{
+  display:block!important;width:17px!important;height:17px!important;flex:none!important;fill:none!important;
+  stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#cards .q .acts>.actTools>.iconAction:hover{background:var(--hover)!important;border-color:color-mix(in srgb,var(--pri) 30%,var(--line))!important;color:var(--pri)!important}
+#cards .q .acts>.actTools>.iconAction:active{transform:none!important;filter:none!important}
+#cards .q .acts>.actTools>.chk.iconAction.on{background:color-mix(in srgb,var(--pri) 12%,var(--card))!important;border-color:color-mix(in srgb,var(--pri) 48%,var(--line))!important;color:var(--pri)!important}
+#cards .q .acts>.actTools>.chk.iconAction.on svg path{fill:currentColor!important;fill-opacity:.15!important}
+@media(max-width:520px){
+  #cards .q .acts{column-gap:6px!important;row-gap:8px!important}
+  #cards .q .acts>[data-a="ans"],#cards .q .acts>[data-a="exp"]{min-width:0!important}
+  #cards .q .acts>.actTools{margin-left:auto!important;gap:4px!important}
+}
+</style>
+
+<style id="absFullscreenMobileHeadersV18">
+/* In Telegram fullscreen, keep each study-mode toolbar pinned below Telegram's
+   own close/menu safe area. The MCQ header, Written header and Practical header
+   use the same measured top inset instead of drifting behind the Telegram chrome. */
+@media (max-width: 980px) {
+  body.absFs header.top {
+    top: var(--abs-top) !important;
+    z-index: 80 !important;
+  }
+  body.absFs.anki-page .ak-top {
+    position: sticky !important;
+    top: calc(var(--abs-top) + 6px) !important;
+    z-index: 80 !important;
+    background: var(--card) !important;
+    isolation: isolate;
+  }
+  body.absFs #absPrac .pr-top {
+    position: sticky !important;
+    top: calc(var(--abs-top) + 6px) !important;
+    z-index: 80 !important;
+    background: var(--card) !important;
+    isolation: isolate;
+  }
+  body.absFs.anki-page .ak-top,
+  body.absFs #absPrac .pr-top {
+    scroll-margin-top: calc(var(--abs-top) + 10px) !important;
+  }
+}
+</style>
+
+<style id="absFullscreenStudyHeaderTightV19">
+/* Keep study-mode headers aligned with the MCQ header in Telegram fullscreen.
+   Remove their normal-page introductory spacing, which otherwise makes the
+   Written and Practical toolbars appear noticeably lower on phones. */
+@media (max-width: 980px) {
+  body.absFs.anki-page main { padding-top: 0 !important; }
+  body.absFs.anki-page .ak-top,
+  body.absFs #absPrac .pr-top {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: calc(var(--abs-top) + 2px) !important;
+    margin-top: 0 !important;
+    z-index: 90 !important;
+    isolation: isolate;
+    background: var(--card) !important;
+  }
+  body.absFs.anki-page .ak-top:first-child { margin-top: 0 !important; }
+  body.absFs.anki-page .ak-top,
+  body.absFs #absPrac .pr-top {
+    scroll-margin-top: calc(var(--abs-top) + 8px) !important;
+  }
+}
+</style>
 </body>
 </html>
+
+<style id="absRemoveManualControls">#absSyncBtn{display:none!important}</style>

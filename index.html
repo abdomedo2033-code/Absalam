@@ -919,7 +919,7 @@ tick();setInterval(tick,5000)})();</script>
 <header class="top">
 <button class="navbtn" id="navBtn" aria-label="Toggle menu" title="Menu (m)">☰</button>
 <div class="sw"><input id="search" type="search" aria-label="Search questions" placeholder="Search..." autocomplete="off" spellcheck="false" enterkeyhint="search"><kbd class="sk" aria-hidden="true">/</kbd><button class="sclr" id="sclr" type="button" aria-label="Clear search" title="Clear (Esc)" hidden>✕</button></div>
-<div class="fl" id="fl"><button data-f="all" title="Every question">All</button><button data-f="rep" title="Repeated questions">Repeated</button></div>
+<div class="fl" id="fl"><button data-f="all" title="Every question">All</button><button data-f="rep" title="Repeated questions">Repeated</button><button data-f="wrong" title="Questions you answered wrong">Mistakes</button></div>
 <button class="themebtn" id="themeBtn" aria-label="Switch light or dark mode"><span class="ti"></span></button>
 </header>
 <section class="scope" id="scope" aria-label="Progress for this selection">
@@ -1073,6 +1073,25 @@ tick();setInterval(tick,5000)})();</script>
                 try { window.__absResetAppliedAt = _ra; } catch (e) {}
               }
             } catch (e) {}
+            /* after a reset, also drop the old answers held in memory (and re-saved copies),
+               otherwise the progress bar and grid stay filled. Runs once per reset. */
+            try {
+              var _rz = Number(j.data.resetAt) || 0;
+              if (_rz && Number(ld('dig_mcq_resetFix_v1', 0)) !== _rz) {
+                var _keep = {};
+                [j.data.answers, this.progress && this.progress.answers].forEach(function (m) {
+                  Object.keys(m || {}).forEach(function (q) { if (Number(m[q] && m[q].at) > _rz) _keep[q] = 1; });
+                });
+                (this._queue || []).forEach(function (it) { if (it && Number(it.t) > _rz) _keep[it.q] = 1; });
+                new Set([].concat(Array.from(answered), Object.keys(res))).forEach(function (q) {
+                  if (!_keep[q]) { answered.delete(q); delete res[q]; delete picked[q]; revealedOnce.delete(q); }
+                });
+                sv(AK, Array.from(answered)); sv(RK, res); sv('dig_mcq_picked_v1', picked);
+                sv('dig_mcq_revealed_v1', Array.from(revealedOnce));
+                sv('dig_mcq_resetFix_v1', _rz);
+                render();
+              }
+            } catch (e) { console.warn('reset cleanup failed', e); }
             /* ---- cross-device merge: per-card SRS timestamp reconciliation ---- */
             try {
               var _rs = j.data.srs || {}, _SK = 'absalam_srs_v1', _needSrsUpload = false;
@@ -2166,6 +2185,7 @@ const ok=q=>{
  if(!inScope(q))return false;
  if(st.f!=='canc'&&st.f!=='disp'&&st.f!=='outbook'&&hideBad()&&badQ(q))return false;
  if(st.f==='rep'&&occ(q)<2)return false;
+ if(st.f==='wrong'&&res[q.num]!==0)return false;
  if(st.f==='once'&&occ(q)>1)return false;
  if(st.f==='canc'&&!isOfficialCancelled(q))return false;
  if(st.f==='outbook'&&!isOutOfCurrentBook(q))return false;
@@ -2174,7 +2194,7 @@ const ok=q=>{
  return true};
 let renderTok=0,pendingList=null,_rt=0;
 function renderChunk(n){const P=pendingList;if(!P||P.tok!==renderTok)return;const end=Math.min(P.list.length,P.i+n),tpl=document.createElement('template');tpl.innerHTML=P.list.slice(P.i,end).map((q,k)=>card(q,P.order&&P.order.has(q.num)?P.order.get(q.num):P.i+k+1)).join('');const nodes=[...tpl.content.querySelectorAll('.q')];$('#cards').appendChild(tpl.content);nodes.forEach(paint);P.i=end;if(end>=P.list.length)pendingList=null}
-function schedRender(){if(!pendingList)return;const tok=pendingList.tok;const run=(d)=>{if(!pendingList||pendingList.tok!==tok)return;let k=0;do{renderChunk(10);k++}while(pendingList&&pendingList.tok===tok&&d&&d.timeRemaining&&d.timeRemaining()>5&&k<8);schedRender()};if(window.requestIdleCallback)requestIdleCallback(run,{timeout:150});else setTimeout(run,16)}
+function schedRender(){if(!pendingList)return;const tok=pendingList.tok;const run=(d)=>{if(!pendingList||pendingList.tok!==tok)return;let k=0;do{renderChunk(6);k++}while(pendingList&&pendingList.tok===tok&&d&&d.timeRemaining&&d.timeRemaining()>8&&k<3);schedRender()};if(window.requestIdleCallback)requestIdleCallback(run,{timeout:150});else setTimeout(run,16)}
 function flushRender(){if(pendingList)renderChunk(1e9)}
 function render(){
  $$('#subj button').forEach(b=>b.classList.toggle('on',b.dataset.subject===st.subject));
@@ -2187,7 +2207,7 @@ function render(){
  pendingList=list.length>_FIRST?{list,i:_FIRST,tok:_tok,order:orderMap}:null;if(pendingList)schedRender();
  cur=null;
  $('#crumb').textContent=(st.t==='bm'?'\u2605 Bookmarks':st.t==='all'?'All questions':st.j>=0?g.t+' \u2014 '+nm(g.subs[st.j]):g.t)+(st.f==='rep'?' \u00b7 Repeated':'');
- const sc=ALL.filter(q=>inScope(q) && (st.f!=='rep'||occ(q)>=2) && !(hideBad() && badQ(q) && st.f!=='canc' && st.f!=='disp' && st.f!=='outbook')),small=true;
+ const sc=ALL.filter(q=>inScope(q) && (st.f!=='rep'||occ(q)>=2)&&(st.f!=='wrong'||res[q.num]===0) && !(hideBad() && badQ(q) && st.f!=='canc' && st.f!=='disp' && st.f!=='outbook')),small=true;
  $('#showing').textContent=list.length===sc.length?'':list.length+' of '+sc.length+' shown';
  $('#scope').className='scope '+(CL[st.t]||'');
  const base=ALL.filter(q=>!q.hidden&&(st.t==='bm'?bm.has(q.num):(st.t==='all'||q.topic===st.t)&&(st.j<0||q.sub===g.subs[st.j]))),cntO={};for(let _ci=0;_ci<base.length;_ci++){const _q=base[_ci];for(let _si=0;_si<SRCS.length;_si++)if(_q.src.includes(SRCS[_si]))cntO[SRCS[_si]]=(cntO[SRCS[_si]]||0)+1}const avail=SRCS.filter(n=>cntO[n]);
@@ -2245,7 +2265,7 @@ function paintStats(){
     for(let si=0;si<SRCS.length;si++)if(q.src.includes(SRCS[si])){const _xk2='x:'+SRCS[si];barDone[_xk2]=(barDone[_xk2]||0)+1}}
   }
   if(answered.has(q.num))tpDone[q.topic]=(tpDone[q.topic]||0)+1;
-  if(inScope(q)&&(st.f!=='rep'||occ(q)>=2)&&!(hb&&badQ(q)&&st.f!=='canc'&&st.f!=='disp'&&st.f!=='outbook')){scN++;if(answered.has(q.num))doneN++;if(q.num in res){triedN++;if(res[q.num]===1)hitsN++}}
+  if(inScope(q)&&(st.f!=='rep'||occ(q)>=2)&&(st.f!=='wrong'||res[q.num]===0)&&!(hb&&badQ(q)&&st.f!=='canc'&&st.f!=='disp'&&st.f!=='outbook')){scN++;if(answered.has(q.num))doneN++;if(q.num in res){triedN++;if(res[q.num]===1)hitsN++}}
  }
  $('#sAnswered').textContent=doneN;$('#sTotal').textContent=scN;$('#sPct').textContent=scN?Math.round(doneN/scN*100)+'%':'0%';
  {const e=$('#sAcc'),p=triedN?Math.round(hitsN/triedN*100):null;e.textContent=p===null?'\u2013':p+'%';e.style.color=p===null?'':p>=70?'#4ade80':p>=50?'#facc15':'#f87171'}
@@ -2794,7 +2814,7 @@ function openAnkiPicker(){
  root.addEventListener('click',ev=>{const t=ev.target;if(t.dataset&&t.dataset.all!==undefined){boxes().forEach(x=>{x.checked=t.dataset.all==='1'});root.querySelectorAll('input[data-skey]').forEach(x=>{x.checked=t.dataset.all==='1'});refresh();}else if(t.dataset&&t.dataset.x==='cancel'||t===root){root.remove();}else if(t.id==='ankiGo'){try{const o=readOpts();const deck=makeAnkiExport(o);ankiDownload(deck);$('#ankiExportNote').textContent=`Exported ${deck.total.toLocaleString()} notes in ${deck.decks} subdecks · Phys ${deck.counts.phys}, Anat ${deck.counts.anat}, Histo ${deck.counts.histo}`;root.remove();}catch(err){console.error('Anki export failed',err);$('#ankiExportNote').textContent='Export failed. Please reload the page and try again.';}}});
  refresh();
 }
-if(ankiBtn){const preview=makeAnkiExport();$('#ankiExportNote').textContent=`${preview.total.toLocaleString()} questions available · choose subjects and chapters before exporting`;ankiBtn.addEventListener('click',openAnkiPicker);}
+if(ankiBtn){$('#ankiExportNote').textContent='Choose subjects and chapters before exporting';ankiBtn.addEventListener('click',openAnkiPicker);}
 document.addEventListener('keydown',e=>{
  if(e.metaKey||e.ctrlKey||e.altKey)return;
  const t=e.target;
@@ -7470,7 +7490,7 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
 html{scroll-behavior:auto!important}
 html,body{overscroll-behavior-y:none}
 /* content-visibility made the page height change while you scroll (the "shaky" feel); the list is already rendered in chunks */
-.q{content-visibility:visible!important;contain-intrinsic-size:auto!important}
+.q{content-visibility:auto!important;contain-intrinsic-size:auto 450px!important}
 .side{-webkit-overflow-scrolling:touch}
 @media (min-width:981px){.side{height:100dvh;max-height:100dvh}}
 .absLb.ak-page .ak-card{padding-top:calc(16px + var(--abs-top))!important;padding-bottom:calc(28px + var(--abs-bot))!important}
@@ -8088,6 +8108,19 @@ if(f&&l&&f.parentNode!==l){l.insertBefore(f,sp||null);clearInterval(iv)}}catch(e
   }
 }
 </style>
+<style id="absDrawerTopCss">
+/* open menu and its dimmer sit above the page header */
+@media (max-width:980px){body.nav #scrim{z-index:1000!important}body.nav #side{z-index:1001!important}}
+</style>
+<style id="absPerfCss">
+/* phones: drop effects that repaint constantly */
+@media (pointer:coarse){.absCd .cd-dot{animation:none!important}*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.pbar div,.pbar .pa,.nv .mb s{transition:none!important}}
+</style>
+<style id="absLightGreenCss">
+/* light mode: correct answers are green */
+html:root[data-theme="light"]{--ok:#1f8a4c!important;--ok-bg:#e6f5ec!important}
+@media (prefers-color-scheme:light){html:root:not([data-theme="dark"]){--ok:#1f8a4c!important;--ok-bg:#e6f5ec!important}}
+</style>
 </body>
 </html>
 
@@ -8156,7 +8189,7 @@ header.top #absStreak #absShieldBtn{height:32px;padding:0 7px!important;font-siz
  placeStats();
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',placeStats,{once:true});
  var n=0,iv=setInterval(function(){placeStats();if(++n>=20)clearInterval(iv)},250);
- try{new MutationObserver(placeStats).observe(document.body,{childList:true,subtree:true});}catch(e){}
+ try{new MutationObserver((function(q){return function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;placeStats()})}})(0)).observe(document.body,{childList:true,subtree:true});}catch(e){}
 })();
 </script>
 
@@ -8216,7 +8249,7 @@ header.top .sw{flex:1 1 0!important;min-width:0!important}
   if(s&&f&&f.closest('#scope')&&(f.nextElementSibling!==s)) f.parentNode.insertBefore(s,f.nextSibling);
  }
  place();
- new MutationObserver(place).observe(document.body,{childList:true,subtree:true});
+ new MutationObserver((function(q){return function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;place()})}})(0)).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 <style id="absV24Headers">

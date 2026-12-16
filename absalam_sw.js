@@ -7,7 +7,7 @@
  */
 'use strict';
 
-var VERSION = 'absalam-v5';
+var VERSION = 'absalam-v7';
 var SCOPE = self.registration.scope;
 var SHELL_KEY = new URL('index.html', SCOPE).href;
 var SHELL_SRC = [SCOPE, SHELL_KEY];
@@ -16,6 +16,7 @@ var LIBS = [
   'https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js'
 ];
+var LOCAL = ['absalam_mcqs.js?v=26-13', 'absalam_written.js?v=1', 'absalam_pdffonts.js?v=1'];   /* data files: keep ?v= the same as in index.html */
 var STATIC = /\.(js|css|png|jpe?g|gif|webp|svg|ico|woff2?|webmanifest)$/i;
 
 function wait(p, ms) {                       /* resolves undefined if p fails or takes longer than ms */
@@ -105,7 +106,8 @@ self.addEventListener('install', function (e) {
     caches.open(VERSION).then(function (c) {
       var shell = fetchShell().then(function (r) { return c.put(SHELL_KEY, r); });                 /* required */
       var libs = wait(Promise.all(LIBS.map(function (u) { return cacheLib(c, u).catch(function () {}); })), 8000);   /* best effort */
-      return Promise.all([shell, libs]);
+      var data = wait(Promise.all(LOCAL.map(function (u) { return c.add(new URL(u, SCOPE).href).catch(function () {}); })), 8000);
+      return Promise.all([shell, libs, data]);
     }).then(function () { return self.skipWaiting(); })
   );
 });

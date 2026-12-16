@@ -926,9 +926,9 @@ tick();setInterval(tick,5000)})();</script>
 <div class="lh"><h2 id="crumb">All questions</h2><span id="showing" aria-live="polite"></span></div>
 <div class="pbar"><div id="pfill"></div></div>
 <p class="pst"><span><i class="dot"></i><b id="sAnswered">0</b> of <i id="sTotal"></i> answered (<b id="sPct">0%</b>)</span><span><b id="sAcc">–</b> accuracy</span></p>
-<div class="cells" id="cells"></div><div class="celltip" id="cellTip" role="tooltip" aria-hidden="true"></div>
+<button type="button" id="mapToggle" class="mapTg" aria-expanded="false">Show question map ▾</button><div class="cells" id="cells"></div><div class="celltip" id="cellTip" role="tooltip" aria-hidden="true"></div>
 
-</section>
+</section><style id="absMapCollapse">#scope:not(.mapOpen) #cells,#scope:not(.mapOpen) #cellTip{display:none}.mapTg{margin:10px 0 0;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--chip);color:var(--mut);font:600 12.5px var(--ui);cursor:pointer}.mapTg:active{opacity:.7}</style><script>(function(){var b=document.getElementById("mapToggle"),sc=document.getElementById("scope");if(!b||!sc)return;b.addEventListener("click",function(){var o=sc.classList.toggle("mapOpen");b.setAttribute("aria-expanded",o?"true":"false");b.textContent=o?"Hide question map ▴":"Show question map ▾"})})();</script>
 <div id="cards"></div>
 </main>
 </div>
@@ -8120,6 +8120,72 @@ if(f&&l&&f.parentNode!==l){l.insertBefore(f,sp||null);clearInterval(iv)}}catch(e
 /* light mode: correct answers are green */
 html:root[data-theme="light"]{--ok:#1f8a4c!important;--ok-bg:#e6f5ec!important}
 @media (prefers-color-scheme:light){html:root:not([data-theme="dark"]){--ok:#1f8a4c!important;--ok-bg:#e6f5ec!important}}
+</style>
+<style id="absPhoneAlign">
+/* phones: one action row like desktop; title and filters inline */
+@media (max-width:520px){
+ html body .q .acts:not(#_):not(#__){display:flex!important;flex-wrap:nowrap!important;gap:4px!important;align-items:center!important}
+ html body .q .acts:not(#_):not(#__) .brk{display:none!important}
+ html body .q .acts:not(#_):not(#__)>.btn{flex:0 0 auto!important;width:auto!important;min-width:0!important;margin:0!important;padding:0 8px!important;gap:4px!important;font-size:12.5px!important;white-space:nowrap!important}
+ html body .q .acts:not(#_):not(#__) .share-label{display:none!important}
+ html body .q .acts:not(#_):not(#__)>.btn[data-share]{width:32px!important;padding:0!important;justify-content:center!important}
+ html body .q .acts:not(#_):not(#__) .actTools{display:flex!important;flex:0 0 auto!important;margin:0 0 0 auto!important;gap:2px!important}
+ html body .q .acts:not(#_):not(#__) .actTools>*{width:30px!important;min-width:30px!important;padding:0!important}
+ html body #scope .lh{flex-wrap:wrap!important;gap:8px!important}
+ html body #scope .lh>#absStreak{max-width:100%!important;margin-left:auto!important}
+ html body #scope .lh h2{font-size:18px!important}
+ html body #scope .fl button{padding-left:9px!important;padding-right:9px!important}
+}
+@media (max-width:359px){
+ html body .q .acts:not(#_):not(#__){gap:2px!important}
+ html body .q .acts:not(#_):not(#__)>.btn{padding:0 5px!important;font-size:12px!important}
+ html body .q .acts:not(#_):not(#__) .explainAction svg{display:none!important}
+ html body .q .acts:not(#_):not(#__)>.btn[data-share]{width:28px!important;padding:0!important}
+ html body .q .acts:not(#_):not(#__) .actTools{gap:0!important}
+ html body .q .acts:not(#_):not(#__) .actTools>*{width:27px!important;min-width:27px!important}
+}
+</style>
+<style id="absPhoneFit">
+/* phones: nothing may widen the card past the screen */
+@media (max-width:520px){
+ #cards .q:not(#_){grid-template-columns:minmax(0,1fr)!important}
+ #cards .q .bd:not(#_){min-width:0!important;max-width:100%!important}
+ #cards .q .opts:not(#_){grid-template-columns:minmax(0,1fr)!important}
+ html body #cards .q .acts:not(#_):not(#__){flex-wrap:wrap!important}
+}
+@media (max-width:359px){
+ html body #cards .q .acts:not(#_):not(#__):not(#___)>.btn[data-a]{padding:0 6px!important;font-size:12px!important}
+ html body #cards .q .acts:not(#_):not(#__):not(#___) .actTools>*{width:28px!important;min-width:28px!important;flex:0 0 28px!important}
+}
+</style>
+<style id="absCardGutter">
+/* below desktop: keep space between the card edges (green line) and its content;
+   the card grows into the page margin, so the content stays the same width */
+@media screen and (max-width:980px){
+ html body #cards .q:not(#_):not(#__){margin-left:-12px!important;margin-right:-12px!important;padding-left:12px!important;padding-right:12px!important}
+}
+</style>
+<style id="absTagRight">
+/* below desktop: tags sit top right, level with the question number */
+@media screen and (max-width:980px){
+ html body #cards .q:not(#_):not(#__){position:relative!important}
+ html body #cards .q .bd:not(#_):not(#__){position:static!important}
+ html body #cards .q .gut:not(#_):not(#__){min-height:30px!important;padding-right:45%!important}
+ html body #cards .q .sb:not(#_):not(#__){position:absolute!important;top:20px!important;right:12px!important;left:auto!important;max-width:65%!important;margin:0!important;display:flex!important;justify-content:flex-end!important;min-height:30px!important;align-items:center!important}
+ html body #cards .q .sb .tags:not(#_):not(#__){display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;gap:4px!important;margin:0!important}
+}
+</style>
+<style id="absNarrowRow">
+/* very narrow phones: keep all six buttons on one row */
+@media screen and (max-width:359px){
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____){gap:2px!important}
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____)>[data-a="ans"] svg,html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____)>[data-a="ans"]::before{display:none!important}
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____)>[data-a="ans"]{min-width:0!important;padding:0 8px!important}
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____)>[data-a="exp"]{min-width:0!important;padding:0 6px!important;font-size:11.5px!important;gap:3px!important}
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____)>.btn[data-share]{width:28px!important;min-width:28px!important;flex:0 0 28px!important}
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____) .actTools{gap:0!important}
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____) .actTools>*{width:27px!important;min-width:27px!important;flex:0 0 27px!important}
+}
 </style>
 </body>
 </html>

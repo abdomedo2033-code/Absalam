@@ -900,9 +900,9 @@ window.__absIsNativeTelegramMobile = function(tg){
 @media(prefers-reduced-motion:reduce){.absCd .cd-dot,.absCd .cd-u b.tick{animation:none}.absCd .cd-bar i{transition:none}}
 </style>
 <div class="absCd" id="absCd" aria-label="Exam countdown"><div class="cd-h"><span class="cd-dot"></span>Exam countdown</div>
-<div class="cd-row" data-t="2026-12-30" data-s="2026-12-15"><div class="cd-t"><span>GIT MCQ exam</span><small>30 Dec 2026</small></div><div class="cd-u"><div><b>--</b><span>days</span></div><div><b>--</b><span>hours</span></div><div><b>--</b><span>min</span></div></div><div class="cd-bar"><i></i></div></div></div>
+<div class="cd-row" data-t="2026-12-30" data-at="2026-12-30T22:00:00+02:00" data-s="2026-12-15"><div class="cd-t"><span>GIT MCQ exam</span><small>30 Dec 2026 · 10 PM</small></div><div class="cd-u"><div><b>--</b><span>days</span></div><div><b>--</b><span>hours</span></div><div><b>--</b><span>min</span></div></div><div class="cd-bar"><i></i></div></div></div>
 <script>(function(){var rows=document.querySelectorAll('#absCd .cd-row');function P(x){return x.split('-').map(Number)}
-function tick(){var now=Date.now();rows.forEach(function(r){var t=P(r.dataset.t),s=P(r.dataset.s);var T=new Date(t[0],t[1]-1,t[2]).getTime(),S=new Date(s[0],s[1]-1,s[2]).getTime();var ms=T-now;var u=r.querySelector('.cd-u'),bar=r.querySelector('.cd-bar i');
+function tick(){var now=Date.now();rows.forEach(function(r){var t=P(r.dataset.t),s=P(r.dataset.s);var T=r.dataset.at?Date.parse(r.dataset.at):new Date(t[0],t[1]-1,t[2]).getTime(),S=new Date(s[0],s[1]-1,s[2]).getTime();var ms=T-now;var u=r.querySelector('.cd-u'),bar=r.querySelector('.cd-bar i');
 if(ms<=0){var done=now-T>=864e5;u.style.display='none';var d=r.querySelector('.cd-done');if(!d){d=document.createElement('div');d.className='cd-done';r.insertBefore(d,r.querySelector('.cd-bar'))}d.textContent=done?'\u2713 Exam finished':'\u2605 Exam day \u2014 good luck!';bar.style.width='100%';return}
 var sec=Math.floor(ms/1e3),v=[Math.floor(sec/86400),Math.floor(sec%86400/3600),Math.floor(sec%3600/60)];var bs=u.querySelectorAll('b');
 v.forEach(function(n,i){var txt=i===0?String(n):(n<10?'0'+n:String(n));if(bs[i].textContent!==txt){bs[i].textContent=txt;bs[i].classList.remove('tick');void bs[i].offsetWidth;bs[i].classList.add('tick')}});
@@ -1343,7 +1343,15 @@ tick();setInterval(tick,5000)})();</script>
         if (!window.__absNoInitWarned) { window.__absNoInitWarned = 1; try { toast('Progress saved on this device. Reopen from the Telegram bot to sync.'); } catch (e) {} }
         return false;
       }
-      return this.flushAnswers();
+      /* the answer is already durable in the local queue; coalesce rapid answers into one
+         request (each request makes the server read+rewrite the whole student record) */
+      clearTimeout(this._ft);
+      /* every request makes the server read the whole student record (~50 KB) whatever its size,
+         so send in bigger, rarer batches: after 15 s of quiet, or at once when 12 are waiting.
+         Leaving/hiding the page and reopening also flush (see visibilitychange handlers). */
+      if ((this._queue || []).length >= 12) { this._ft = 0; try { this.flushAnswers(); } catch (e) {} return true; }
+      this._ft = setTimeout(() => { this._ft = 0; try { this.flushAnswers(); } catch (e) {} }, 15000);
+      return true;
     },
     async toggleBookmark(questionId, isBookmarked) {
       if (!this.user) return false;
@@ -1440,7 +1448,9 @@ tick();setInterval(tick,5000)})();</script>
       try { window.__absFlush && window.__absFlush(); } catch (e) {}
     }, 700);
   });
+  window.addEventListener('pagehide', function () { try { clearTimeout(AbsalamDB._ft); AbsalamDB.flushAnswers(); } catch (e) {} });
   document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') { try { clearTimeout(AbsalamDB._ft); AbsalamDB.flushAnswers(); } catch (e) {} }
     if (document.visibilityState === 'visible') {
       try { if (window.AbsalamDB) { AbsalamDB.flushAnswers(); AbsalamDB.flushBookmarks(); } } catch (e) {}
     }
@@ -2171,7 +2181,7 @@ function render(){
  const _sm={phys:{name:'Physiology',icon:'\ud83e\ude7a'},anat:{name:'Anatomy',icon:'\ud83e\uddb4'},histo:{name:'Histology',icon:'\ud83d\udd2c'}}[st.subject]||{name:'Physiology',icon:'\ud83e\ude7a'};document.title='Absalam \u2014 '+_sm.name;
  const list=ALL.filter(ok).filter(q=>!q.hidden||(st.Q&&q.num===st.Q)),g=tree.find(x=>x.t===st.t);
  const orderMap=new Map(list.map((q,i)=>[q.num,i+1]));
- if(st.Q){const qi=list.findIndex(q=>q.num===st.Q);if(qi>0)list.unshift(list.splice(qi,1)[0]);}
+ /* jumped-to question stays in its own place */
  const _tok=++renderTok,_FIRST=24;$('#cards').innerHTML=list.length?list.slice(0,_FIRST).map((q,i)=>card(q,orderMap.get(q.num)||i+1)).join(''):`<div class="nofound">${st.t==='bm'&&!st.q?'No saved questions in this subject yet. Bookmark an MCQ to add it here.':`No questions match${st.q?` \u201c${esc(st.q)}\u201d`:''} with these filters.`}</div>`;
  $$('.q').forEach(paint);
  pendingList=list.length>_FIRST?{list,i:_FIRST,tok:_tok,order:orderMap}:null;if(pendingList)schedRender();
@@ -2183,7 +2193,7 @@ function render(){
  const base=ALL.filter(q=>!q.hidden&&(st.t==='bm'?bm.has(q.num):(st.t==='all'||q.topic===st.t)&&(st.j<0||q.sub===g.subs[st.j]))),cntO={};for(let _ci=0;_ci<base.length;_ci++){const _q=base[_ci];for(let _si=0;_si<SRCS.length;_si++)if(_q.src.includes(SRCS[_si]))cntO[SRCS[_si]]=(cntO[SRCS[_si]]||0)+1}const avail=SRCS.filter(n=>cntO[n]);
  if(st.src&&!avail.includes(st.src))st.src=null;
  $('#mode').innerHTML=`<button class="chip${st.src?'':' on'}" data-s=""><span>All</span><em>${base.length}</em></button>`+SRCS.map(n=>`<button class="chip${n===st.src?' on':''}" data-s="${esc(n)}"${cntO[n]?'':' disabled'}><span>${esc(n)}</span><em>${cntO[n]||0}</em></button>`).join('');
- $('#cells').innerHTML=small?sc.map((q,i)=>`<i class="cell ${CL[q.topic]}" data-c="${CL[q.topic]}" data-n="${q.num}" data-no="${i+1}" data-sub="${esc(q.sub)}" tabindex="0" aria-label="${i+1} \u2014 ${esc(q.sub)}" title="${i+1} \u2014 ${esc(q.sub)}"></i>`).join(''):'';
+ $('#cells').innerHTML=small?sc.map((q,i)=>`<i class="cell ${CL[q.topic]}" data-c="${CL[q.topic]}" data-n="${q.num}" data-no="${i+1}" data-sub="${esc(q.sub)}" tabindex="0" aria-label="${i+1} \u2014 ${esc(q.sub)}"></i>`).join(''):'';
  
  $$('#fl button').forEach(b=>b.classList.toggle('on',b.dataset.f===st.f));
  {const cn={all:0,rep:0,canc:0,outbook:0,disp:0};for(let i=0;i<ALL.length;i++){const q=ALL[i];if(q.hidden)continue;cn.all++;if(occ(q)>=2)cn.rep++;if(isOfficialCancelled(q))cn.canc++;if(isOutOfCurrentBook(q))cn.outbook++;if(isDisputedQ(q))cn.disp++}$$('#fl button').forEach(b=>{const c=cn[b.dataset.f];if(c!==undefined)b.dataset.count=c})}
@@ -2558,7 +2568,13 @@ const showCellTip=(c)=>{
  tip.setAttribute('aria-hidden','false');
  placeTip(c.getBoundingClientRect());
 };
-const hideTip=()=>{tip.classList.remove('show');tip.setAttribute('aria-hidden','true')};
+const hideTip=()=>{placeTip.tok=(placeTip.tok||0)+1;tip.classList.remove('show');tip.setAttribute('aria-hidden','true')};
+/* safety net: if the pointer is over neither the cells nor the progress bar, make sure no tip lingers */
+document.addEventListener('pointermove',function(e){if(tip.classList.contains('show')||placeTip.tok){var t=e.target;if(!(t.closest&&(t.closest('#cells')||t.closest('.pbar'))))hideTip()}},true);
+document.addEventListener('pointerleave',hideTip,true);
+/* touch / trackpad taps fire "hover" but never a matching leave: a tap anywhere else, or a few seconds, clears it */
+document.addEventListener('pointerdown',function(e){var t=e.target;if(!(t.closest&&(t.closest('#cells')||t.closest('.pbar'))))hideTip()},true);
+document.addEventListener('touchstart',function(e){var t=e.target;if(!(t.closest&&(t.closest('#cells')||t.closest('.pbar'))))hideTip()},{capture:true,passive:true});
 $('#cells').addEventListener('mouseover',e=>{const c=e.target.closest('.cell');if(c)showCellTip(c)});
 $('#cells').addEventListener('mouseout',e=>{const c=e.target.closest('.cell');if(c&&(!e.relatedTarget||!c.contains(e.relatedTarget)))hideTip()});
 $('#cells').addEventListener('mouseleave',hideTip);
@@ -2571,6 +2587,7 @@ document.querySelector('.pbar').addEventListener('mouseenter',e=>{
  placeTip(e.currentTarget.getBoundingClientRect());
 });
 document.querySelector('.pbar').addEventListener('mouseleave',hideTip);
+document.querySelector('.pbar').addEventListener('mouseenter',function(){clearTimeout(window.__pbTipT);window.__pbTipT=setTimeout(hideTip,4000)});
 addEventListener('scroll',hideTip,{passive:true});
 const sw=$('.sw'),syncSw=()=>{const on=!!$('#search').value;sw.classList.toggle('has',on);$('#sclr').hidden=!on};
 $('#search').addEventListener('input',e=>{syncSw();st.q=e.target.value.trim().toLowerCase();clearTimeout(tm);tm=setTimeout(()=>{render()},140)});
@@ -2814,113 +2831,7 @@ try{
 </script>
 <!-- ADS (Adsterra banner + native slot) — switched off and commented out for the free launch.
      This block was also syntactically broken (it threw "Invalid or unexpected token" on every start).
-<script id="absAdsJs">
-(function(){'use strict';
-var ADSTERRA_ON=false; /* set true to re-enable the old Adsterra banner + native slot */
-if(!ADSTERRA_ON)return;
-var BAN="<script>\n  atOptions = {\n    'key' : 'd9996f324a7c7747f7e81ba003285f9c',\n    'format' : 'iframe',\n    'height' : 50,\n    'width' : 320,\n    'params' : {}\n  };\n<\/script>\n<script data-cfasync=\"false\" src=\"https://bauval.org/22/d9996f324a7c7747f7e81ba003285f9c\"><\/script>\n",NAT="<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bauval.org/21/5f1bf8fa7ea9750b04e1837741233627\"><\/script>\n<div id=\"container-5f1bf8fa7ea9750b04e1837741233627\"><\/div>\n",GAP=45000; /* minimum ms between two ad loads (one banner + one native per page, shown after an answer) */
-var host=null,last=0;
-function frame(kind){var f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-same-origin');f.setAttribute('scrolling','no');f.setAttribute('title','Advertisement');
- if(kind==='b'){f.width=320;f.height=50}else{f.style.width='100%';f.style.maxWidth='320px';f.height=270}
- f._doc='<!doctype html><html><body style="margin:0;display:flex;justify-content:center;background:transparent">'+(kind==='b'?BAN:NAT)+'<style id="absExShareCss">.exShare{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 14px;padding:13px 16px;border:0;border-radius:14px;background:linear-gradient(180deg,#12857b,#0d635c);color:#fff;font:700 14.5px/1 system-ui,Arial;cursor:pointer;width:100%;box-shadow:0 4px 14px rgba(13,99,92,.28)}.exShare span:first-child{font-size:17px}.exShare:active{transform:scale(.985);filter:brightness(.95)}.exShare[disabled]{opacity:.85}</style>
-<style id="absalamPolishV5Css">
-/* Put the MCQ action controls at the right edge; the visible Share CTA keeps its label. */
-.acts .brk + .iconAction{margin-left:auto!important}
-.acts .iconAction[data-share]{flex:0 0 auto!important;width:auto!important;min-width:78px!important;padding:0 10px!important;gap:7px!important;font-size:12px!important;font-weight:700!important;white-space:nowrap!important}
-.acts .iconAction[data-share] svg{width:16px!important;height:16px!important;flex:none}
-.acts .iconAction[data-share] .share-label{display:inline!important;font:700 12px/1 var(--ui)!important;font-size:12px!important}
-/* Keep the Written daily counts grouped on the left; the session position stays at the far right. */
-.ak-tally{justify-content:flex-start!important;align-items:center}
-.ak-tally .t-new,.ak-tally .t-learn,.ak-tally .t-rev{order:0}
-.ak-tally .t-pos{margin-left:auto!important}
-/* In dark mode, a stationary pointer during scrolling must not leave a pale row/option behind. */
-:root[data-theme="dark"] .q:hover:not(.cur){background:transparent!important;box-shadow:none!important}
-:root[data-theme="dark"] .q:hover:not(.cur) .no{transform:none!important}
-:root[data-theme="dark"] .q.cur,
-:root[data-theme="dark"] .q.cur:hover{background:rgba(79,195,189,.035)!important;box-shadow:inset 2px 0 0 color-mix(in srgb,var(--pri) 42%,transparent)!important}
-:root[data-theme="dark"] .opt:not(.correct):not(.wrong):hover{background:color-mix(in srgb,var(--card) 98%,var(--pri) 2%)!important;border-color:var(--line)!important;box-shadow:none!important;transform:none!important}
-@media(hover:hover){
- :root[data-theme="dark"] .q:hover:not(.cur) .opt:not(.correct):not(.wrong){background:var(--card)}
-}
-</style>
 
-
-
-
-
-<style id="absalamPolishV7Css">
-/* Bookmark entry: clear icon + label, then an explicit subject picker. */
-.bm-nav-label{display:flex!important;align-items:center;gap:10px;min-width:0;flex:1}
-.bm-nav-label svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.bmnv{font-weight:700!important}
-.bmSubjectPicker{display:grid;gap:1px;margin:2px 0 8px 14px;padding:5px 0 5px 8px;border-left:2px solid var(--pri)}
-.bmSubjectPicker[hidden]{display:none!important}
-.bmSubjectPicker .gh{padding:5px 8px 4px;font-size:10.5px}
-.bmSubjectPicker .nv.sub{font-size:12.5px;padding:7px 8px}
-.bmSubjectPicker .nv.sub.on{background:var(--pri);color:var(--on-pri)}
-.bmSubjectPicker .nv.sub::before{width:6px;height:6px}
-/* The header remains the only Challenge entry point; the menu is for subjects and study tools. */
-.side .cChalBtn{display:none!important}
-/* Share must remain a visible marketing/action label, not an icon-only control. */
-.acts .iconAction[data-share]{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:78px!important;padding:0 11px!important;gap:7px!important;font-size:12px!important;}
-.acts .iconAction[data-share] .share-label{display:inline!important;font:700 12px/1 var(--ui)!important}
-/* Correct / wrong feedback must not change on hover, touch, focus or press. */
-.q .opt.correct,.q .opt.correct:hover,.q .opt.correct:focus,.q .opt.correct:focus-visible,.q .opt.correct:active,
-.q.graded .opt.correct:hover,.q.revealed .opt.correct:hover{background:var(--ok-bg)!important;background-color:var(--ok-bg)!important;border-color:var(--ok)!important;box-shadow:none!important;filter:none!important;transform:none!important}
-.q .opt.wrong,.q .opt.wrong:hover,.q .opt.wrong:focus,.q .opt.wrong:focus-visible,.q .opt.wrong:active,
-.q.graded .opt.wrong:hover,.q.revealed .opt.wrong:hover{background:var(--bad-bg)!important;background-color:var(--bad-bg)!important;border-color:var(--bad)!important;box-shadow:none!important;filter:none!important;transform:none!important}
-.q.graded .opt:not(.correct):not(.wrong):hover,.q.revealed .opt:not(.correct):not(.wrong):hover,
-.q.graded .opt:not(.correct):not(.wrong):active,.q.revealed .opt:not(.correct):not(.wrong):active{background:var(--card)!important;border-color:var(--line)!important;box-shadow:none!important;transform:none!important}
-/* Dark mode: no lingering pale hover row when scrolling, selected or not. */
-:root[data-theme="dark"] .q:not(.cur):hover,:root[data-theme="dark"] .q:not(.cur):active{background:transparent!important;box-shadow:none!important}
-:root[data-theme="dark"] .q:not(.cur):hover .no{transform:none!important}
-:root[data-theme="dark"] .q.cur,:root[data-theme="dark"] .q.cur:hover,:root[data-theme="dark"] .q.cur:active{background:rgba(79,195,189,.025)!important;box-shadow:inset 2px 0 0 color-mix(in srgb,var(--pri) 38%,transparent)!important}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .q:not(.cur):hover,:root:not([data-theme="light"]) .q:not(.cur):active{background:transparent!important;box-shadow:none!important}:root:not([data-theme="light"]) .q.cur,:root:not([data-theme="light"]) .q.cur:hover,:root:not([data-theme="light"]) .q.cur:active{background:rgba(79,195,189,.025)!important;box-shadow:inset 2px 0 0 color-mix(in srgb,var(--pri) 38%,transparent)!important}}
-</style>
-
-
-<style id="absalamFinalUiFixes">
-/* Light theme: soften the brown accent; contrast remains suitable for white text. */
-:root[data-theme="light"]{--pri:#8e715a;--ok:#8e715a;--ok-bg:#f5efe8;--focus:#b99b84}
-/* Give the Explanation action a distinct source-review treatment without looking like a primary submit button. */
-#cards .q .acts>.explainAction{background:color-mix(in srgb,var(--pri) 11%,var(--card))!important;border:1px solid color-mix(in srgb,var(--pri) 36%,var(--line))!important;color:var(--pri)!important;font-weight:700!important;box-shadow:none!important}
-#cards .q .acts>.explainAction:hover{background:color-mix(in srgb,var(--pri) 17%,var(--card))!important;border-color:color-mix(in srgb,var(--pri) 54%,var(--line))!important;color:var(--pri)!important}
-#cards .q .acts>.explainAction:active{transform:translateY(1px)!important;filter:none!important}
-/* The MCQ note button is the pen action between Bookmark and Report; match their hit-area and alignment. */
-#cards .q .acts>.noteAction{width:38px!important;min-width:38px!important;max-width:38px!important;height:32px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--card)!important;color:var(--mut)!important;box-shadow:none!important;opacity:1!important}
-#cards .q .acts>.noteAction svg{width:17px!important;height:17px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-#cards .q .acts>.noteAction:hover{background:var(--chip)!important;border-color:var(--mut)!important;color:var(--pri)!important}
-#cards .q .acts>.noteAction:active{transform:none!important;filter:none!important}
-#cards .q .acts>.noteAction:focus-visible{outline:2px solid var(--focus)!important;outline-offset:2px!important}
-</style>
-
-<style id="absalamV13Ui">
-:root[data-theme="light"]{--pri:#8e715a;--ok:#8e715a;--ok-bg:#f5efe8;--focus:#b99b84}
-#cards .q.progress-jump-target{outline:2px solid color-mix(in srgb,var(--pri) 70%,transparent)!important;outline-offset:-2px;transition:outline-color .18s ease}
-/* Keep the explanation button distinct, and the note pen aligned with bookmark/report. */
-#cards .q .acts>.explainAction{background:color-mix(in srgb,var(--pri) 10%,var(--card))!important;border-color:color-mix(in srgb,var(--pri) 35%,var(--line))!important;color:var(--pri)!important}
-#cards .q .acts>.noteAction{width:38px!important;min-width:38px!important;max-width:38px!important;height:32px!important;flex:0 0 38px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--card)!important;color:var(--mut)!important}
-#cards .q .acts>.noteAction svg{width:17px!important;height:17px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-</style>
-
-
-</body></html>';return f}
-var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);if(e.target._doc){e.target.srcdoc=e.target._doc;e.target._doc=null}}})},{threshold:0.4}):null;
-function afterAnswer(el){
- if(!el||(host&&host.parentNode===el.querySelector('.bd')))return;
- if(Date.now()-last<GAP)return;               /* too soon: keep the current ad where it is */
- if(host&&host.parentNode)host.parentNode.removeChild(host);
- var bd=el.querySelector('.bd');if(!bd)return;
- host=document.createElement('aside');host.className='adslot';host.setAttribute('aria-label','Advertisement');
- var b=frame('b'),n=frame('n');host.appendChild(b);host.appendChild(n);bd.appendChild(host);last=Date.now();
- if(io){io.observe(b);io.observe(n)}else{b.srcdoc=b._doc;n.srcdoc=n._doc}}
-function wrap(name,test){var o=window[name];if(typeof o!=='function')return;window[name]=function(el){var r=o.apply(this,arguments);try{if(test.apply(null,arguments))afterAnswer(el)}catch(e){}return r}}
-wrap('grade',function(el){return el.classList.contains('graded')});
-wrap('reveal',function(el,q,quiet){return !quiet});
-wrap('openEx',function(el){return el.classList.contains('open')});
-var _render=window.render;window.render=function(){host=null;return _render.apply(this,arguments)};
-})();
-</script>
 -->
 <script id="absFsJs">
 (function(){'use strict';
@@ -2952,7 +2863,8 @@ var _render=window.render;window.render=function(){host=null;return _render.appl
  function apply(){
   var T=tg(), fs=!!(T&&T.isFullscreen&&/^(android|ios)/i.test(T.platform||'')), A=ins(T&&T.safeAreaInset), C=ins(T&&T.contentSafeAreaInset);
   /* Telegram draws its own close / menu buttons over a fullscreen app: keep the page below them */
-  var top=fs?'calc(max(env(safe-area-inset-top,0px),'+A.t+'px) + '+C.t+'px)':'env(safe-area-inset-top,0px)';
+  /* Device safe area + Telegram chrome, capped against oversized/stale insets on some tablets. */
+  var top=fs?'min(calc(max(env(safe-area-inset-top,0px),'+A.t+'px) + '+C.t+'px), '+(Math.min(W.innerWidth,W.innerHeight)>=600?'56px':'72px')+')':'env(safe-area-inset-top,0px)';
   var bot='calc(max(env(safe-area-inset-bottom,0px),'+A.b+'px) + '+(fs?C.b:0)+'px)';
   R.style.setProperty('--abs-top',top); R.style.setProperty('--abs-bot',bot);
   if(D.body){ D.body.classList.toggle('absFs',fs); mkExit(); }
@@ -2960,10 +2872,8 @@ var _render=window.render;window.render=function(){host=null;return _render.appl
   measure(); fixSide();
  }
  function mkExit(){
-  if(D.getElementById('absFsExit')||!D.body) return;
-  var b=D.createElement('button'); b.id='absFsExit'; b.type='button'; b.setAttribute('aria-label','Exit fullscreen'); b.title='Exit fullscreen'; b.textContent='\u26f6';
-  b.addEventListener('click',function(){ var T=tg(); try{ if(T&&T.exitFullscreen) T.exitFullscreen(); }catch(e){} setTimeout(apply,250); });
-  D.body.appendChild(b);
+  /* The fullscreen action stays in the main header (#absFsBtn). Never create a second floating control. */
+  var extra=D.getElementById('absFsExit'); if(extra) extra.remove();
  }
  var q=0; function sched(){ if(q) return; q=W.requestAnimationFrame?W.requestAnimationFrame(function(){ q=0; apply(); }):setTimeout(function(){ q=0; apply(); },16); }
  var hooked=false;
@@ -5553,7 +5463,8 @@ body.absFs #absToast{bottom:calc(26px + var(--abs-safe-bottom))!important}
    host=document.createElement('div'); host.id='absStreakHome';
    head.parentNode.insertBefore(host,head.nextSibling);
   }
-  if(st&&host&&st.parentNode!==host) host.appendChild(st);
+  var fl=document.getElementById('fl');
+  /* streak placement is handled by absV23Fix */
   /* MCQ / Written / Practical toggle on the home strip */
   var home=document.getElementById('absStreakHome');
   if(home&&!document.getElementById('modeSw')){
@@ -6142,7 +6053,7 @@ body.absFs #absToast{bottom:calc(26px + var(--abs-safe-bottom))!important}
  }
  window.__absQuietPull=function(){ busy=false; pull(false,true); };
  /* poll while the app is open and visible: realtime is not possible without a socket */
- setInterval(function(){ if(document.visibilityState==='visible') pull(false); },60000);
+ setInterval(function(){ if(document.visibilityState==='visible') pull(false); },180000);
  ['pointerdown','keydown','scroll','touchstart'].forEach(function(ev){ document.addEventListener(ev,function(){ window.__absLastTouch=Date.now(); },{passive:true,capture:true}); });
  window.__absLastTouch=Date.now();
  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') pull(false); });
@@ -8181,3 +8092,156 @@ if(f&&l&&f.parentNode!==l){l.insertBefore(f,sp||null);clearInterval(iv)}}catch(e
 </html>
 
 <style id="absRemoveManualControls">#absSyncBtn{display:none!important}</style>
+
+
+<style id="absalamV20LayoutFix">
+/* Fullscreen: use one control only (the header button). */
+#absFsExit, body.absFs #absFsExit{display:none!important}
+
+/* Telegram's tablet clients can report unusually large insets. Keep a safe but bounded header offset. */
+body.absFs header.top{top:var(--abs-top)!important}
+
+/* Streak and score now sit directly beside the All / Repeated filter. */
+header.top #absStreak[hidden]{display:none!important}
+header.top #absStreak{
+  display:inline-flex!important;align-items:center;justify-content:flex-start;gap:5px;
+  flex:0 0 auto!important;min-width:0;margin:0!important;padding:0!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;white-space:nowrap;
+}
+header.top #absStreak #absStreakTxt,
+header.top #absStreak #absScoreWrap{
+  display:inline-flex!important;align-items:center;justify-content:center;gap:4px;
+  height:34px;min-height:34px;padding:0 9px!important;border:1px solid var(--line)!important;
+  border-radius:9px!important;background:var(--card)!important;color:var(--ink)!important;
+  box-shadow:none!important;font:700 12px/1 var(--ui)!important;white-space:nowrap;
+}
+header.top #absStreak #absShieldBtn{height:32px;padding:0 7px!important;font-size:10.5px!important;white-space:nowrap}
+
+/* Make the challenge overlay occupy the actual visible screen and scroll internally when needed. */
+#absChal{
+  position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;
+  box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+}
+#absChal .cW{min-height:100%;padding-bottom:max(90px,calc(28px + var(--abs-bot)))!important}
+
+@media(max-width:640px){
+  /* First row: navigation, search, theme, fullscreen and Challenge. Second row: filter + stats. */
+  header.top .navbtn{order:0!important}
+  header.top .sw{order:1!important;min-width:72px!important}
+  header.top .themebtn{order:2!important}
+  header.top #absFsBtn{order:3!important}
+  header.top .cChalBtn,header.top #absChalBtn{order:4!important}
+  header.top .fl{order:5!important;width:auto!important;max-width:55%!important;flex:0 1 auto!important}
+  header.top #absStreak{order:6!important;flex:1 1 auto!important;justify-content:flex-end!important;gap:4px!important}
+  header.top #absStreak #absStreakTxt,
+  header.top #absStreak #absScoreWrap{height:32px;min-height:32px;padding:0 7px!important;font-size:11px!important}
+  header.top #absStreak #absShieldBtn{max-width:56px;overflow:hidden;text-overflow:ellipsis}
+}
+@media(min-width:641px) and (max-width:980px){
+  header.top{gap:7px!important;padding-left:10px!important;padding-right:10px!important}
+  header.top #absStreak #absStreakTxt,
+  header.top #absStreak #absScoreWrap{padding:0 7px!important;font-size:11.5px!important}
+}
+</style>
+<script id="absalamV20LayoutJs">
+(function(){
+ 'use strict';
+ function placeStats(){
+  var h=document.querySelector('header.top'), f=document.getElementById('fl'), s=document.getElementById('absStreak');
+  
+  var extra=document.getElementById('absFsExit'); if(extra) extra.remove();
+ }
+ placeStats();
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',placeStats,{once:true});
+ var n=0,iv=setInterval(function(){placeStats();if(++n>=20)clearInterval(iv)},250);
+ try{new MutationObserver(placeStats).observe(document.body,{childList:true,subtree:true});}catch(e){}
+})();
+</script>
+
+<style id="absV21Fix">
+/* reserve the top inset once, so headers are not pushed down over content */
+body.absFs{padding-top:var(--abs-top)}
+html body .absLb.ak-page .ak-card{padding-top:var(--abs-top)!important}
+html body .absLb.ak-page .ak-card .ak-top,
+html body #absPrac.absLb .pr-top{top:0!important;margin-top:0!important}
+html body .absLb.ak-page .ak-card::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--abs-top);background:var(--bg);z-index:100}
+/* challenge fits Telegram's visible area, even when the sheet is not fully expanded */
+html body #absChal{bottom:auto!important;height:var(--tg-viewport-height,100dvh)!important}
+</style>
+<script>
+document.addEventListener('click',function(e){
+ if(!e.target.closest||!e.target.closest('#absChalBtn,#cGoChal'))return;
+ try{Telegram.WebApp.expand()}catch(x){}
+},true);
+</script>
+
+<style id="absV22Fix">
+/* only the header fullscreen button may show */
+#absFsExit,body.absFs #absFsExit,button#absFsBtn:not(.hdr-fs),#absSetGroup #absFsBtn{display:none!important}
+/* streak and score share the row with All / Repeated */
+header.top{flex-wrap:wrap!important}
+@media(max-width:980px){
+ header.top .fl{order:5!important;width:auto!important;flex:0 0 auto!important;max-width:50%!important}
+ header.top #absStreak:not([hidden]){order:6!important;flex:1 1 0!important;min-width:0!important;overflow-x:auto;justify-content:flex-start!important}
+}
+</style>
+<script>
+(function(){
+ function one(){
+  var h=document.querySelector('header.top'); if(!h)return;
+  var keep=h.querySelector('#absFsBtn'); if(!keep)return;
+  document.querySelectorAll('button').forEach(function(b){
+   if(b!==keep&&(b.id==='absFsBtn'||b.id==='absFsExit'||/^\s*\u26f6/.test(b.textContent)))b.remove();
+  });
+ }
+ one(); var n=0,t=setInterval(function(){one(); if(++n>40)clearInterval(t)},500);
+})();
+</script>
+
+<style id="absV23Fix">
+#scope .lh{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px}
+#scope .lh #absStreak:not([hidden]){display:inline-flex!important;align-items:center;gap:6px;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;white-space:nowrap}
+#scope .lh #absStreakTxt,#scope .lh #absScoreWrap{display:inline-flex!important;align-items:center;gap:4px;height:34px;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);font:700 12px/1 var(--ui)}
+#scope .lh #fl{margin:0!important}
+html body header.top #absChalBtn{flex:0 0 auto!important;width:auto!important;min-width:40px;height:40px;padding:0 10px!important;white-space:nowrap;overflow:visible!important}
+header.top .sw{flex:1 1 0!important;min-width:0!important}
+@media(max-width:700px){html body header.top #absChalBtn{width:40px!important;padding:0!important;font-size:0!important}html body header.top #absChalBtn::before{content:"\2694";font-size:17px}}
+</style>
+<script>
+(function(){
+ function place(){
+  var s=document.getElementById('absStreak'), f=document.getElementById('fl');
+  if(s&&f&&f.closest('#scope')&&(f.nextElementSibling!==s)) f.parentNode.insertBefore(s,f.nextSibling);
+ }
+ place();
+ new MutationObserver(place).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<style id="absV24Headers">
+/* one system: 40px controls, 10px corners, 8px gaps, one quiet style */
+html body header.top{gap:8px!important}
+html body header.top .navbtn,html body header.top .themebtn,html body header.top #absFsBtn,html body header.top #absChalBtn,html body header.top .sw input{height:40px!important;min-height:40px!important;border-radius:10px!important}
+/* MCQ / Written / Practical: a single segmented control */
+html body #absStreakHome#absStreakHome .modesw button::before,html body #absStreakHome#absStreakHome .modesw button::after{display:none!important}
+/* streak and score read as information, not as more buttons */
+html body #scope .lh #absStreakTxt,html body #scope .lh #absScoreWrap{border:0!important;background:none!important;box-shadow:none!important;padding:0 4px!important;color:var(--mut)!important}
+/* Written and Practical share one flat bar */
+html body #absAnki .ak-top,html body #absPrac#absPrac .pr-top{display:flex!important;align-items:center;gap:8px!important;min-height:56px;max-width:var(--w);margin:0 auto 12px!important;padding:8px 0!important;background:var(--bg)!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;overflow-x:auto!important}
+html body #absAnki .ak-top button,html body #absPrac#absPrac .pr-top button{flex:none;height:40px!important;min-height:40px!important;min-width:40px;padding:0 12px!important;border:1px solid var(--line)!important;border-radius:10px!important;background:var(--card)!important;color:var(--ink)!important;box-shadow:none!important;font:600 13px var(--ui)!important;white-space:nowrap}
+html body #absAnki .ak-top .ak-deck,html body #absPrac#absPrac .pr-top .pr-ttl{margin-right:auto!important;min-width:0;padding:0!important;border:0!important;background:none!important;font:700 16px var(--ui)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* sections are underline tabs; the filter stays a small switch */
+html body #absStreakHome#absStreakHome .modesw{display:grid!important;grid-template-columns:repeat(3,1fr);gap:0!important;padding:0!important;background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
+html body #absStreakHome#absStreakHome .modesw button{height:42px!important;margin:0 0 -1px!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:none!important;color:var(--mut)!important;box-shadow:none!important;font:600 14px var(--ui)!important}
+html body #absStreakHome#absStreakHome .modesw button.on{color:var(--ink)!important;border-bottom-color:var(--pri)!important}
+/* title on the left, filter and stats together on the right */
+html body #scope .lh{margin:14px 0 10px!important;gap:12px!important}
+html body #scope .lh h2{margin:0 auto 0 0!important}
+html body #scope .lh #showing:empty{display:none}
+html body #scope .lh #fl{flex:none!important;width:auto!important;margin:0!important}
+html body #scope .lh #absStreak:not([hidden]){border-left:1px solid var(--line)!important;padding-left:8px!important;min-height:24px}
+/* answered sits under the bar's left end, accuracy under its right end */
+html body .pst{display:flex!important;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 14px!important}
+</style>

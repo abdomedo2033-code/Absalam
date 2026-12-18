@@ -887,6 +887,21 @@ window.__absIsNativeTelegramMobile = function(tg){
 #absPrac .pr-bar{will-change:transform;transform:translateZ(0)}
 #absPrac .pr-figbox{overflow-anchor:none}
 </style>
+<style id="absPracFixBar">
+/* practical viewer: content scrolls in its own area, the rating bar sits BELOW it and never covers answers */
+html body #absPrac.absLb{--z:1;bottom:auto;height:calc(var(--tg-viewport-height,100dvh) / var(--z))}
+@media (min-width:981px){html body #absPrac.absLb{--z:1.25}}
+@media (min-width:981px) and (max-height:760px){html body #absPrac.absLb{--z:1.12}}
+#absPrac .ak-card:has(.pr-fixbar){display:flex;flex-direction:column;overflow:hidden}
+html body #absPrac.absLb .ak-card:has(.pr-fixbar){padding-bottom:calc(10px + var(--abs-bot))!important}
+#absPrac .ak-card:has(.pr-fixbar) .pr-in{flex:1;min-height:0;display:flex;flex-direction:column}
+#absPrac .ak-card:has(.pr-fixbar) .pr-top{flex:none;width:100%}
+#absPrac .pr-wrap.pr-fixbar{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding-bottom:0}
+#absPrac .pr-fixbar>.pr-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:12px}
+html body #absPrac .pr-fixbar>.pr-bar{position:static;bottom:auto;flex:none;width:100%;margin:8px auto 0}
+/* picture is zoomed by pinch / double-tap / wheel */
+#absPrac .pr-figbox{touch-action:pan-y;cursor:zoom-in}
+</style>
 </head>
 <body>
 <div class="app">
@@ -2963,12 +2978,18 @@ try{if(tg){tg.ready();tg.expand();}}catch(e){}
 (function(){
  function show(){
   try{
-   if(document.getElementById('absNoTg')) return;
+   if(document.getElementById('absNoTg')||window.__absNoTgOff) return;
+   try{ if(sessionStorage.getItem('absNoTgOff')==='1') return; }catch(_){}
    var d=document.createElement('div'); d.id='absNoTg';
-   d.textContent='\u26a0 Opened outside Telegram \u2014 your progress cannot sync to your account. Open the app from @'+BOT+' (press Start).';
+   var tx=document.createElement('span'); tx.style.flex='1';
+   tx.textContent='\u26a0 Opened outside Telegram \u2014 your progress cannot sync to your account. Open the app from @'+BOT+' (press Start).';
+   var x=document.createElement('button'); x.type='button'; x.setAttribute('aria-label','Close'); x.textContent='\u2715';
+   x.style.cssText='flex:none;width:30px;height:30px;border:0;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;font:700 15px/1 system-ui;cursor:pointer';
+   x.onclick=function(){ window.__absNoTgOff=true; try{ sessionStorage.setItem('absNoTgOff','1'); }catch(_){} d.remove(); };
+   d.appendChild(tx); d.appendChild(x);
    document.body.appendChild(d);
    var st=document.createElement('style');
-   st.textContent='#absNoTg{position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#7a2e2e;color:#fff;padding:10px 12px;border-radius:12px;font:600 12.5px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial;box-shadow:0 10px 26px rgba(0,0,0,.3)}';
+   st.textContent='#absNoTg{display:flex;align-items:center;gap:10px;position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#7a2e2e;color:#fff;padding:10px 12px;border-radius:12px;font:600 12.5px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial;box-shadow:0 10px 26px rgba(0,0,0,.3)}';
    document.head.appendChild(st);
   }catch(e){}
  }
@@ -4480,6 +4501,17 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
   }
  }
  function st(id){ var x=store[id]; if(!x){ x={st:'new',due:Date.now(),ivl:0,ease:2.5,step:0,reps:0,lapses:0}; store[id]=x; } return x; }
+ /* after undo/redo, every card that changed gets a fresh timestamp - otherwise the newer cloud copy wins on the next sync and the undo is silently lost */
+ function stampDiff(prev){
+  var now=Date.now(), ids={}; Object.keys(prev||{}).forEach(function(k){ ids[k]=1; }); Object.keys(store).forEach(function(k){ ids[k]=1; });
+  Object.keys(ids).forEach(function(id){
+   if(/^[pnx]:/.test(id)) return;
+   var a=prev&&prev[id], b=store[id], x, y;
+   if(a&&b){ x=Object.assign({},a); y=Object.assign({},b); delete x.u; delete y.u; if(JSON.stringify(x)===JSON.stringify(y)) return; }
+   if(b) b.u=now;
+   else if(a){ store[id]={st:'new',due:now,ivl:0,ease:2.5,step:0,reps:0,lapses:0,u:now}; }
+  });
+ }
  function buried(id){ var x=store[id]; return !!(x&&x.bury&&x.bury>Date.now()); }
  function isDue(id){ var x=store[id]; if(x&&x.bury&&x.bury>Date.now()) return false; return !x||x.due<=Date.now(); }
  function counts(deck){
@@ -4745,7 +4777,7 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
    if(!HIST.length) return;
    var snap=HIST.pop();
    REDO.push({s:JSON.stringify(store),id:(CUR?CUR.id:null)});
-   store=JSON.parse(snap.s); save();
+   var prevS=store; store=JSON.parse(snap.s); stampDiff(prevS); save();
    if(snap.nd!==undefined&&snap.nd!==null){try{localStorage.setItem(NEWDAY_KEY,snap.nd)}catch(e){}}else{try{localStorage.removeItem(NEWDAY_KEY)}catch(e){}}
    if(snap.dy!==undefined&&snap.dy!==null){try{localStorage.setItem(DAY_KEY,snap.dy)}catch(e){}}else{try{localStorage.removeItem(DAY_KEY)}catch(e){}}
    if(snap.rev){ var d=dayStat(); d.n=Math.max(0,d.n-1); setDay(d); }
@@ -4762,7 +4794,7 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
    if(!REDO.length||!CUR) return;
    var r=REDO.pop();
    HIST.push({s:JSON.stringify(store),id:CUR.id});
-   store=JSON.parse(r.s); save();
+   var prevR=store; store=JSON.parse(r.s); stampDiff(prevR); save();
    if(r.id){ var at=CURQ.indexOf(r.id); if(at>=0) CURQ.splice(at,1); }
    SHOWN=false; nextCard(); return;
   }
@@ -4772,7 +4804,7 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
      var x=store[id]; return x&&x.st!=='new'&&x.due>nowA&&!buried(id);
    }).sort(function(x,y){return store[x].due-store[y].due}).slice(0,n);
    if(!cand.length){ toast('Nothing left to pull forward in this deck'); return; }
-   cand.forEach(function(id){ store[id].due=nowA; });
+   cand.forEach(function(id){ store[id].due=nowA; store[id].u=nowA; });
    save();
    cand.forEach(function(id){ if(CURQ.indexOf(id)<0) CURQ.push(id); });
    nextCard(); return;
@@ -7079,44 +7111,50 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
  function attachZoom(fig){
   if(!fig) return; var box=fig.parentNode; if(!box) return;
   box.style.overflow='hidden'; box.style.touchAction='pan-y'; fig.style.transformOrigin='0 0'; fig.style.willChange='transform';
-  var sc=1,tx=0,ty=0,pts={},n=0,d0=0,s0=1,tx0=0,ty0=0,cx0=0,cy0=0,lx=0,ly=0,moved=false,lastTap=0;
-  function rc(){ return box.getBoundingClientRect(); }
+  var sc=1,tx=0,ty=0,pts={},n=0,d0=1,s0=1,tx0=0,ty0=0,cx0=0,cy0=0,lx=0,ly=0,sx=0,sy=0,moved=false,lastTap=0,swallow=false;
+  /* pointer position relative to the picture's own top-left (it is centred inside the box) */
+  function rel(x,y){ var r=box.getBoundingClientRect(); return {x:x-r.left-(r.width-fig.offsetWidth)/2, y:y-r.top-(r.height-fig.offsetHeight)/2}; }
+  function cap(){ Object.keys(pts).forEach(function(id){ try{ box.setPointerCapture(+id); }catch(_){} }); }
   function apply(){
-   var r=rc(), w=r.width, hh=r.height;
-   tx=Math.min(0,Math.max(w-w*sc,tx)); ty=Math.min(0,Math.max(hh-hh*sc,ty));
+   var w=fig.offsetWidth, h=fig.offsetHeight;
+   tx=Math.min(0,Math.max(w-w*sc,tx)); ty=Math.min(0,Math.max(h-h*sc,ty));
    fig.style.transform=sc===1?'':'translate('+tx+'px,'+ty+'px) scale('+sc+')';
    box.style.touchAction=sc>1?'none':'pan-y'; box.style.cursor=sc>1?'grab':'';
   }
   function zoomAt(ns,cx,cy){ ns=Math.max(1,Math.min(6,ns)); tx=cx-(cx-tx)*(ns/sc); ty=cy-(cy-ty)*(ns/sc); sc=ns; if(sc<1.02){ sc=1; tx=0; ty=0; } apply(); }
+  function toggle(x,y){ var p=rel(x,y); if(sc>1) zoomAt(1,0,0); else zoomAt(2.5,p.x,p.y); }
   function two(){ var k=Object.keys(pts); var a=pts[k[0]],b=pts[k[1]]; return {d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}; }
   box.addEventListener('pointerdown',function(e){
    if(e.pointerType==='mouse'&&e.button!==0) return;
    pts[e.pointerId]={x:e.clientX,y:e.clientY}; n=Object.keys(pts).length; moved=false;
-   try{ box.setPointerCapture(e.pointerId); }catch(_){}
-   var r=rc();
-   if(n===2){ var t=two(); d0=t.d||1; s0=sc; tx0=tx; ty0=ty; cx0=t.x-r.left; cy0=t.y-r.top; }
-   lx=e.clientX; ly=e.clientY;
+   sx=lx=e.clientX; sy=ly=e.clientY;
+   if(n===2){ var t=two(), q=rel(t.x,t.y); d0=t.d||1; s0=sc; tx0=tx; ty0=ty; cx0=q.x; cy0=q.y; cap(); }
   });
   box.addEventListener('pointermove',function(e){
    if(!pts[e.pointerId]) return; pts[e.pointerId]={x:e.clientX,y:e.clientY};
-   var r=rc();
    if(n>=2&&Object.keys(pts).length>=2){
-    var t=two(), ns=Math.max(1,Math.min(6,s0*t.d/d0)), cx=t.x-r.left, cy=t.y-r.top;
-    tx=cx-(cx0-tx0)*(ns/s0)+0; ty=cy-(cy0-ty0)*(ns/s0)+0; sc=ns; if(sc<1.02){ sc=1; tx=0; ty=0; } apply(); moved=true; e.preventDefault();
+    var t=two(), q=rel(t.x,t.y), ns=Math.max(1,Math.min(6,s0*t.d/d0));
+    tx=q.x-(cx0-tx0)*(ns/s0); ty=q.y-(cy0-ty0)*(ns/s0); sc=ns; if(sc<1.02){ sc=1; tx=0; ty=0; } apply(); moved=true; e.preventDefault();
    } else if(sc>1){
-    tx+=e.clientX-lx; ty+=e.clientY-ly; lx=e.clientX; ly=e.clientY; apply(); moved=true; e.preventDefault();
+    if(!moved){ if(Math.hypot(e.clientX-sx,e.clientY-sy)<6) return; moved=true; lx=e.clientX; ly=e.clientY; cap(); }
+    tx+=e.clientX-lx; ty+=e.clientY-ly; lx=e.clientX; ly=e.clientY; apply(); e.preventDefault();
    }
   });
   function up(e){
    if(!pts[e.pointerId]) return; delete pts[e.pointerId]; n=Object.keys(pts).length;
    if(n===1){ var k=Object.keys(pts)[0]; lx=pts[k].x; ly=pts[k].y; }
-   if(n===0&&!moved&&e.type==='pointerup'&&e.pointerType!=='mouse'){
-    var now=Date.now(); if(now-lastTap<300){ var r=rc(); if(sc>1) zoomAt(1,0,0); else zoomAt(2.5,e.clientX-r.left,e.clientY-r.top); lastTap=0; } else lastTap=now;
+   if(n===0){
+    if(moved){ swallow=true; setTimeout(function(){ swallow=false; },350); }
+    else if(e.type==='pointerup'&&e.pointerType!=='mouse'){
+     var now=Date.now(); if(now-lastTap<300){ toggle(e.clientX,e.clientY); lastTap=0; } else lastTap=now;
+    }
    }
   }
   box.addEventListener('pointerup',up); box.addEventListener('pointercancel',up);
-  box.addEventListener('dblclick',function(e){ var r=rc(); if(sc>1) zoomAt(1,0,0); else zoomAt(2.5,e.clientX-r.left,e.clientY-r.top); });
-  box.addEventListener('wheel',function(e){ e.preventDefault(); var r=rc(); zoomAt(sc*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left,e.clientY-r.top); },{passive:false});
+  /* a drag/pinch must not also "tap" a hidden-label box underneath */
+  box.addEventListener('click',function(e){ if(swallow){ e.stopPropagation(); e.preventDefault(); } },true);
+  box.addEventListener('dblclick',function(e){ toggle(e.clientX,e.clientY); });
+  box.addEventListener('wheel',function(e){ e.preventDefault(); var p=rel(e.clientX,e.clientY); zoomAt(sc*(e.deltaY<0?1.15:1/1.15),p.x,p.y); },{passive:false});
  }
  var ANS=false;
  function barHtml(s){
@@ -7159,7 +7197,7 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
   ANS=false;
   var s=QUEUE[CUR], im=DATA.ims[s.im], x=stat(s.i);
   var h=topBar(true,'',groupName(GID)+' \u00b7 '+(CUR+1)+'/'+QUEUE.length);
-  h+='<div class="pr-wrap"><div class="pr-meta"><span>'+esc(s.t)+'</span><i>slide '+s.p+'</i>'+(x==='d'?'<span class="pr-chip a">due</span>':x==='l'?'<span class="pr-chip a">learning</span>':x==='r'?'<span class="pr-chip k">in '+fmt((card(s.i).due-Date.now())/DAY)+'</span>':'<span class="pr-chip">new</span>')+'</div>';
+  h+='<div class="pr-wrap pr-fixbar"><div class="pr-scroll"><div class="pr-meta"><span>'+esc(s.t)+'</span><i>slide '+s.p+'</i>'+(x==='d'?'<span class="pr-chip a">due</span>':x==='l'?'<span class="pr-chip a">learning</span>':x==='r'?'<span class="pr-chip k">in '+fmt((card(s.i).due-Date.now())/DAY)+'</span>':'<span class="pr-chip">new</span>')+'</div>';
   h+='<div class="pr-figbox"><div class="pr-fig'+(ZOOM?' z':'')+'" id="prFig"><img alt="" src="'+im+'">';
   if(s.k==='L'){
    s.it.forEach(function(m,i){
@@ -7167,7 +7205,7 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
    });
   }
   h+='</div></div>';
-  h+='<div class="pr-tools"><button type="button" data-pr="all" data-v="1">Show all</button><button type="button" data-pr="all" data-v="0">Hide all</button><button type="button" data-pr="zoom">\ud83d\udd0d '+(ZOOM?'Fit':'Zoom')+'</button>'+(!ONLY?'<button type="button" data-pr="prev">\u2190 Prev</button>':'')+'</div>'+(window.__absNoteBox?window.__absNoteBox('p:'+s.i):'');
+  h+=(!ONLY?'<div class="pr-tools"><button type="button" data-pr="prev">\u2190 Prev</button></div>':'')+(window.__absNoteBox?window.__absNoteBox('p:'+s.i):'');
   if(s.k==='Q'){
    s.it.forEach(function(r,i){
     h+='<div class="pr-row" data-i="'+i+'"><div class="pr-q">'+r[0]+'</div><button type="button" class="pr-rev" data-pr="rev" data-i="'+i+'">Show</button><div class="pr-a" hidden>'+esc(r[1])+'</div></div>';
@@ -7176,13 +7214,9 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
    h+='<p class="pr-sub" style="margin-top:2px">'+s.it.length+' hidden labels \u2014 tap each orange box to reveal it.</p>';
   }
   if(s.x){ h+='<div class="pr-row" data-i="x"><div class="pr-q">Other answers for this slide</div><button type="button" class="pr-rev" data-pr="rev" data-i="x">Show</button><div class="pr-a" hidden>'+s.x+'</div></div>'; }
-  h+='<div class="pr-bar" id="prBar" style="grid-template-columns:auto 1fr auto">'+barHtml(s)+'</div></div>';
+  h+='</div><div class="pr-bar" id="prBar" style="grid-template-columns:auto 1fr auto">'+barHtml(s)+'</div></div>';
   var el=host(); el.innerHTML=h;
-  if(String(s.i).indexOf('k199')===0){
-   [].forEach.call(el.querySelectorAll('.pr-tools button'),function(b){ var a=b.getAttribute('data-pr'); if(a==='all'||a==='zoom') b.remove(); });
-   var tl=el.querySelector('.pr-tools'); if(tl&&!tl.children.length) tl.remove();
-   attachZoom($('prFig'));
-  }
+  attachZoom($('prFig'));
   var scrollEl=el.parentNode; if(scrollEl) scrollEl.scrollTop=0;
  }
  function setRow(row,show){
@@ -7207,7 +7241,7 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
  }
  function undo(){
   var u=UNDO.pop(); if(!u) return;
-  if(u.id!=null){ if(u.had) st[u.id]=JSON.parse(u.prev); else delete st[u.id]; save(); }
+  if(u.id!=null){ var nw=Date.now(); if(u.had){ st[u.id]=JSON.parse(u.prev); st[u.id].u=nw; } else { st[u.id]={st:'new',due:0,ivl:0,ease:2.5,step:0,reps:0,lapses:0,u:nw}; } save(); }
   GID=u.gid;
   QUEUE=u.q.map(function(i){ return BYI[i]; }).filter(Boolean);
   if(!QUEUE.length){ home(); return; }
@@ -8389,6 +8423,17 @@ html body.absFs:not(#_){padding-top:0!important}
 /* easier to hit on phones (were 29px and 27px tall) */
 @media (pointer:coarse){html body #mapToggle:not(#_){min-height:38px}html body .absTourSkip:not(#_){min-height:38px;min-width:72px;display:inline-flex;align-items:center;justify-content:center}}
 </style>
+<script id="absPracWheelFwd">
+/* mouse wheel over empty areas of the practical screen (outside the picture) scrolls the slide content */
+document.addEventListener('wheel',function(e){
+ try{
+  var t=e.target; if(!t||!t.closest||!t.closest('#absPrac')) return;
+  if(t.closest('.pr-figbox')||t.closest('.pr-scroll')) return;
+  var sc=document.querySelector('#absPrac .pr-scroll'); if(!sc) return;
+  sc.scrollTop+=e.deltaY; e.preventDefault();
+ }catch(_){}
+},{passive:false});
+</script>
 </body>
 
 

@@ -910,7 +910,7 @@ bar.style.width=Math.max(0,Math.min(100,(now-S)/(T-S)*100)).toFixed(2)+'%'})}
 tick();setInterval(tick,5000)})();</script>
 <div class="srcbox"><div class="gh">Subject</div><div class="seg" id="subj"><button data-subject="phys">Physiology</button><button data-subject="anat">Anatomy</button><button data-subject="histo">Histology</button></div></div><div class="srcbox"><div class="gh">Source of questions</div><div class="chips" id="mode" role="group" aria-label="Source of questions"></div></div>
 <nav id="nav" aria-label="Topics and subtopics"></nav>
-<div class="tools"><button class="btn" id="hideAll">Hide all</button><button class="btn" id="dhikrBtn">Show / hide dhikr</button><button class="btn" id="clearBm">Clear bookmarks</button><button class="btn" id="resetBtn">Reset progress</button><div class="resetbox" id="resetBox" hidden><button class="btn" data-r="sec">Reset this section</button><button class="btn" data-r="all">Reset everything</button><button class="btn" data-r="no">Cancel</button></div><div class="ankiExportPack"><button class="btn" id="absPdfBtn" type="button" title="Export only the questions currently shown, as a printable PDF">⇩ Export this group to PDF</button><p class="ankiExportNote" id="absPdfNote">Exports the questions currently shown</p><div class="adgate" id="absPdfGate" hidden><div class="hd"><b>🔒 Unlock PDF export</b><i class="free">Ad</i></div><div class="row"><button class="btn pri" data-p="ad"><span>🎬 Watch ad</span><em>unlock 1 export</em></button><button class="btn" data-p="x"><span>Cancel</span><em>later</em></button></div><div class="msg" hidden></div></div></div><div class="ankiExportPack"><button class="btn" id="ankiExportBtn" type="button" title="Choose subjects and chapters, then export to Anki">⇩ Choose &amp; export for Anki (.txt)</button><p class="ankiExportNote" id="ankiExportNote">Choose subjects and chapters before exporting</p></div><button class="btn" id="absLbBtn" type="button">🏆 Leaderboard — top 20</button><button class="btn" id="absStatsBtn" type="button" style="display:none">📊 Crowd stats — hardest questions</button><button class="btn" id="absAnkiBtn" type="button">🧠 Written — cloze cards</button><button class="btn" id="absVipBtn" type="button">👑 VIP (No Ads)</button><div class="absBuild" id="absBuild">build 26-13 · v9 · <span id="absAdsState" style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted">ads …</span> · <span id="absSyncState">☁ ...</span></div><div class="absStreak" id="absStreak" hidden><span id="absStreakTxt">🔥</span><button class="btn" id="absShieldBtn" type="button" hidden>🛡 Restore streak</button><span id="absScoreWrap">🏆 <b id="absScoreTxt">0</b></span></div></div>
+<div class="tools"><button class="btn" id="hideAll">Hide all</button><button class="btn" id="dhikrBtn">Show / hide dhikr</button><button class="btn" id="clearBm">Clear bookmarks</button><button class="btn" id="resetBtn">Reset progress</button><div class="resetbox" id="resetBox" hidden><button class="btn" data-r="sec">Reset this section</button><button class="btn" data-r="all">Reset everything</button><button class="btn" data-r="no">Cancel</button></div><div class="ankiExportPack"><button class="btn" id="absPdfBtn" type="button" title="Export only the questions currently shown, as a printable PDF">⇩ Export this group to PDF</button><p class="ankiExportNote" id="absPdfNote">Exports the questions currently shown</p><div class="adgate" id="absPdfGate" hidden><div class="hd"><b>🔒 Unlock PDF export</b><i class="free">Ad</i></div><div class="row"><button class="btn pri" data-p="ad"><span>🎬 Watch ad</span><em>unlock 1 export</em></button><button class="btn" data-p="x"><span>Cancel</span><em>later</em></button></div><div class="msg" hidden></div></div></div><!-- Anki export button (disabled): <div class="ankiExportPack"><button class="btn" id="ankiExportBtn" type="button" title="Choose subjects and chapters, then export to Anki">⇩ Choose &amp; export for Anki (.txt)</button><p class="ankiExportNote" id="ankiExportNote">Choose subjects and chapters before exporting</p></div> --><button class="btn" id="absLbBtn" type="button">🏆 Leaderboard — top 20</button><button class="btn" id="absStatsBtn" type="button" style="display:none">📊 Crowd stats — hardest questions</button><button class="btn" id="absAnkiBtn" type="button">🧠 Written — cloze cards</button><button class="btn" id="absVipBtn" type="button">👑 VIP (No Ads)</button><div class="absBuild" id="absBuild">build 26-13 · v9 · <span id="absAdsState" style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted">ads …</span> · <span id="absSyncState">☁ ...</span></div><div class="absStreak" id="absStreak" hidden><span id="absStreakTxt">🔥</span><button class="btn" id="absShieldBtn" type="button" hidden>🛡 Restore streak</button><span id="absScoreWrap">🏆 <b id="absScoreTxt">0</b></span></div></div>
 <p class="save">Progress is saved on this device.</p>
 <dl class="keys"><dt><kbd>j</kbd><kbd>k</kbd></dt><dd>Next, previous</dd><dt><kbd>a</kbd>–<kbd>e</kbd></dt><dd>Choose an answer</dd><dt><kbd>r</kbd></dt><dd>Show / hide answer</dd><dt><kbd>x</kbd></dt><dd>Show explanation</dd><dt><kbd>b</kbd></dt><dd>Bookmark</dd><dt><kbd>/</kbd></dt><dd>Search</dd><dt><kbd>m</kbd></dt><dd>Show or hide menu</dd></dl>
 </aside>
@@ -6127,7 +6127,8 @@ body.chalOpen{overflow:hidden}
 .cClocks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .cClocks.solo{grid-template-columns:1fr}
 .cClk{padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);text-align:center;transition:border-color .15s,background .15s}
-.cClk.act{border-color:var(--pri)}
+.cClk.act:not(#cMe){border-color:var(--line)}
+#cMe.cClk{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 8%,var(--card))}
 .cClk.low .cT{color:var(--bad)}
 .cClk.low.act{animation:cPulse 1s infinite}
 .cClk.out{opacity:.55;border-style:dashed}
@@ -6258,9 +6259,18 @@ function toggleBmQ(num,on){
  on?bm.add(num):bm.delete(num);
  try{if(W.AbsalamDB)AbsalamDB.toggleBookmark(num,on)}catch(e){}
 }
-function saveBm(){try{sj('dig_mcq_bookmarks_v1',Array.from(bm))}catch(e){}repaintCards()}
+function saveBm(num){try{sj('dig_mcq_bookmarks_v1',Array.from(bm))}catch(e){}
+ /* repaint only the card that changed (the rest of the page is untouched) */
+ if(num!=null){try{var el=D.querySelector('article[data-num="'+(W.CSS&&CSS.escape?CSS.escape(String(num)):String(num))+'"]');if(el)paint(el);paintStats()}catch(e){}}else repaintSoft()}
 function open(){root.classList.add('on');D.body.classList.add('chalOpen')}
-function close(){unlob();stopGame();leaveRoom();root.classList.remove('on');D.body.classList.remove('chalOpen');repaintCards()}
+function close(){root.classList.remove('on');D.body.classList.remove('chalOpen');
+ /* hide first so the screen updates at once; the heavy work runs after the next frame */
+ (W.requestAnimationFrame||setTimeout)(function(){setTimeout(function(){try{unlob();stopGame();leaveRoom()}catch(e){}repaintSoft()},0)})}
+var rpTok=0;
+function repaintSoft(){var tok=++rpTok;try{var L=[].slice.call(D.querySelectorAll('article[data-num]')),i=0;
+ function step(){if(tok!==rpTok)return;var end=Math.min(L.length,i+25);for(;i<end;i++){try{paint(L[i])}catch(e){}}
+  if(i<L.length)(W.requestAnimationFrame||setTimeout)(step);else{try{paintStats()}catch(e){}}}
+ (W.requestAnimationFrame||setTimeout)(step)}catch(e){}}
 function view(h){var y=root.scrollTop;root.innerHTML='<div class="cW">'+h+'</div>';root.scrollTop=0;try{if(room&&room.offl)banner(true)}catch(e){}}
 function topbar(t,back){return '<div class="cTop">'+(back?'<button class="cX" data-act="'+back+'" aria-label="Back">←</button>':'')+'<h2>'+t+'</h2><button class="cX" data-act="close" aria-label="Close">✕</button></div>'}
 function errBox(){var e=S.err;S.err='';return e?'<div class="cErr">'+esc(e)+'</div>':''}
@@ -6913,7 +6923,7 @@ root.addEventListener('click',function(e){
   else if(/^[A-Za-z0-9]{4,8}$/.test(t))liveJoin(t);
   else{S.err='That does not look like a room or challenge code.';home()}}
  else if(act==='again'){var c0=Object.assign({},G.cfg);S.cfg=Object.assign(S.cfg,c0);setup(G.mode==='async'&&G.target?'async':G.mode)}
- else if(act==='bm1'){var n1=a.dataset.n;toggleBmQ(n1,!bm.has(n1));saveBm();var on1=bm.has(n1);a.classList.toggle('on',on1);a.setAttribute('aria-label',on1?'Remove bookmark':'Bookmark');a.title=on1?'Remove bookmark':'Bookmark'}
+ else if(act==='bm1'){var n1=a.dataset.n;toggleBmQ(n1,!bm.has(n1));saveBm(n1);var on1=bm.has(n1);a.classList.toggle('on',on1);a.setAttribute('aria-label',on1?'Remove bookmark':'Bookmark');a.title=on1?'Remove bookmark':'Bookmark'}
  else if(act==='copychal')copy(G.chalCode,a);
  else if(act==='sharechal')share(G.chalCode,'⚔ '+G.name+' challenges you on '+scopeLabel(G.cfg)+': '+G.c+' correct. Paste the code in Study Blitz > Have a code.');
  else if(act==='copyres')copy(G.resCode,a);
@@ -8185,6 +8195,27 @@ html:root[data-theme="light"]{--ok:#1f8a4c!important;--ok-bg:#e6f5ec!important}
  html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____)>.btn[data-share]{width:28px!important;min-width:28px!important;flex:0 0 28px!important}
  html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____) .actTools{gap:0!important}
  html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____) .actTools>*{width:27px!important;min-width:27px!important;flex:0 0 27px!important}
+}
+</style>
+<style id="absPhoneFinal">
+/* the top inset is already on :root; adding it to body too pushed the header down 2x until it stuck */
+html body.absFs:not(#_){padding-top:0!important}
+/* phones: Reveal/Hide row identical in both states, never wraps */
+@media screen and (max-width:420px){
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____){flex-wrap:nowrap!important;gap:4px!important}
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____)>[data-a="ans"] svg,html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____)>[data-a="ans"]::before{display:none!important}
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____)>[data-a="ans"]{min-width:0!important;padding:0 10px!important}
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____)>[data-a="exp"]{min-width:0!important;padding:0 8px!important;font-size:12px!important;gap:4px!important}
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____)>.btn[data-share]{width:32px!important;min-width:32px!important;flex:0 0 32px!important}
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____) .actTools{gap:2px!important;margin-left:auto!important}
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____) .actTools>*{width:31px!important;min-width:31px!important;flex:0 0 31px!important}
+}
+@media screen and (max-width:359px){
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____){gap:2px!important}
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____)>[data-a="ans"]{padding:0 7px!important}
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____)>[data-a="exp"]{padding:0 5px!important;font-size:11.5px!important}
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____)>.btn[data-share],html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____) .actTools>*{width:27px!important;min-width:27px!important;flex:0 0 27px!important}
+ html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____) .actTools{gap:0!important}
 }
 </style>
 </body>

@@ -7,7 +7,7 @@
  */
 'use strict';
 
-var VERSION = 'absalam-v8';
+var VERSION = 'absalam-v9';
 var SCOPE = self.registration.scope;
 var SHELL_KEY = new URL('index.html', SCOPE).href;
 var SHELL_SRC = [SCOPE, SHELL_KEY];
@@ -152,8 +152,7 @@ self.addEventListener('fetch', function (e) {
 
   if (url.origin === location.origin) {
     if (/\/sdk\.js$/.test(url.pathname)) return;     /* ad SDK copy: leave to the network */
-    if (FRESH.test(url.pathname)) e.respondWith(netFirst(e));
-    else if (STATIC.test(url.pathname)) e.respondWith(sameOrigin(e));
+    if (STATIC.test(url.pathname)) e.respondWith(sameOrigin(e));
     return;
   }
   if (host === 'telegram.org' && url.pathname === '/js/telegram-web-app.js') e.respondWith(lib(e, true, 8000));

@@ -881,6 +881,12 @@ window.__absIsNativeTelegramMobile = function(tg){
   } catch (e) { return false; }
 };
 </script>
+<style id="absPracStableHeader">
+#absPrac .ak-card{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-behavior:auto;overflow-anchor:none}
+#absPrac .pr-top{will-change:transform;transform:translateZ(0);backface-visibility:hidden;contain:layout paint}
+#absPrac .pr-bar{will-change:transform;transform:translateZ(0)}
+#absPrac .pr-figbox{overflow-anchor:none}
+</style>
 </head>
 <body>
 <div class="app">
@@ -7298,17 +7304,51 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
  function extra(cb){
   if(window.__abs199||!window.ABS_PRAC||DATA){ cb(); return; }
   var s2=document.createElement('script'); s2.src='absalam_slides199.js?v=26-13'; s2.async=true;
-  s2.onload=function(){ cb(); }; s2.onerror=function(){ try{ s2.remove(); }catch(e){} cb(); };
+  var d2=false,t2=setTimeout(function(){ if(!d2){ d2=true; cb(); } },8000);
+  s2.onload=function(){ if(!d2){ d2=true; clearTimeout(t2); cb(); } }; s2.onerror=function(){ try{ s2.remove(); }catch(e){} if(!d2){ d2=true; clearTimeout(t2); cb(); } };
   document.head.appendChild(s2);
  }
  function ensure(cb){
   if(window.ABS_PRAC){ extra(function(){ if(!DATA) init(); cb(); }); return; }
-  host().innerHTML=topBar(false,'','')+'<div class="pr-wrap"><div class="pr-msg">Loading slides\u2026</div></div>';
-  function fail(){ host().innerHTML=topBar(false,'','')+'<div class="pr-wrap"><div class="pr-msg">Could not load the practical slides. Check your connection and try again.</div></div>'; }
-  var sc=document.createElement('script'); sc.src='absalam_images.js?v=26-13'; sc.async=true;
-  sc.onload=function(){ if(window.ABS_PRAC){ extra(function(){ if(!DATA) init(); cb(); }); } else fail(); };
-  sc.onerror=function(){ try{ sc.remove(); }catch(e){} fail(); };
-  document.head.appendChild(sc);
+  host().innerHTML=topBar(false,'','')+'<div class="pr-wrap"><div class="pr-msg">Loading slides\u2026 first time only, about 15 MB</div></div>';
+  var LASTERR=''; function fail(){ host().innerHTML=topBar(false,'','')+'<div class="pr-wrap"><div class="pr-msg">Could not load the practical slides. Check your connection and try again.'+(LASTERR?'<br><small style="opacity:.7">'+esc(LASTERR)+'</small>':'')+'</div></div>'; }
+  var done=false, tmo=setTimeout(function(){ if(!done){ done=true; fail(); } },180000);
+  var FILES=[['absalam_images.js?v=26-14',7453179],['absalam_slides199.js?v=26-14',8219125]], got=[0,0], txt=[null,null];
+  var TOT=FILES[0][1]+FILES[1][1];
+  function paint(extra){
+   var g=got[0]+got[1], p=Math.min(99,Math.round(g/TOT*100));
+   var m=document.querySelector('#absPrac .pr-msg'); if(!m) return;
+   m.innerHTML='Loading slides\u2026 first time only<div style="margin:12px auto 6px;max-width:280px;height:8px;border-radius:6px;background:var(--chip);overflow:hidden"><i style="display:block;height:100%;width:'+(extra||p)+'%;background:var(--pri);transition:width .2s"></i></div><b>'+(extra?'Preparing\u2026':p+'%')+'</b> \u00b7 '+(g/1048576).toFixed(1)+' / '+(TOT/1048576).toFixed(1)+' MB';
+  }
+  function load(n){
+   return fetch(FILES[n][0]).then(function(r){
+    if(!r.ok) throw new Error('http');
+    if(!r.body||!r.body.getReader) return r.text().then(function(t){ got[n]=FILES[n][1]; txt[n]=t; paint(); });
+    var rd=r.body.getReader(), dec=new TextDecoder(), t='';
+    function pump(){ return rd.read().then(function(x){
+     if(x.done){ t+=dec.decode(); txt[n]=t; return; }
+     got[n]+=x.value.length; t+=dec.decode(x.value,{stream:true}); paint(); return pump();
+    }); }
+    return pump();
+   });
+  }
+  function run(n){ var sc=document.createElement('script'); sc.textContent=txt[n]; document.head.appendChild(sc); txt[n]=null; }
+  paint();
+  function viaTags(){   /* fallback: plain script tags (no progress), used if the streaming download fails */
+   var pend=2; function fin(){ if(--pend>0) return; if(done) return; done=true; clearTimeout(tmo);
+    if(!window.ABS_PRAC){ LASTERR='slide data missing'; fail(); return; }
+    try{ if(!DATA) init(); cb(); }catch(e){ LASTERR=String(e&&e.message||e); fail(); } }
+   var m=document.querySelector('#absPrac .pr-msg'); if(m) m.textContent='Loading slides\u2026 (this can take a minute the first time)';
+   FILES.forEach(function(f){ var sc=document.createElement('script'); sc.src=f[0]; sc.async=false; sc.onload=fin; sc.onerror=function(){ LASTERR='could not download '+f[0].split('?')[0]; fin(); }; document.head.appendChild(sc); });
+  }
+  Promise.all([load(0),load(1)]).then(function(){
+   if(done) return;
+   paint(100);
+   setTimeout(function(){
+    try{ run(0); run(1); if(!window.ABS_PRAC) throw new Error('slide data missing'); if(done) return; done=true; clearTimeout(tmo); if(!DATA) init(); cb(); }
+    catch(e){ LASTERR=String(e&&e.message||e); if(!window.ABS_PRAC){ viaTags(); } else { done=true; clearTimeout(tmo); fail(); } }
+   },30);
+  }).catch(function(e){ if(done) return; LASTERR=String(e&&e.message||e); viaTags(); });
  }
  window.absPracOpen=function(){ host(); paintMode('prac'); ensure(home); };
 })();
@@ -8340,6 +8380,8 @@ html body.absFs:not(#_){padding-top:0!important}
 @media (pointer:coarse){html body #mapToggle:not(#_){min-height:38px}html body .absTourSkip:not(#_){min-height:38px;min-width:72px;display:inline-flex;align-items:center;justify-content:center}}
 </style>
 </body>
+
+
 </html>
 
 <style id="absRemoveManualControls">#absSyncBtn{display:none!important}</style>
@@ -8464,7 +8506,7 @@ header.top .sw{flex:1 1 0!important;min-width:0!important}
 (function(){
  function place(){
   var s=document.getElementById('absStreak'), f=document.getElementById('fl');
-  if(s&&f&&f.closest('#scope')&&(f.nextElementSibling!==s)) f.parentNode.insertBefore(s,f.nextSibling);
+  if(s&&f&&f.closest('#scope')&&(s.nextElementSibling!==f||s.parentNode!==f.parentNode)) f.parentNode.insertBefore(s,f);
  }
  place();
  new MutationObserver((function(q){return function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;place()})}})(0)).observe(document.body,{childList:true,subtree:true});
@@ -8495,4 +8537,25 @@ html body #scope .lh #fl{flex:none!important;width:auto!important;margin:0!impor
 html body #scope .lh #absStreak:not([hidden]){border-left:1px solid var(--line)!important;padding-left:8px!important;min-height:24px}
 /* answered sits under the bar's left end, accuracy under its right end */
 html body .pst{display:flex!important;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 14px!important}
+</style>
+<style id="absStreakLeftOneLine">
+/* title | streak + score | All / Repeated / Mistakes  — one line on every screen */
+html body #scope .lh:not(#_):not(#__){display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px!important}
+html body #scope .lh:not(#_):not(#__)::after{display:none!important;content:none!important}
+html body #scope .lh:not(#_):not(#__) h2{order:0!important;flex:1 1 auto!important;min-width:0;margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #scope .lh:not(#_):not(#__)>#absStreak:not([hidden]){order:1!important;flex:0 0 auto!important;margin:0!important;border-left:0!important;border-right:1px solid var(--line)!important;padding:0 8px 0 0!important;overflow:visible!important}
+html body #scope .lh:not(#_):not(#__)>#fl{order:2!important;flex:0 0 auto!important;margin:0!important}
+html body #scope .lh #showing{display:none!important}
+@media(max-width:520px){
+ html body #scope .lh:not(#_):not(#__){gap:6px!important}
+ html body #scope .lh h2{font-size:17px!important}
+ html body #scope .lh #fl button{padding:0 8px!important;font-size:12px!important}
+ html body #scope .lh #absStreakTxt,html body #scope .lh #absScoreWrap{padding:0 2px!important;font-size:11.5px!important}
+}
+</style>
+<style id="absNoShakeDown">
+/* scrolling down: cards were swapping a 450px guess for their real height, which jerked the sticky header. Render real heights always. */
+html body .q:not(#_){content-visibility:visible!important;contain-intrinsic-size:none!important}
+html body header.top:not(#_){will-change:transform;transform:translateZ(0);backface-visibility:hidden}
+html,body{overflow-anchor:none}
 </style>

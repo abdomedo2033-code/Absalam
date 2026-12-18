@@ -7,7 +7,7 @@
  */
 'use strict';
 
-var VERSION = 'absalam-v7';
+var VERSION = 'absalam-v8';
 var SCOPE = self.registration.scope;
 var SHELL_KEY = new URL('index.html', SCOPE).href;
 var SHELL_SRC = [SCOPE, SHELL_KEY];
@@ -17,6 +17,7 @@ var LIBS = [
   'https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js'
 ];
 var LOCAL = ['absalam_mcqs.js?v=26-13', 'absalam_written.js?v=1', 'absalam_pdffonts.js?v=1'];   /* data files: keep ?v= the same as in index.html */
+var FRESH = /\/absalam_(images|slides199)\.js$/;   /* network first so new slide data always arrives */
 var STATIC = /\.(js|css|png|jpe?g|gif|webp|svg|ico|woff2?|webmanifest)$/i;
 
 function wait(p, ms) {                       /* resolves undefined if p fails or takes longer than ms */
@@ -85,6 +86,20 @@ function sameOrigin(e) {
     });
   });
 }
+function netFirst(e) {
+  var req = e.request;
+  return caches.open(VERSION).then(function (c) {
+    return wait(fetch(req).then(function (r) {
+      if (r && r.ok && r.status === 200 && r.type === 'basic') c.put(req, r.clone()).catch(function () {});
+      return r;
+    }), 25000).then(function (r) {
+      if (r) return r;
+      return c.match(req).then(function (hit) { return hit || Response.error(); });
+    }).catch(function () {
+      return c.match(req).then(function (hit) { return hit || Response.error(); });
+    });
+  });
+}
 function lib(e, refresh, ms, type) {         /* cache first; time-boxed network when nothing is saved yet */
   var u = e.request.url;
   return caches.open(VERSION).then(function (c) {
@@ -137,7 +152,8 @@ self.addEventListener('fetch', function (e) {
 
   if (url.origin === location.origin) {
     if (/\/sdk\.js$/.test(url.pathname)) return;     /* ad SDK copy: leave to the network */
-    if (STATIC.test(url.pathname)) e.respondWith(sameOrigin(e));
+    if (FRESH.test(url.pathname)) e.respondWith(netFirst(e));
+    else if (STATIC.test(url.pathname)) e.respondWith(sameOrigin(e));
     return;
   }
   if (host === 'telegram.org' && url.pathname === '/js/telegram-web-app.js') e.respondWith(lib(e, true, 8000));

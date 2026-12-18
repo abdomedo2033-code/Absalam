@@ -847,6 +847,12 @@ html,body{overscroll-behavior-x:none}
 #absPrac .pr-fig:not(.z) img{width:auto;max-width:100%;height:auto;max-height:calc(100vh - 330px);max-height:calc(100dvh - 330px);min-height:160px;object-fit:contain}
 @media(max-width:640px){#absPrac .pr-fig:not(.z) img{max-height:none}}
 @media(max-height:520px){#absPrac .pr-fig:not(.z) img{max-height:calc(100dvh - 120px)}}
+/* dark image stage, picture fits the screen */
+#absPrac .pr-figbox{background:#0b0d10;border-color:#1f242b;display:flex;align-items:center;justify-content:center;min-height:200px}
+#absPrac .pr-fig:not(.z){width:fit-content;max-width:100%;margin:0 auto}
+#absPrac .pr-fig:not(.z) img{width:auto;max-width:100%;height:auto;max-height:calc(100dvh - 300px);min-height:160px;object-fit:contain;background:#0b0d10}
+@media(max-width:640px){#absPrac .pr-fig:not(.z) img{max-height:calc(100dvh - 330px)}}
+@media(max-height:520px){#absPrac .pr-fig:not(.z) img{max-height:calc(100dvh - 120px)}}
 #absShieldBtn{display:none!important}
 html,body{max-width:100%}html{overflow-x:hidden}body{overflow-x:clip}
 img,video,canvas,svg{max-width:100%}
@@ -7009,7 +7015,7 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
   [].forEach.call(sw.children,function(b){ if(b.dataset&&b.dataset.mode) b.classList.toggle('on',b.dataset.mode===m); });
  }
  function close(){ var w=$('absPrac'); if(w) w.remove(); CUR=-1; paintMode('mcq'); }
- function groupName(id){ for(var i=0;i<GROUPS.length;i++) if(GROUPS[i].id===id) return GROUPS[i].n; return 'All slides'; }
+ function groupName(id){ for(var i=0;i<GROUPS.length;i++) if(GROUPS[i].id===id) return GROUPS[i].n; return 'ALL'; }
  function stat(id){ var x=card(id); return x.st==='new'?'':x.st==='learn'?'l':(x.due<=Date.now()?'d':'r'); }
  function countsFor(gid){
   var c={tot:0,nw:0,le:0,du:0,rv:0};
@@ -7035,8 +7041,10 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
     '<div class="pr-bar0"><i style="width:'+pct+'%"></i></div>'+
     '<div class="pr-meta2"><span class="nw"><b>'+c.nw+'</b> new</span><span class="ag"><b>'+c.le+'</b> learning</span><span class="ok"><b>'+c.du+'</b> due</span><span style="margin-left:auto">'+c.tot+' slides</span></div></button>';
   }
-  h+=deck('all','All slides');
-  GROUPS.forEach(function(g){ h+=deck(g.id,g.n); });
+  h+=deck('all','ALL');
+  var _mk=GROUPS.filter(function(g){ return String(g.id).indexOf('k199')===0; }), _ds=GROUPS.filter(function(g){ return String(g.id).indexOf('k199')!==0; });
+  if(_mk.length){ h+='<p class="pr-sub" style="margin:14px 0 8px;font-weight:700">Microscopic slides</p>'; _mk.forEach(function(g){ h+=deck(g.id,g.n); }); }
+  if(_ds.length){ h+='<p class="pr-sub" style="margin:14px 0 8px;font-weight:700">Data show</p>'; _ds.forEach(function(g){ h+=deck(g.id,g.n); }); }
   h+='<div class="pr-set"><span>Mode</span><span class="pr-seg"><button type="button" data-pr="only" data-v="1" class="'+(ONLY?'on':'')+'">Study (due + new)</button><button type="button" data-pr="only" data-v="0" class="'+(!ONLY?'on':'')+'">Browse all</button></span></div>';
   h+='<div class="pr-set"><span>Order</span><span class="pr-seg"><button type="button" data-pr="shuf" data-v="0" class="'+(!SHUF?'on':'')+'">In order</button><button type="button" data-pr="shuf" data-v="1" class="'+(SHUF?'on':'')+'">Shuffle</button></span></div>';
   h+='<button type="button" class="pr-btn pr-reset" data-pr="reset">Reset Practical progress (this device only)</button></div>';
@@ -7061,7 +7069,88 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
   if(!QUEUE.length){ var nd=nextDueText(gid); host().innerHTML=topBar(true,'','')+'<div class="pr-wrap"><div class="pr-msg">Nothing due right now \ud83c\udf89'+(nd?'<br>Next review in <b>'+nd+'</b>':'')+'</div><p class="pr-sub" style="margin:10px 0 6px">Keep going \u2014 pull the next slides forward:</p><div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px"><button type="button" class="pr-btn" data-pr="more" data-n="5" style="margin:0;min-width:64px">+5</button><button type="button" class="pr-btn" data-pr="more" data-n="10" style="margin:0;min-width:64px">+10</button><button type="button" class="pr-btn" data-pr="more" data-n="20" style="margin:0;min-width:64px">+20</button></div></div>'; return; }
   CUR=0; ZOOM=false; render();
  }
+ /* pinch / double-tap / wheel zoom + drag-to-pan for slide pictures */
+ function attachZoom(fig){
+  if(!fig) return; var box=fig.parentNode; if(!box) return;
+  box.style.overflow='hidden'; box.style.touchAction='pan-y'; fig.style.transformOrigin='0 0'; fig.style.willChange='transform';
+  var sc=1,tx=0,ty=0,pts={},n=0,d0=0,s0=1,tx0=0,ty0=0,cx0=0,cy0=0,lx=0,ly=0,moved=false,lastTap=0;
+  function rc(){ return box.getBoundingClientRect(); }
+  function apply(){
+   var r=rc(), w=r.width, hh=r.height;
+   tx=Math.min(0,Math.max(w-w*sc,tx)); ty=Math.min(0,Math.max(hh-hh*sc,ty));
+   fig.style.transform=sc===1?'':'translate('+tx+'px,'+ty+'px) scale('+sc+')';
+   box.style.touchAction=sc>1?'none':'pan-y'; box.style.cursor=sc>1?'grab':'';
+  }
+  function zoomAt(ns,cx,cy){ ns=Math.max(1,Math.min(6,ns)); tx=cx-(cx-tx)*(ns/sc); ty=cy-(cy-ty)*(ns/sc); sc=ns; if(sc<1.02){ sc=1; tx=0; ty=0; } apply(); }
+  function two(){ var k=Object.keys(pts); var a=pts[k[0]],b=pts[k[1]]; return {d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}; }
+  box.addEventListener('pointerdown',function(e){
+   if(e.pointerType==='mouse'&&e.button!==0) return;
+   pts[e.pointerId]={x:e.clientX,y:e.clientY}; n=Object.keys(pts).length; moved=false;
+   try{ box.setPointerCapture(e.pointerId); }catch(_){}
+   var r=rc();
+   if(n===2){ var t=two(); d0=t.d||1; s0=sc; tx0=tx; ty0=ty; cx0=t.x-r.left; cy0=t.y-r.top; }
+   lx=e.clientX; ly=e.clientY;
+  });
+  box.addEventListener('pointermove',function(e){
+   if(!pts[e.pointerId]) return; pts[e.pointerId]={x:e.clientX,y:e.clientY};
+   var r=rc();
+   if(n>=2&&Object.keys(pts).length>=2){
+    var t=two(), ns=Math.max(1,Math.min(6,s0*t.d/d0)), cx=t.x-r.left, cy=t.y-r.top;
+    tx=cx-(cx0-tx0)*(ns/s0)+0; ty=cy-(cy0-ty0)*(ns/s0)+0; sc=ns; if(sc<1.02){ sc=1; tx=0; ty=0; } apply(); moved=true; e.preventDefault();
+   } else if(sc>1){
+    tx+=e.clientX-lx; ty+=e.clientY-ly; lx=e.clientX; ly=e.clientY; apply(); moved=true; e.preventDefault();
+   }
+  });
+  function up(e){
+   if(!pts[e.pointerId]) return; delete pts[e.pointerId]; n=Object.keys(pts).length;
+   if(n===1){ var k=Object.keys(pts)[0]; lx=pts[k].x; ly=pts[k].y; }
+   if(n===0&&!moved&&e.type==='pointerup'&&e.pointerType!=='mouse'){
+    var now=Date.now(); if(now-lastTap<300){ var r=rc(); if(sc>1) zoomAt(1,0,0); else zoomAt(2.5,e.clientX-r.left,e.clientY-r.top); lastTap=0; } else lastTap=now;
+   }
+  }
+  box.addEventListener('pointerup',up); box.addEventListener('pointercancel',up);
+  box.addEventListener('dblclick',function(e){ var r=rc(); if(sc>1) zoomAt(1,0,0); else zoomAt(2.5,e.clientX-r.left,e.clientY-r.top); });
+  box.addEventListener('wheel',function(e){ e.preventDefault(); var r=rc(); zoomAt(sc*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left,e.clientY-r.top); },{passive:false});
+ }
+ var ANS=false;
+ function barHtml(s){
+  var pv=preview(s.i);
+  var u='<button type="button" class="pr-nv" data-pr="undo" aria-label="Undo last"'+(UNDO.length?'':' disabled')+'>\u21b6 Undo</button>';
+  var k='<button type="button" class="pr-nv" data-pr="skip" aria-label="Skip this slide">Skip \u2192</button>';
+  if(!ANS) return u+'<button type="button" class="ok" data-pr="showans">Show answer</button>'+k;
+  return u+[['again','Again','ag'],['hard','Hard','hd'],['good','Good','ok'],['easy','Easy','ez']].map(function(g){ return '<button type="button" class="'+g[2]+'" data-pr="grade" data-g="'+g[0]+'"><span>'+g[1]+'</span><small>'+pv[g[0]]+'</small></button>'; }).join('')+k;
+ }
+ function unblur(on){
+  var f=$('prFig'), s=QUEUE[CUR]; if(!f||!s||!s.bl) return;
+  var im=f.querySelector('img'); if(!im) return;
+  var src0=DATA.ims[s.im];
+  if(!on){ im.src=src0; return; }
+  var base=new Image();
+  base.onload=function(){
+   var c=document.createElement('canvas'); c.width=base.naturalWidth; c.height=base.naturalHeight;
+   var g=c.getContext('2d'); g.drawImage(base,0,0);
+   var left=s.bl.length;
+   s.bl.forEach(function(b){
+    var pi=new Image();
+    pi.onload=function(){
+     g.drawImage(pi,b[0]/100*c.width,b[1]/100*c.height,b[2]/100*c.width,b[3]/100*c.height);
+     if(--left===0&&QUEUE[CUR]===s&&ANS){ try{ im.src=c.toDataURL('image/jpeg',0.92); }catch(e){} }
+    };
+    pi.onerror=function(){ left--; };
+    pi.src=b[4];
+   });
+  };
+  base.src=src0;
+ }
+ function setAns(){ unblur(true); if(ANS||CUR<0||!QUEUE[CUR]) return; ANS=true; var b=$('prBar'); if(b){ b.style.gridTemplateColumns=''; b.innerHTML=barHtml(QUEUE[CUR]); } }
+ function revealAll(){
+  var w=$('absPrac'); if(!w) return;
+  [].forEach.call(w.querySelectorAll('.pr-row'),function(r){ setRow(r,true); });
+  [].forEach.call(w.querySelectorAll('.pr-mask'),function(m){ m.classList.add('open'); });
+  setAns();
+ }
  function render(){
+  ANS=false;
   var s=QUEUE[CUR], im=DATA.ims[s.im], x=stat(s.i);
   var h=topBar(true,'',groupName(GID)+' \u00b7 '+(CUR+1)+'/'+QUEUE.length);
   h+='<div class="pr-wrap"><div class="pr-meta"><span>'+esc(s.t)+'</span><i>slide '+s.p+'</i>'+(x==='d'?'<span class="pr-chip a">due</span>':x==='l'?'<span class="pr-chip a">learning</span>':x==='r'?'<span class="pr-chip k">in '+fmt((card(s.i).due-Date.now())/DAY)+'</span>':'<span class="pr-chip">new</span>')+'</div>';
@@ -7081,11 +7170,13 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
    h+='<p class="pr-sub" style="margin-top:2px">'+s.it.length+' hidden labels \u2014 tap each orange box to reveal it.</p>';
   }
   if(s.x){ h+='<div class="pr-row" data-i="x"><div class="pr-q">Other answers for this slide</div><button type="button" class="pr-rev" data-pr="rev" data-i="x">Show</button><div class="pr-a" hidden>'+s.x+'</div></div>'; }
-  var pv=preview(s.i);
-  h+='<div class="pr-bar"><button type="button" class="pr-nv" data-pr="undo" aria-label="Undo last"'+(UNDO.length?'':' disabled')+'>\u21b6 Undo</button>'+
-   [['again','Again','ag'],['hard','Hard','hd'],['good','Good','ok'],['easy','Easy','ez']].map(function(g){ return '<button type="button" class="'+g[2]+'" data-pr="grade" data-g="'+g[0]+'"><span>'+g[1]+'</span><small>'+pv[g[0]]+'</small></button>'; }).join('')+
-   '<button type="button" class="pr-nv" data-pr="skip" aria-label="Skip this slide">Skip \u2192</button></div></div>';
+  h+='<div class="pr-bar" id="prBar" style="grid-template-columns:auto 1fr auto">'+barHtml(s)+'</div></div>';
   var el=host(); el.innerHTML=h;
+  if(String(s.i).indexOf('k199')===0){
+   [].forEach.call(el.querySelectorAll('.pr-tools button'),function(b){ var a=b.getAttribute('data-pr'); if(a==='all'||a==='zoom') b.remove(); });
+   var tl=el.querySelector('.pr-tools'); if(tl&&!tl.children.length) tl.remove();
+   attachZoom($('prFig'));
+  }
   var scrollEl=el.parentNode; if(scrollEl) scrollEl.scrollTop=0;
  }
  function setRow(row,show){
@@ -7143,12 +7234,14 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
   if(a==='only'){ ONLY=b.getAttribute('data-v')==='1'; home(); return; }
   if(a==='shuf'){ SHUF=b.getAttribute('data-v')==='1'; home(); return; }
   if(a==='reset'){ if(confirm('Reset Practical progress on this device?')){ st={}; UNDO=[]; save(); home(); } return; }
+  if(a==='showans'){ revealAll(); return; }
   if(a==='mask'){ b.classList.toggle('open'); return; }
-  if(a==='rev'){ var row=b.closest('.pr-row'); setRow(row,row.querySelector('.pr-a').hidden); return; }
+  if(a==='rev'){ var row=b.closest('.pr-row'), sh=row.querySelector('.pr-a').hidden; setRow(row,sh); if(sh) setAns(); return; }
   if(a==='all'){
    var show=b.getAttribute('data-v')==='1';
    [].forEach.call(w.querySelectorAll('.pr-row'),function(r){ setRow(r,show); });
    [].forEach.call(w.querySelectorAll('.pr-mask'),function(m){ m.classList.toggle('open',show); });
+   if(show) setAns(); else unblur(false);
    return;
   }
   if(a==='zoom'){ ZOOM=!ZOOM; var f=$('prFig'); if(f) f.classList.toggle('z',ZOOM); b.textContent='\ud83d\udd0d '+(ZOOM?'Fit':'Zoom'); return; }
@@ -7157,6 +7250,7 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
   if(a==='undo'){ undo(); return; }
   if(a==='skip'){ skipCard(); return; }
   if(a==='grade'&&s){
+   if(!ANS){ revealAll(); return; }
    pushUndo(s.i);
    var cd=card(s.i); applyG(cd,b.getAttribute('data-g')); st[s.i]=cd; save();
    try{ window.__absStreakHit&&window.__absStreakHit(); }catch(e){}
@@ -7177,14 +7271,17 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
    else if(e.key==='ArrowLeft'){ if(ONLY) undo(); else nav(-1); }
    else if(e.key==='u'||e.key==='U') undo();
    else if(e.key==='s'||e.key==='S') skipCard();
-   else if(/^[1-4]$/.test(e.key)){ var gb=document.querySelector('#absPrac [data-pr="grade"][data-g="'+['again','hard','good','easy'][+e.key-1]+'"]'); if(gb) gb.click(); }
+   else if((e.key===' '||e.key==='Enter')&&!ANS&&$('prBar')){ e.preventDefault(); revealAll(); }
+   else if(/^[1-4]$/.test(e.key)){ if(!ANS){ revealAll(); return; } var gb=document.querySelector('#absPrac [data-pr="grade"][data-g="'+['again','hard','good','easy'][+e.key-1]+'"]'); if(gb) gb.click(); }
   }
  });
+
  function init(){
   DATA=window.ABS_PRAC;
   var excludedNames={'endocrine glands':1,'male reproductive':1,'female reproductive':1};
   var excludedIds={};
   function cleanGroupName(v){ return String(v==null?'':v).trim().replace(/^\d+[.)\s-]*/, '').replace(/\s+/g,' ').toLowerCase(); }
+  (DATA.data.g||[]).forEach(function(g){ if(g&&typeof g.n==='string') g.n=g.n.replace(/^\s*KA\s*199\s*[\u00b7\u2022\-:|]\s*/i,''); });
   GROUPS=(DATA.data.g||[]).filter(function(g){
    var name=cleanGroupName(g&& (g.n||g.name||g.title));
    if(excludedNames[name]){ if(g&&g.id!=null) excludedIds[String(g.id)]=1; return false; }
@@ -7197,12 +7294,19 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
   });
   BYI={}; SLIDES.forEach(function(x){ BYI[x.i]=x; });
  }
+ /* KA 199 slides split into one spotter card per picture (separate JS, merged into ABS_PRAC before init) */
+ function extra(cb){
+  if(window.__abs199||!window.ABS_PRAC||DATA){ cb(); return; }
+  var s2=document.createElement('script'); s2.src='absalam_slides199.js?v=26-13'; s2.async=true;
+  s2.onload=function(){ cb(); }; s2.onerror=function(){ try{ s2.remove(); }catch(e){} cb(); };
+  document.head.appendChild(s2);
+ }
  function ensure(cb){
-  if(window.ABS_PRAC){ if(!DATA) init(); cb(); return; }
+  if(window.ABS_PRAC){ extra(function(){ if(!DATA) init(); cb(); }); return; }
   host().innerHTML=topBar(false,'','')+'<div class="pr-wrap"><div class="pr-msg">Loading slides\u2026</div></div>';
   function fail(){ host().innerHTML=topBar(false,'','')+'<div class="pr-wrap"><div class="pr-msg">Could not load the practical slides. Check your connection and try again.</div></div>'; }
   var sc=document.createElement('script'); sc.src='absalam_images.js?v=26-13'; sc.async=true;
-  sc.onload=function(){ if(window.ABS_PRAC){ if(!DATA) init(); cb(); } else fail(); };
+  sc.onload=function(){ if(window.ABS_PRAC){ extra(function(){ if(!DATA) init(); cb(); }); } else fail(); };
   sc.onerror=function(){ try{ sc.remove(); }catch(e){} fail(); };
   document.head.appendChild(sc);
  }

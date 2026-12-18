@@ -7308,17 +7308,19 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
   s2.onload=function(){ if(!d2){ d2=true; clearTimeout(t2); cb(); } }; s2.onerror=function(){ try{ s2.remove(); }catch(e){} if(!d2){ d2=true; clearTimeout(t2); cb(); } };
   document.head.appendChild(s2);
  }
- function ensure(cb){
+ function ensure0(cb){
   if(window.ABS_PRAC){ extra(function(){ if(!DATA) init(); cb(); }); return; }
   host().innerHTML=topBar(false,'','')+'<div class="pr-wrap"><div class="pr-msg">Loading slides\u2026 first time only, about 15 MB</div></div>';
-  var LASTERR=''; function fail(){ host().innerHTML=topBar(false,'','')+'<div class="pr-wrap"><div class="pr-msg">Could not load the practical slides. Check your connection and try again.'+(LASTERR?'<br><small style="opacity:.7">'+esc(LASTERR)+'</small>':'')+'</div></div>'; }
+  var LASTERR=''; function fail(){ LOADQ=null; host().innerHTML=topBar(false,'','')+'<div class="pr-wrap"><div class="pr-msg">Could not load the practical slides. Check your connection and try again.'+(LASTERR?'<br><small style="opacity:.7">'+esc(LASTERR)+'</small>':'')+'</div></div>'; }
   var done=false, tmo=setTimeout(function(){ if(!done){ done=true; fail(); } },180000);
   var FILES=[['absalam_images.js?v=26-14',7453179],['absalam_slides199.js?v=26-14',8219125]], got=[0,0], txt=[null,null];
   var TOT=FILES[0][1]+FILES[1][1];
+  var T0=Date.now(), LP=0;
   function paint(extra){
+   var nowT=Date.now(); if(!extra&&nowT-LP<150) return; LP=nowT; var sec=Math.round((nowT-T0)/1000);
    var g=got[0]+got[1], p=Math.min(99,Math.round(g/TOT*100));
    var m=document.querySelector('#absPrac .pr-msg'); if(!m) return;
-   m.innerHTML='Loading slides\u2026 first time only<div style="margin:12px auto 6px;max-width:280px;height:8px;border-radius:6px;background:var(--chip);overflow:hidden"><i style="display:block;height:100%;width:'+(extra||p)+'%;background:var(--pri);transition:width .2s"></i></div><b>'+(extra?'Preparing\u2026':p+'%')+'</b> \u00b7 '+(g/1048576).toFixed(1)+' / '+(TOT/1048576).toFixed(1)+' MB';
+   m.innerHTML='Loading slides\u2026 first time only<div style="margin:12px auto 6px;max-width:280px;height:8px;border-radius:6px;background:var(--chip);overflow:hidden"><i style="display:block;height:100%;width:'+(extra||p)+'%;background:var(--pri);transition:width .2s"></i></div><b>'+(extra?'Preparing\u2026':p+'%')+'</b> \u00b7 '+(g/1048576).toFixed(1)+' / '+(TOT/1048576).toFixed(1)+' MB \u00b7 '+sec+'s';
   }
   function load(n){
    return fetch(FILES[n][0]).then(function(r){
@@ -7350,7 +7352,15 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
    },30);
   }).catch(function(e){ if(done) return; LASTERR=String(e&&e.message||e); viaTags(); });
  }
- window.absPracOpen=function(){ host(); paintMode('prac'); ensure(home); };
+
+ var LOADQ=null;
+ function ensure(cb){
+  if(window.ABS_PRAC&&DATA){ cb(); return; }
+  if(LOADQ){ LOADQ.push(cb); return; }            /* already downloading: do not start a second download */
+  LOADQ=[cb];
+  ensure0(function(){ var q=LOADQ||[]; LOADQ=null; if(!$('absPrac')) return; q.forEach(function(f){ try{ f(); }catch(e){} }); });
+ }
+ window.absPracOpen=function(){ host(); paintMode('prac'); if(LOADQ){ try{ host().innerHTML=topBar(false,'','')+'<div class="pr-wrap"><div class="pr-msg">Still loading slides\u2026</div></div>'; }catch(e){} } ensure(home); };
 })();
 </script>
 <script id="absAppJs">

@@ -8218,6 +8218,23 @@ html body.absFs:not(#_){padding-top:0!important}
  html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____) .actTools{gap:0!important}
 }
 </style>
+<style id="absTagMany">
+/* 3+ tags would not fit beside the number: let them sit in their own row under it, right-aligned */
+@media screen and (max-width:980px){
+ html body #cards .q .sb:not(#_):not(#__):not(#___):has(.tags>:nth-child(3)){position:static!important;max-width:100%!important;width:100%!important;margin:0 0 8px!important;min-height:0!important;justify-content:flex-end!important}
+}
+</style>
+<style id="absStreakPin">
+/* phones: title + filters up top, streak/score box always on its own row below */
+@media screen and (max-width:520px){
+ html body #scope .lh:not(#_):not(#__)::after{content:"";flex:0 0 100%;order:2;height:0}
+ html body #scope .lh:not(#_):not(#__)>#absStreak{order:3!important;margin:0 auto 0 0!important}
+}
+</style>
+<style id="absTapTargets">
+/* easier to hit on phones (were 29px and 27px tall) */
+@media (pointer:coarse){html body #mapToggle:not(#_){min-height:38px}html body .absTourSkip:not(#_){min-height:38px;min-width:72px;display:inline-flex;align-items:center;justify-content:center}}
+</style>
 </body>
 </html>
 

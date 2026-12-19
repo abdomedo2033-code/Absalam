@@ -5684,10 +5684,10 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
   {t:'Welcome to Absalam',tag:'DIG 206 study companion',d:'Your DIG 206 study space. Take a quick tour of the essentials.'},
   {sel:'#cards .q .opt',ic:'\uD83C\uDFAF',tag:'Practice',t:'Answer a question',d:'Choose an option to check your answer.',after:'Correct answers are green; wrong answers are red.'},
   {sel:'#cards .q [data-a="exp"]',ic:'\uD83D\uDCA1',tag:'Understand',t:'Department Book evidence & explanation',d:'Open <b>Explanation</b> for Department Book quotes and page references when available, plus why each option is right or wrong.',after:'Book evidence is kept separate from explanation. Missing support and disputed or ungraded keys are labelled.'},
-  {sel:'#fl',ic:'\uD83D\uDD01',tag:'Practice',t:'Repeated questions',d:'Use <b>Repeated</b> to show questions seen more than once.',after:'Tap <b>All</b> to show every question.'},
+  {sel:'#fl',ic:'\uD83D\uDD01',tag:'Practice',t:'Repeated questions',d:'<b>Repeated</b> shows questions seen more than once. <b>Mistakes</b> shows only the ones you got wrong.',after:'Tap <b>All</b> to show every question.'},
   {sel:'#navBtn',ic:'\u2630',tag:'Navigate',t:'The menu',d:'Tap the menu button. Everything is organised in one place:',after:'Close it again when you are done.',pts:['<b>Subject</b> \u2013 Physiology, Anatomy, Histology','<b>Source</b> \u2013 filter where questions come from','<b>Chapters</b> \u2013 topics with progress bars','<b>Tools</b> \u2013 export PDF / Anki, reminders, settings']},
-  {sel:'#modeSw button[data-mode="anki"]',ic:'\u270D\uFE0F',tag:'Study modes',t:'Written · Anki-style flashcards',d:'Tap <b>Written</b> to review Anki-style cloze cards. Export them to Anki anytime.',after:'Rate each card: Again, Hard, Good, or Easy.',undo:'#absAnki [data-ak="close"]'},
-  {sel:'#modeSw button[data-mode="prac"]',ic:'\uD83D\uDD2C',tag:'Study modes',t:'Practical histology',d:'Tap <b>Practical</b> to study histology spotters.',after:'Open a slide and reveal its labels.',undo:'#absPrac [data-pr="close"]'},
+  {sel:'#modeSw button[data-mode="anki"]',ic:'\u270D\uFE0F',tag:'Study modes',t:'Written · Anki-style flashcards',d:'Tap <b>Written</b> for CNS 205 Anatomy cards, ordered by priority: <b>red</b>, <b>yellow</b>, <b>green</b>.',after:'Rate each card: Again, Hard, Good, or Easy.',undo:'#absAnki [data-ak="close"]'},
+  {sel:'#modeSw button[data-mode="prac"]',ic:'\uD83D\uDD2C',tag:'Study modes',t:'Practical histology',d:'Tap <b>Practical</b> to study histology spotters: <b>Microscopic slides</b> and <b>Data show</b>.',after:'Open a slide and reveal its labels.',undo:'#absPrac [data-pr="close"]'},
   {sel:'#absChalBtn',ic:'\u2694\uFE0F',tag:'Compete',t:'Challenge a friend',d:'Open <b>Challenge</b> to play a <b>Live Duel</b> or send a friend a question set.',after:'Live Duel is real-time. Friend Challenge can be played any time.',undo:'#absChal [data-act="close"]'},
   {ic:'\uD83C\uDF93',tag:'All set',t:'You are ready',d:'You are ready to start:',pts:['\uD83D\uDCA1 Read the explanation after a wrong answer','\u2694\uFE0F Try a Live Duel or Friend Challenge','\u270D\uFE0F Review Written cards each day','\u2753 Replay from <b>Settings → Quick tour</b>']}];
  function openTour(){
@@ -5763,7 +5763,7 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
    tip.dataset.after=afterDone?'1':'';
    setTimeout(place,30); setTimeout(place,400);
   }
-  function undo(){ var s=STEPS[i]; if(s.sel==='#navBtn'&&!D.body.classList.contains('collapsed')){ var nb=$('#navBtn'); if(nb) nb.click(); return; } if(!s.undo) return; try{ var b=D.querySelector(s.undo); if(b) b.click(); }catch(x){} }
+  function undo(){ var s=STEPS[i]; if(s.sel==='#navBtn'){ if(W.innerWidth<=980&&D.body.classList.contains('nav')){ var nb=$('#navBtn'); if(nb) nb.click(); } return; } if(!s.undo) return; try{ var b=D.querySelector(s.undo); if(b) b.click(); }catch(x){} }
   function go(n){
    undo();
    /* A new step gets a fresh target and spotlight. Scrolling only hides the
@@ -6719,6 +6719,86 @@ header.top .sw{flex:1 1 0!important;min-width:0!important}
  place();
  new MutationObserver((function(q){return function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;place()})}})(0)).observe(document.body,{childList:true,subtree:true});
 })();
+</script>
+<style id="absStudyGroupCss">#absExportSec{display:none!important}#absStudyBody .bm-nav-group{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:4px 6px!important}#absStudyBody .ankiExportPack{margin:0;padding:8px 10px 10px;border-top:1px solid var(--line)}#absStudyBody>#hideAll{display:flex!important;width:100%}#absStudyBody .bm-nav-group{display:block!important;margin:10px 0 12px!important;padding:7px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--card)!important;box-shadow:var(--sh)!important}
+#absStudyBody .bm-nav-group::before,#absStudyBody .bm-nav-group::after{content:none!important;display:none!important}
+#absStudyBody .bm-nav-group>.bmnv{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;gap:9px!important;width:100%!important;min-height:40px!important;padding:7px 9px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:var(--ink)!important;text-align:left!important}
+#absStudyBody .bm-nav-group>.bmnv:hover{background:var(--hover)!important}
+#absStudyBody .bm-nav-group .bmN{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;min-width:22px!important;height:22px!important;padding:0 7px!important;border:1px solid var(--line)!important;border-radius:999px!important;background:var(--chip)!important;color:var(--mut)!important;font:700 11px/1 var(--ui)!important}
+#absStudyBody .bmSubjectPicker{display:grid!important;gap:3px!important;margin:5px 0 1px!important;padding:7px 4px 2px!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#absStudyBody .bmSubjectPicker[hidden]{display:none!important}
+#absStudyBody .bmSubjectPicker .gh{padding:2px 8px 5px!important;font-size:10px!important;letter-spacing:.09em!important;color:var(--mut)!important}
+#absStudyBody .bmSubjectPicker .nv.sub{display:flex!important;align-items:center!important;min-height:35px!important;margin:0!important;padding:7px 9px!important;border:1px solid transparent!important;border-radius:8px!important;font-size:12.5px!important}
+#absStudyBody .bmSubjectPicker .nv.sub::before{display:none!important;content:none!important}
+#absStudyBody .bmSubjectPicker .nv.sub.on{background:color-mix(in srgb,var(--pri) 14%,var(--card))!important;border-color:color-mix(in srgb,var(--pri) 35%,var(--line))!important;color:var(--ink)!important}
+#absStudyBody .bm-nav-group .bm-hero,#absStudyBody .bm-nav-group .bm-illustration,#absStudyBody .bm-nav-group .bookmark-illustration{display:none!important}
+#absStudyBody .bm-nav-group svg{width:17px!important;height:17px!important;max-width:17px!important;max-height:17px!important}
+#absStudyBody .bm-nav-group{margin:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+#absStudyBody .bm-nav-label{display:flex!important;flex:1 1 auto!important;flex-flow:row nowrap!important;align-items:center!important;gap:9px!important;min-width:0!important;height:22px!important}
+#absStudyBody .bm-nav-label>svg{display:block!important;flex:0 0 17px!important;width:17px!important;height:17px!important;min-width:17px!important;min-height:17px!important;max-width:17px!important;max-height:17px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;overflow:hidden!important}
+#absStudyBody .bm-nav-label>span{display:inline-block!important;flex:1 1 auto!important;min-width:0!important;font-size:13px!important;font-weight:700!important;line-height:1.2!important}
+</style>
+<script id="absStudyGroupJs">
+(function(){'use strict';
+ function body(){var h=[].slice.call(document.querySelectorAll('.absSec .absSecHd')).filter(function(x){return /^study$/i.test((x.textContent||'').trim())})[0];return h?h.parentNode.querySelector('.absSecBody'):null}
+ function move(){
+  var b=body(); if(!b) return;
+  b.id='absStudyBody';
+  var fresh=document.querySelector('#nav .bm-nav-group'); if(fresh){ [].forEach.call(b.querySelectorAll('.bm-nav-group'),function(o){ o.remove(); }); b.insertBefore(fresh,b.firstChild); } var bm=b.querySelector('.bm-nav-group');
+  var ha=document.getElementById('hideAll'); if(ha&&ha.parentNode!==b) b.insertBefore(ha,bm&&bm.parentNode===b?bm.nextSibling:b.firstChild);
+  [].forEach.call(document.querySelectorAll('.ankiExportPack'),function(p){ if(p.parentNode!==b) b.appendChild(p); });
+ }
+ var n=0,iv=setInterval(function(){move(); if(++n>60) clearInterval(iv);},400);
+ try{var nav=document.getElementById('nav'); if(nav) new MutationObserver(function(){move()}).observe(nav,{childList:true});}catch(e){}
+})();
+</script>
+<script id="absStudyBmClickJs">
+/* the original handler listens on #nav only; mirror it for the Bookmarks block now living in Study */
+document.addEventListener('click',function(e){
+ var host=document.getElementById('absStudyBody'); if(!host||!host.contains(e.target)) return;
+ var b=e.target.closest&&e.target.closest('.bm-nav-group .nv'); if(!b) return;
+ e.preventDefault(); e.stopPropagation();
+ if(b.dataset.bm){
+  var p=document.getElementById('bmSubjectPicker'), open=!!(p&&p.hidden);
+  if(p) p.hidden=!open; b.setAttribute('aria-expanded',open?'true':'false'); return;
+ }
+ if(b.dataset.bmSubject){
+  try{ selectSubject(b.dataset.bmSubject,true); }catch(x){ console.warn(x); }
+  try{ document.body.classList.remove('nav'); }catch(x){}
+ }
+},true);
+</script>
+<script id="absHideAllFixJs">
+/* Hide all: apply to every question in the list (not just the cards on screen) and keep them hidden while the list is re-rendered/scrolled */
+(function(){'use strict';
+ var HID=new Set();
+ function hideCard(el){
+  try{ hideAns(el); el.classList.remove('open'); var x=el.querySelector('.expl'); if(x) x.innerHTML=''; var b=el.querySelector('[data-a=exp]'); if(b) b.textContent='Explanation'; }catch(e){}
+ }
+ try{
+  var op=paint;
+  paint=function(el){ var r=op.apply(this,arguments); try{ if(el&&el.dataset&&HID.has(el.dataset.num)) hideCard(el); }catch(e){} return r; };
+ }catch(e){ console.warn('hideAll paint patch failed',e); }
+ ['grade','reveal'].forEach(function(n){
+  var o=window[n]; if(typeof o!=='function') return;
+  window[n]=function(el,q){ try{ HID.delete(q&&q.num||el.dataset.num); }catch(e){} return o.apply(this,arguments); };
+ });
+ document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('#hideAll'); if(!b) return;
+  e.stopPropagation(); e.preventDefault();
+  try{ flushRender(); }catch(x){}
+  try{ window.__absVirt&&window.__absVirt.mountAll(); }catch(x){}
+  try{ ALL.forEach(function(q){ if(!q.hidden) HID.add(q.num); }); }catch(x){}
+  document.querySelectorAll('#cards .q').forEach(hideCard);
+ },true);
+})();
+</script>
+<script id="absScoreOpensLbJs">
+document.addEventListener('click',function(e){
+ var c=e.target.closest&&e.target.closest('#absScoreWrap'); if(!c) return;
+ var b=document.getElementById('absLbBtn'); if(b) b.click();
+});
+(function(){var n=0,iv=setInterval(function(){var c=document.getElementById('absScoreWrap');if(c){c.style.cursor='pointer';c.title='Open leaderboard';c.setAttribute('role','button');clearInterval(iv)}if(++n>40)clearInterval(iv)},500)})();
 </script>
 <style id="absV24Headers">
 /* one system: 40px controls, 10px corners, 8px gaps, one quiet style */

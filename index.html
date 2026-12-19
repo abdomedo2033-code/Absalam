@@ -2887,7 +2887,7 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
       '<button data-ak="order" data-v="order" type="button" class="'+(order()==='order'?'on':'')+'">In order</button>'+
       '<button data-ak="order" data-v="random" type="button" class="'+(order()==='random'?'on':'')+'">Random</button></span></div>';
   h+='<p class="ak-hint">Tip: while studying, tap any [ blank ] to reveal just that one. Space reveals all, 1\u20134 or the buttons grade, U undoes.</p>';
-  h+='<button class="btn ak-reset" data-ak="reset" type="button">Reset Written progress (this device only)</button>';
+  h+='<button class="btn ak-reset" data-ak="reset" type="button">Reset Written progress</button>';
   h+='</div>';
   panel(h);
  }
@@ -2969,7 +2969,7 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
   if(a==='limit'){ try{localStorage.setItem(LIMIT_KEY,String(+b.getAttribute('data-n')))}catch(e){} home(); return; }
   if(a==='revcap'){ try{localStorage.setItem(REV_KEY,String(+b.getAttribute('data-n')))}catch(e){} home(); return; }
   if(a==='order'){ try{localStorage.setItem(ORDER_KEY,b.getAttribute('data-v'))}catch(e){} home(); return; }
-  if(a==='reset'){ if(confirm('Reset Written progress on this device?\n\nThis clears the cards and the daily counters. Your MCQ score, answers and account data are not touched.')){ HIST.push({s:JSON.stringify(store),id:null,rev:false}); store={}; save(); try{localStorage.removeItem(DAY_KEY);localStorage.removeItem(NEWDAY_KEY);}catch(e){} home(); } return; }
+  if(a==='reset'){ if(confirm('Reset Written progress on ALL your devices?\n\nThis clears the cards and the daily counters. Your MCQ score, answers and account data are not touched.')){ HIST.push({s:JSON.stringify(store),id:null,rev:false}); var _nw=Date.now(),_bl={}; Object.keys(store).forEach(function(k){ if(!/^[pnx]:/.test(k)) _bl[k]={st:'new',due:_nw,ivl:0,ease:2.5,step:0,reps:0,lapses:0,u:_nw}; }); store=_bl; save(); try{ pushSrs(); }catch(e){} try{localStorage.removeItem(DAY_KEY);localStorage.removeItem(NEWDAY_KEY);}catch(e){} home(); } return; }
   if(a==='g'){
    HIST.push({s:JSON.stringify(store),id:CUR.id,rev:st(CUR.id).st==='rev',nd:localStorage.getItem(NEWDAY_KEY),dy:localStorage.getItem(DAY_KEY)}); if(HIST.length>60) HIST.shift();
    REDO.length=0;
@@ -5242,7 +5242,7 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
   if(_ds.length){ h+='<p class="pr-sub" style="margin:14px 0 8px;font-weight:700">Data show</p>'; _ds.forEach(function(g){ h+=deck(g.id,g.n); }); }
   h+='<div class="pr-set"><span>Mode</span><span class="pr-seg"><button type="button" data-pr="only" data-v="1" class="'+(ONLY?'on':'')+'">Study (due + new)</button><button type="button" data-pr="only" data-v="0" class="'+(!ONLY?'on':'')+'">Browse all</button></span></div>';
   h+='<div class="pr-set"><span>Order</span><span class="pr-seg"><button type="button" data-pr="shuf" data-v="0" class="'+(!SHUF?'on':'')+'">In order</button><button type="button" data-pr="shuf" data-v="1" class="'+(SHUF?'on':'')+'">Shuffle</button></span></div>';
-  h+='<button type="button" class="pr-btn pr-reset" data-pr="reset">Reset Practical progress (this device only)</button></div>';
+  h+='<button type="button" class="pr-btn pr-reset" data-pr="reset">Reset Practical progress</button></div>';
   host().innerHTML=h;
  }
  function nextDueText(gid){
@@ -5430,7 +5430,7 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
   }
   if(a==='only'){ ONLY=b.getAttribute('data-v')==='1'; home(); return; }
   if(a==='shuf'){ SHUF=b.getAttribute('data-v')==='1'; home(); return; }
-  if(a==='reset'){ if(confirm('Reset Practical progress on this device?')){ st={}; UNDO=[]; save(); home(); } return; }
+  if(a==='reset'){ if(confirm('Reset Practical progress on ALL your devices?')){ var _n2=Date.now(),_b2={}; Object.keys(st).forEach(function(k){ _b2[k]={st:'new',due:0,ivl:0,ease:2.5,step:0,reps:0,lapses:0,u:_n2}; }); st=_b2; UNDO=[]; save(); home(); } return; }
   if(a==='showans'){ revealAll(); return; }
   if(a==='mask'){ b.classList.toggle('open'); return; }
   if(a==='rev'){ var row=b.closest('.pr-row'), sh=row.querySelector('.pr-a').hidden; setRow(row,sh); if(sh) setAns(); return; }

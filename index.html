@@ -1406,7 +1406,11 @@ tick();setInterval(tick,5000)})();</script>
       this.progress.answers = this.progress.answers || {};
       const prevAnswerAt = Number(this.progress.answers[questionId] && this.progress.answers[questionId].at) || 0;
       const at = Math.max(Date.now(), prevAnswerAt + 1);
-      this.progress.answers[questionId] = { selected: selectedIndex, correct: !!isCorrect, rev: noScore ? 1 : 0, at };
+      const _first = this.progress.answers[questionId];
+      /* only the FIRST attempt can score (same rule as the leaderboard): a re-answer after Hide keeps the original result */
+      this.progress.answers[questionId] = _first
+        ? { selected: selectedIndex, correct: !!_first.correct, rev: _first.rev ? 1 : 0, at }
+        : { selected: selectedIndex, correct: !!isCorrect, rev: noScore ? 1 : 0, at };
       /* Derive local score from the answer map, avoiding drift on corrections/reveals. */
       this.progress.score = Object.keys(this.progress.answers).reduce((n, qid) => {
         const a = this.progress.answers[qid]; return n + (a && a.correct && !a.rev ? 1 : 0);

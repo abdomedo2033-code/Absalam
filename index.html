@@ -772,7 +772,7 @@ html,body{overscroll-behavior-x:none}
  header.top .sw #search{padding:0 10px 0 38px;font-size:15px}
  header.top .sw .sk{display:none}
  body #absStreakHome{flex-wrap:wrap!important;row-gap:8px}
- body #absStreakHome .modesw{flex:1 1 100%!important;display:grid!important;grid-template-columns:repeat(3,1fr)}
+ body #absStreakHome .modesw{flex:1 1 100%!important;display:grid!important;grid-template-columns:repeat(4,1fr)}
  body #absStreakHome .modesw button{padding:0 6px}
  body #absStreakHome .absStreak{margin-left:0!important;flex:1 1 100%;display:flex;justify-content:flex-start}
 }
@@ -1357,7 +1357,14 @@ tick();setInterval(tick,5000)})();</script>
             });
             j = await response.json();
           } catch (e) { allDone = false; break; }
-          if (!response.ok || !j || j.ok !== true) { allDone = false; break; }
+          if (!response.ok || !j || j.ok !== true) {
+            allDone = false;
+            if (Date.now() - (this._warnAt || 0) > 600000 && window.__absToast) {
+              this._warnAt = Date.now();
+              window.__absToast(response.status === 401 ? 'Not synced: close the app and reopen it from the bot.' : 'Not synced yet. Your answers are saved on this device.');
+            }
+            break;
+          }
           if (window.__absAcknowledgeSyncVersion) window.__absAcknowledgeSyncVersion(j.v);
           const sent = {};
           batch.forEach(function (it) { sent[it.q] = Number(it.t) || 0; });
@@ -2644,16 +2651,23 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
  /* the Written cards are downloaded the first time you open Written (same idea as Practical), then cached */
  var WLOAD=null;
  function wmsg(t){ var d=document.getElementById('absWLoad'); if(!t){ if(d) d.remove(); return; } if(!d){ d=document.createElement('div'); d.id='absWLoad'; d.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99999;background:#1c2a33;color:#fff;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4)'; document.body.appendChild(d); } d.textContent=t; }
+ /* like Practical: the Written screen opens at once and shows the loading message inside it */
+ function wscreen(msg){
+  panel('<div class="ak-top"><span class="ak-deck">\ud83e\udde0 Written</span><span class="ak-spacer"></span><button class="ak-x" data-ak="close" type="button" aria-label="Close">\u2715</button></div>'+
+   '<div class="ak-inner"><p class="ak-sub" style="text-align:center;padding:32px 12px">'+msg+'</p></div>');
+ }
  function ensureWritten(cb){
   if(window.ANKI&&CARDS.length){ cb(); return; }
   if(window.ANKI){ build(); cb(); return; }
-  if(WLOAD){ WLOAD.push(cb); return; }
-  WLOAD=[cb]; wmsg('Loading Written cards\u2026 first time only');
+  wscreen('Loading Written cards\u2026 first time only');
+  if(WLOAD){ WLOAD=[cb]; return; }
+  WLOAD=[cb];
   var sc=document.createElement('script'); sc.src='absalam_written.js?v=26-15'; sc.async=true;
   var fin=false, tm=setTimeout(function(){ end(false); },30000);
   function end(ok){ if(fin) return; fin=true; clearTimeout(tm); var q=WLOAD||[]; WLOAD=null;
-   if(ok&&window.ANKI){ wmsg(''); try{ build(); }catch(e){ wmsg('Could not read the Written cards'); setTimeout(function(){wmsg('')},3000); return; } q.forEach(function(f){ try{ f(); }catch(e){} }); }
-   else { try{ sc.remove(); }catch(e){} wmsg('Could not load Written cards. Check your connection and try again.'); setTimeout(function(){ wmsg(''); },3500); } }
+   var open=!!document.getElementById('absAnki');   /* closed while loading: do not pop it open again */
+   if(ok&&window.ANKI){ try{ build(); }catch(e){ if(open) wscreen('Could not read the Written cards.'); return; } if(open) q.forEach(function(f){ try{ f(); }catch(e){} }); }
+   else { try{ sc.remove(); }catch(e){} if(open) wscreen('Could not load Written cards. Check your connection, close this and try again.'); } }
   sc.onload=function(){ end(true); }; sc.onerror=function(){ end(false); };
   document.head.appendChild(sc);
  }
@@ -3691,7 +3705,7 @@ body.absFs #absToast{bottom:calc(26px + var(--abs-safe-bottom))!important}
   if(home&&!document.getElementById('modeSw')){
    var sw=document.createElement('div'); sw.id='modeSw'; sw.className='modesw';
    sw.setAttribute('role','group'); sw.setAttribute('aria-label','Section');
-   sw.innerHTML='<button type="button" data-mode="mcq" class="on">MCQ</button><button type="button" data-mode="anki">Written</button><button type="button" data-mode="prac">Practical</button>';
+   sw.innerHTML='<button type="button" data-mode="mcq" class="on">MCQ</button><button type="button" data-mode="anki">Written</button><button type="button" data-mode="prac">Practical</button><button type="button" data-mode="book">Book</button>';
    home.insertBefore(sw,home.firstChild);
   }
   var ab=document.getElementById('absAboutBtn'); if(ab) ab.textContent='ℹ️ About · الشروط';
@@ -3741,7 +3755,16 @@ body.absFs #absToast{bottom:calc(26px + var(--abs-safe-bottom))!important}
    [0,120,400,900,1600].forEach(function(t){ setTimeout(function(){ try{ window.__absPaintSw&&window.__absPaintSw(); }catch(e){} },t); });
   }
   var mb=e.target.closest&&e.target.closest('#modeSw button');
-  if(mb){ setMode(mb.dataset.mode); return; }
+  if(mb){
+   if(mb.dataset.mode!=='book'){ setMode(mb.dataset.mode); return; }
+   setMode('mcq');                      /* Book opens on top of the MCQ page */
+   if(window.absCollectOpen){ window.absCollectOpen(); return; }
+   if(document.getElementById('absColJs')) return;
+   var cj=document.createElement('script'); cj.id='absColJs'; cj.src='absalam_collect.js?v=26-23';
+   cj.onload=function(){ window.absCollectOpen(); };
+   cj.onerror=function(){ cj.remove(); try{ window.__absToast&&window.__absToast('Book could not load. Check your connection.'); }catch(_){} };
+   document.head.appendChild(cj); return;
+  }
   /* no auto-sync from the app's own buttons: setMode is the only driver (that loop caused the flashing) */
   if(e.target.closest('#absGearBtn')){ var d=document.getElementById('absSettings'); if(d) d.hidden=false; return; }
   if(e.target.closest('#absSettingsX')){ document.getElementById('absSettings').hidden=true; return; }
@@ -3791,7 +3814,10 @@ body.absFs #absToast{bottom:calc(26px + var(--abs-safe-bottom))!important}
  var bar=document.getElementById('absOffBar');
  function paint(){
   if(!bar) return;
-  if(navigator.onLine===false){bar.className='on';bar.textContent='📴 Offline — answers stay saved on this device';}
+  if(navigator.onLine===false){bar.className='on';bar.textContent='📴 Offline — answers stay saved on this device';
+   var x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Close');
+   x.style.cssText='background:none;border:0;color:inherit;font-size:16px;padding:4px 10px;cursor:pointer';
+   x.onclick=function(){bar.className='';};bar.appendChild(x);}
   else {bar.className='on ok';bar.textContent='↻ Back online — syncing…';setTimeout(function(){if(navigator.onLine!==false)bar.className='';},2200);}
  }
  window.addEventListener('online',paint);window.addEventListener('offline',paint);
@@ -4787,7 +4813,7 @@ function netErr(e){
 function leaveRoom(){
  var r=room;
  if(!r){stopQ();return}
- stopQ(r);
+ stopQ(r);duelNote(null);
  room=null;clearLobbyMissing(r);
  try{
   var base=roomRef(r);
@@ -4815,6 +4841,7 @@ function attach(){
   }
   clearLobbyMissing(r);
   var me=r.role,ot=me==='host'?'guest':'host';
+  if(r.lobby&&r.bg&&me==='host'){r.guestIn=!!v.guest;duelNote(v.guest?(v.guest.name||'A student'):null);return}
   if(r.lobby){
    if(me==='guest'&&v.guest&&r.guestData&&v.guest.sid===r.guestData.sid)armGuestLobbyCleanup(r);
    if(me==='guest'&&v.guest&&r.guestData&&v.guest.sid&&v.guest.sid!==r.guestData.sid){
@@ -4882,7 +4909,8 @@ function liveCreate(){
   r.qts=sNow();startHostHeartbeat(r);
   view(topbar('Room ready',null)+'<div class="cCard" style="text-align:center"><h3>Listed for everyone \u00B7 or share this code</h3><p style="margin:0 0 6px"><b class="cTmB">\u23f1 '+tmLbl(r.cfg.tm)+'</b></p><div class="cBig" style="font-size:44px">'+r.code+'</div>'+
    '<div class="cRow"><button class="cBtn" data-act="copyroom">Copy</button><button class="cBtn pri" data-act="shareroom">Share</button></div></div>'+
-   '<p class="cNote" id="cWait" style="text-align:center">Waiting for your opponent…</p><button class="cBtn big" data-act="home">Cancel</button>');
+   '<p class="cNote" id="cWait" style="text-align:center">Waiting for your opponent…</p><button class="cBtn pri big" data-act="bg">Keep studying while I wait</button><div style="height:8px"></div><button class="cBtn big" data-act="home">Cancel</button>');
+  r.waitHtml=root.innerHTML;
   attach();
  }).catch(netErr);
 }
@@ -4952,7 +4980,7 @@ function tryList(l){
 function searchView(){
  view(topbar('Finding an opponent')+'<div class="cCard" style="text-align:center"><h3>'+esc(subjName(S.cfg.sub))+' · '+esc(scopeLabel(S.cfg))+' · '+tmLbl(S.cfg.tm)+'</h3>'+
   '<div class="cBig" style="font-size:40px" id="cEl">0:00</div><p class="cNote" id="cWait" style="text-align:center">Looking for an online student…</p>'+
-  '<p class="cNote" style="text-align:center">You will start the moment someone picks the same subject, chapter and clock. Keep this screen open.</p></div><button class="cBtn big" data-act="home">Cancel</button>');
+  '<p class="cNote" style="text-align:center">You will start the moment someone picks the same subject, chapter and clock.</p></div><button class="cBtn pri big" data-act="bg" id="cBg" hidden>Keep studying while I wait</button><div style="height:8px"></div><button class="cBtn big" data-act="home">Cancel</button>');
 }
 function quick(){
  unlob();
@@ -4974,12 +5002,15 @@ function hostPublic(){
   if(room!==r||!r.lobby)return;
   startHostHeartbeat(r);
   attach();
+  var kb=$('#cBg');if(kb)kb.hidden=false;
   scan=setInterval(function(){
    var el=$('#cEl');if(el)el.textContent=fmt(Date.now()-t0);
    if(!room||!room.lobby||room.building||(++tk%3))return;
    qref().once('value').then(function(s){
     if(!room||room.building||room.code!==code)return;
     var others=fresh(s.val()).filter(function(e){return e.code!==code&&(e.ts<mine||(e.ts===mine&&e.code<code))});
+    /* studying in the background: never start by surprise, only tell the person */
+    if(room.bg){if(!room.guestIn)duelNote(others.length?others[0].nm:null,'is ready to duel');return}
     if(!others.length)return;
     var old=room;stopQ(old);try{old.cb&&roomRef(old).off('value',old.cb);roomRef(old).onDisconnect().cancel();qref(code).onDisconnect().cancel();roomRef(old).remove()}catch(e){}try{clearInterval(old.gt);clearLobbyMissing(old);old.cn&&old.cn.off('value',old.cnCb)}catch(e){}
     room=null;
@@ -5105,6 +5136,7 @@ root.addEventListener('click',function(e){
   S.cfg[k]=+v;s.parentNode.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b===s)});return}
  var a=e.target.closest('[data-act]');if(!a)return;var act=a.dataset.act;
  if(act==='close'){if(G&&G.running&&!confirm('Quit this game?'))return;close()}
+ else if(act==='bg'){if(room){room.bg=true;room.waitHtml=root.innerHTML;root.classList.remove('on');D.body.classList.remove('chalOpen');repaintSoft()}}
  else if(act==='home')home();
  else if(act==='setup')setup(a.dataset.m);
  else if(act==='lobby')lobbyView();
@@ -5145,7 +5177,27 @@ W.addEventListener('keydown',function(e){
 },true);
 
 /* ---------- entry points ---------- */
-function launch(){open();home()}
+function launch(){if(room&&room.bg&&room.lobby){backToRoom();return}open();home()}
+function duelNote(name,what){
+ var n=D.getElementById('absDuelNote');
+ if(!name){if(n)n.remove();return}
+ if(n)return;
+ n=D.createElement('div');n.id='absDuelNote';n.setAttribute('role','alert');
+ n.style.cssText='position:fixed;left:12px;right:12px;bottom:64px;z-index:100001;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card);color:var(--ink);border:2px solid var(--pri);font:600 14px var(--ui)';
+ n.innerHTML='<span style="flex:1">\u2694 '+esc(name)+' '+(what||'accepted your duel')+'</span><button type="button" class="cBtn pri">Start</button>';
+ n.querySelector('button').onclick=backToRoom;
+ D.body.appendChild(n);
+ try{Telegram.WebApp.HapticFeedback.notificationOccurred('success')}catch(e){}
+}
+function backToRoom(){
+ var r=room;duelNote(null);
+ if(!r){open();home();return}
+ r.bg=false;open();if(r.waitHtml)root.innerHTML=r.waitHtml;
+ roomRef(r).once('value').then(function(s){if(room===r&&r.cb)r.cb(s)}).catch(netErr);
+}
+W.addEventListener('offline',function(){
+ if(room&&room.bg&&room.lobby){leaveRoom();try{W.__absToast&&W.__absToast('Duel request cancelled: you are offline.')}catch(e){}}
+});
 var btn=D.createElement('button');btn.type='button';btn.className='cChalBtn';btn.id='absChalBtn';btn.textContent='⚔ Challenge';btn.title='Challenge mode: race the clock';btn.setAttribute('aria-label','Challenge mode');btn.addEventListener('click',launch);
 var hdr=$('.top'),tb=$('#themeBtn');if(tb&&tb.parentNode)tb.parentNode.insertBefore(btn,tb);else if(hdr)hdr.appendChild(btn);
 /* Challenge remains in the main header; do not duplicate it in the menu. */
@@ -5564,8 +5616,8 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
  function toast(t){ try{ if(W.__absToast) W.__absToast(t); }catch(e){} }
  function initData(){ try{ return (W.AbsalamDB&&AbsalamDB.initData)||(W.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||''; }catch(e){ return ''; } }
  function base(){ return W.__absBackend||W.__ABS_API||''; }
- function api(path,body){
-  var ctl=W.AbortController?new AbortController():null, to=setTimeout(function(){ try{ ctl&&ctl.abort(); }catch(e){} },15000);
+ function api(path,body,ms){
+  var ctl=W.AbortController?new AbortController():null, to=setTimeout(function(){ try{ ctl&&ctl.abort(); }catch(e){} },ms||15000);
   return fetch(base()+path,{method:'POST',headers:{'content-type':'application/json'},signal:ctl&&ctl.signal,body:JSON.stringify(body)})
    .then(function(r){ clearTimeout(to); return r.json().catch(function(){ return {error:'bad_response'}; }); },function(e){ clearTimeout(to); throw e; });
  }
@@ -5648,7 +5700,7 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
    (q?'<div class="absRQ"><b>'+esc(q.num)+'</b> '+esc(String(q.stem||'').replace(/<[^>]*>/g,'').slice(0,120))+'</div>'
      :'<input class="absRIn" id="absRNum" maxlength="12" placeholder="Question number (optional), e.g. Q123" autocomplete="off" autocapitalize="characters" hidden>')+
    '<textarea class="absRIn absRTa" id="absRTxt" maxlength="1500" rows="5" aria-label="Your message">'+esc(draft)+'</textarea>'+
-   '<div class="absRMeta"><span id="absRCnt">0 / 1500</span><label class="absRChk"><input type="checkbox" id="absRInfo" checked> Include app info</label></div>'+
+   '<div class="absRMeta"><span id="absRCnt">0 / 1500</span></div>'+
    '<p class="absLbNote absNMsg" id="absRMsg" hidden></p><button type="button" class="btn pri" id="absRSend" style="width:100%">Send</button>'+
    '<button type="button" class="btn absLbClose" style="width:100%;margin-top:8px">Cancel</button>','absReportCard');
   var ta=$('#absRTxt',w), cnt=$('#absRCnt',w), msg=$('#absRMsg',w), send=$('#absRSend',w), num=$('#absRNum',w);
@@ -5663,14 +5715,13 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
    var text=ta.value.replace(/\s+/g,' ').trim();
    if(text.length<5){ say('Please write a little more (at least 5 characters).',true); return; }
    if(!signed){ say('Open the app from the bot to send messages.',true); return; }
-   say(''); send.disabled=true; send.textContent='Sending\u2026';
    var qq=q?{num:q.num,topic:q.topic||'',sub:q.sub||'',stem:String(q.stem||'').replace(/<[^>]*>/g,'').slice(0,300)}:null;
    if(!qq&&cur==='question'&&num&&/^[QAH]\d{1,4}$/i.test(num.value.trim())){
     var n=num.value.trim().toUpperCase(), bq=null; try{ bq=(typeof BY!=='undefined'&&BY)?BY[n]:null; }catch(e){}
     qq=bq?{num:n,topic:bq.topic||'',sub:bq.sub||'',stem:String(bq.stem||'').slice(0,300)}:{num:n};
    }
    var ctx={};
-   if($('#absRInfo',w).checked){ var t=W.Telegram&&Telegram.WebApp;
+   { var t=W.Telegram&&Telegram.WebApp;
     try{ ctx={b:'build 26-13',s:(typeof st!=='undefined'&&st.subject)||'',p:t&&t.platform||'',v:t&&t.version||'',w:innerWidth+'x'+innerHeight}; }catch(e){} }
    api('/report',{initData:initData(),type:cur,text:text,q:qq,ctx:ctx}).then(function(j){
     if(j&&j.ok){ try{ sessionStorage.removeItem(DRAFT); }catch(e){}
@@ -5678,6 +5729,14 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
     send.disabled=false; send.textContent='Send'; var er=j&&j.error;
     say(er==='rate'?'You have sent several messages already \u2014 please try again in an hour.':er==='auth'?'Your session expired \u2014 reopen the app from the bot and try again.':er==='not_configured'?'Messages are not set up on the server yet.':'Could not send. Your text is kept \u2014 try again.',true);
    }).catch(function(){ send.disabled=false; send.textContent='Send'; say('No connection \u2014 your text is kept, try again in a moment.',true); });
+   /* close at once and send in the background */
+   w.remove(); toast('Sending your report\u2026');
+   var sent=ta.value, fail=function(t){ toast(t+' Your text is saved: open Suggestions & report to retry.'); };
+   api('/report',{initData:initData(),type:cur,text:text,q:qq,ctx:ctx},30000).then(function(j){
+    if(j&&j.ok){ try{ if(sessionStorage.getItem(DRAFT)===sent) sessionStorage.removeItem(DRAFT); }catch(e){} toast('\u2713 Report sent. Thank you!'); return; }
+    var er=j&&j.error;
+    fail(er==='rate'?'Too many reports, try again in an hour.':er==='auth'?'Session expired, reopen the app from the bot.':'Report not sent.');
+   }).catch(function(){ fail('Report may not have been sent.'); });
   });
  }
  W.__absReport=openReport;
@@ -5959,7 +6018,7 @@ header.top .sw #search:focus{border-color:var(--mut)!important;box-shadow:0 0 0 
 @media(min-width:641px){header.top .cChalBtn{width:auto!important;padding:0 14px;gap:6px;font:700 13px var(--ui)}}
 /* tabs: flat underline, neutral */
 body #absStreakHome{max-width:var(--w)!important;margin:6px auto 0!important;gap:8px!important;flex-wrap:wrap!important}
-body #absStreakHome .modesw{flex:1 1 100%!important;display:grid!important;grid-template-columns:repeat(3,1fr);gap:0;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
+body #absStreakHome .modesw{flex:1 1 100%!important;display:grid!important;grid-template-columns:repeat(4,1fr);gap:0;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
 body #absStreakHome .modesw button{height:42px;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;border-radius:0;background:transparent;font:700 14px var(--ui);color:var(--mut)}
 body #absStreakHome .modesw button.on{background:transparent!important;color:var(--ink)!important;border-bottom-color:var(--ink);box-shadow:none!important}
 body #absStreakHome .absStreak{flex:1 1 100%;margin:0!important;padding:0 2px!important;min-height:0;background:transparent!important;border:0!important;box-shadow:none!important}
@@ -6818,7 +6877,7 @@ html body #absAnki .ak-top button,html body #absPrac#absPrac .pr-top button{flex
 html body #absAnki .ak-top .ak-deck,html body #absPrac#absPrac .pr-top .pr-ttl{margin-right:auto!important;min-width:0;padding:0!important;border:0!important;background:none!important;font:700 16px var(--ui)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* sections are underline tabs; the filter stays a small switch */
-html body #absStreakHome#absStreakHome .modesw{display:grid!important;grid-template-columns:repeat(3,1fr);gap:0!important;padding:0!important;background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
+html body #absStreakHome#absStreakHome .modesw{display:grid!important;grid-template-columns:repeat(4,1fr);gap:0!important;padding:0!important;background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
 html body #absStreakHome#absStreakHome .modesw button{height:42px!important;margin:0 0 -1px!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:none!important;color:var(--mut)!important;box-shadow:none!important;font:600 14px var(--ui)!important}
 html body #absStreakHome#absStreakHome .modesw button.on{color:var(--ink)!important;border-bottom-color:var(--pri)!important}
 /* title on the left, filter and stats together on the right */

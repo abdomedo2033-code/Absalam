@@ -65,7 +65,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, minimum-scale=0.75, user-scalable=yes, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Absalam DIG 206 MCQ Bank — Physiology, Anatomy & Histology practice questions with verified Department Book answers">
-<link rel="preload" href="absalam_mcqs.js?v=26-13" as="script"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://absalam-586e7-default-rtdb.europe-west1.firebasedatabase.app"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" href="absalam_mcqs.js?v=26-14" as="script"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://absalam-586e7-default-rtdb.europe-west1.firebasedatabase.app"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..800&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..800&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&family=Amiri:wght@400;700&display=swap" rel="stylesheet"></noscript>
 <title>Absalam — DIG 206 MCQ Bank</title>
@@ -309,7 +309,8 @@ main{padding:0 16px 80px}
 :root[data-theme="dark"]{--flag:#f0b84a;--flag-bg:#2b2310}
 .expl .flag{margin:0;padding:10px 12px;border:1px solid var(--flag);border-radius:8px;background:var(--flag-bg);color:var(--ink)}
 .expl .flag b{display:block;margin-bottom:3px;font:700 12.5px var(--ui);color:var(--flag)}
-.tg{font-size:11.5px!important;line-height:1.35;padding:2px 9px!important;border-width:1px!important;font-weight:700}.tags{align-content:flex-start!important;align-items:flex-start!important}.tg.eff{border:1px dashed var(--tc,var(--pri))!important}.qimage{display:block;max-width:100%;height:auto;max-height:420px;object-fit:contain;margin:12px auto;border-radius:8px}
+.tg{font-size:11.5px!important;line-height:1.35;padding:2px 9px!important;border-width:1px!important;font-weight:700}.tags{align-content:flex-start!important;align-items:flex-start!important}.tg.eff{border:1px dashed var(--tc,var(--pri))!important}
+.tg.rev{background:#b45309;border-color:#b45309;color:#fff;font-weight:700}.qimage{display:block;max-width:100%;height:auto;max-height:420px;object-fit:contain;margin:12px auto;border-radius:8px}
 
 .merge-details,.external-review{margin:12px 0;padding:10px 12px;border:1px solid var(--line, #6665);border-radius:10px;background:var(--panel, transparent)}
 .merge-details>summary,.external-review>summary{cursor:pointer;font-weight:650}
@@ -987,7 +988,7 @@ tick();setInterval(tick,5000)})();</script>
 <div id="cards"></div>
 </main>
 </div>
-<script src="absalam_mcqs.js?v=26-13"></script>
+<script src="absalam_mcqs.js?v=26-14"></script>
 
 <!-- Firebase SDK -->
 <script>
@@ -1546,7 +1547,7 @@ tick();setInterval(tick,5000)})();</script>
     }
   });
 </script>
-<script src="absalam_app.js?v=26-26"></script>
+<script src="absalam_app.js?v=26-27"></script>
 <style id="absVirtCss">.qgap{display:block;pointer-events:none}@media print{.qgap{display:none}}</style>
 <script id="absVirtJs">
 /* Question-list windowing.
@@ -6766,6 +6767,103 @@ html.absTyping .top{position:sticky!important}
  ['touchmove','wheel'].forEach(function(n){window.addEventListener(n,function(){until=0},{passive:true})});
 })();
 </script>
+<style id="absPomoCss">
+#pomoBtn{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:900;min-width:46px;height:46px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px var(--ui);box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--pri)}
+#pomoBtn[hidden]{display:none}
+#pomoBtn svg,#pomoMenu svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#pomoMenu{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;flex:none;min-height:42px}
+#absStudyBody>#pomoMenu{margin:8px 0 0}
+#pomoBox .row button.off{color:#ef4444;border-color:#ef4444}
+#pomoBtn.run{background:var(--pri);border-color:var(--pri);color:var(--on-accent,#fff)}
+#pomoBox{position:fixed;left:12px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:9000;width:min(290px,calc(100vw - 24px));box-sizing:border-box;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px var(--ui);box-shadow:0 10px 34px rgba(0,0,0,.4);text-align:center}
+#pomoBox[hidden]{display:none}
+#pomoBox .ph{font-weight:700;color:var(--mut)}
+#pomoBox .tm{font:800 46px var(--ui);font-variant-numeric:tabular-nums;margin:4px 0}
+#pomoBox .msg{min-height:18px;color:var(--pri);font-weight:700}
+#pomoBox .row{display:flex;gap:8px;margin-top:10px}
+#pomoBox .row button{flex:1;padding:10px 0;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 13px var(--ui);cursor:pointer}
+#pomoBox .row button.go{background:var(--pri);border-color:var(--pri);color:var(--on-accent,#fff)}
+#pomoBox label{display:block;font-size:11.5px;color:var(--mut);flex:1}
+#pomoBox input{width:100%;box-sizing:border-box;margin-top:4px;padding:6px;text-align:center;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 16px var(--ui)}
+@media print{#pomoBtn,#pomoBox,#pomoMenu{display:none!important}}
+</style>
+<script id="absPomoJs">
+/* Pomodoro: focus / short break / long break after every 4th focus. The end time is saved, so it survives closing the app. */
+(function(){'use strict';
+ var KEY='abs_pomo_v1', NAMES={f:'Focus',s:'Short break',l:'Long break'};
+ var S={len:{f:25,s:5,l:15},ph:'f',end:0,left:null,done:0,day:''};
+ try{var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o&&o.len) S=o;}catch(e){}
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+ function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+ function full(){return S.len[S.ph]*60000}
+ function left(){return S.end?Math.max(0,S.end-Date.now()):(S.left==null?full():S.left)}
+ function fmt(ms){var t=Math.ceil(ms/1000),m=Math.floor(t/60),s=t%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+ var ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.75h5M12 2.75V6M18.2 7.3l1.3-1.3"/></svg>';
+ var btn=document.createElement('button'); btn.id='pomoBtn'; btn.type='button'; btn.setAttribute('aria-label','Pomodoro timer');
+ var box=document.createElement('div'); box.id='pomoBox'; box.hidden=true;
+ box.innerHTML='<div class="ph"></div><div class="tm"></div><div class="msg" role="status"></div>'+
+  '<div class="row"><button type="button" class="go"></button><button type="button" data-p="reset">Reset</button><button type="button" data-p="skip">Skip</button></div>'+
+  '<div class="row">'+['f','s','l'].map(function(k){return '<label>'+NAMES[k]+' (min)<input type="number" inputmode="numeric" min="1" max="180" data-k="'+k+'"></label>'}).join('')+'</div>'+
+  '<div class="row"><button type="button" data-p="off" class="off">Turn off timer</button><button type="button" data-p="close">Hide panel</button></div>';
+ document.body.appendChild(btn); document.body.appendChild(box);
+ var menu=document.createElement('button'); menu.id='pomoMenu'; menu.type='button'; menu.className='btn';
+ var nav=document.getElementById('nav'); if(nav) nav.parentNode.insertBefore(menu,nav);
+ menu.addEventListener('click',function(){
+  S.on=true; save(); paint(); box.hidden=false;
+  var scrim=document.getElementById('scrim'); if(scrim&&document.getElementById('side').getBoundingClientRect().right>0&&window.innerWidth<900) scrim.click();
+ });
+ var $=function(s){return box.querySelector(s)}, ac=null;
+ box.querySelectorAll('input').forEach(function(i){i.value=S.len[i.dataset.k]});
+ function paint(){
+  if(S.day!==today()){S.day=today();S.done=0;save()}
+  var t=fmt(left());
+  var label=ICON+(S.end?'<span>'+(S.ph==='f'?'':'Break ')+t+'</span>':'');
+  if(btn.dataset.l!==label){btn.dataset.l=label;btn.innerHTML=label}
+  btn.classList.toggle('run',!!S.end); btn.hidden=S.on===false;
+  var m=ICON+'<span>Pomodoro timer'+(S.on===false?' (off)':'')+'</span>'; if(menu.dataset.l!==m){menu.dataset.l=m;menu.innerHTML=m}
+  $('.ph').textContent=NAMES[S.ph]+' · '+S.done+' done today'; $('.tm').textContent=t;
+  $('.go').textContent=S.end?'Pause':(S.left!=null?'Resume':'Start');
+ }
+ function beep(){try{if(!ac)return;[0,.35,.7].forEach(function(d){var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.2)})}catch(e){}}
+ function next(counted){
+  if(S.ph==='f'){ if(counted)S.done++; S.ph=(counted&&S.done%4===0)?'l':'s'; } else S.ph='f';
+  S.end=0; S.left=null;
+ }
+ function tick(){
+  if(S.end&&Date.now()>=S.end){
+   var was=S.ph; if(S.day!==today()){S.day=today();S.done=0} next(true); save();
+   $('.msg').textContent=was==='f'?'Focus done. Take a break!':'Break over. Back to studying!';
+   box.hidden=false; beep();
+   try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+   try{window.Telegram.WebApp.HapticFeedback.notificationOccurred('success')}catch(e){}
+  }
+  paint();
+ }
+ btn.addEventListener('click',function(){box.hidden=!box.hidden});
+ box.addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b)return;
+  var p=b.dataset.p;
+  if(p==='close'){box.hidden=true;return}
+  if(p==='off'){S.on=false;S.end=0;S.left=null;box.hidden=true;$('.msg').textContent='';save();paint();return}
+  $('.msg').textContent='';
+  if(b.className==='go'){
+   /* sound has to be unlocked by a tap */
+   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(x){}
+   if(S.end){S.left=left();S.end=0}else{S.end=Date.now()+left();S.left=null}
+  }
+  else if(p==='reset'){S.end=0;S.left=null}
+  else if(p==='skip')next(false);
+  save();paint();
+ });
+ box.addEventListener('change',function(e){
+  var i=e.target; if(!i.dataset.k)return;
+  var v=Math.min(180,Math.max(1,Math.round(+i.value)||S.len[i.dataset.k])); i.value=S.len[i.dataset.k]=v;
+  if(i.dataset.k===S.ph&&!S.end)S.left=null;
+  save();paint();
+ });
+ setInterval(tick,500); document.addEventListener('visibilitychange',tick); tick();
+})();
+</script>
 </body>
 
 
@@ -6924,6 +7022,7 @@ header.top .sw{flex:1 1 0!important;min-width:0!important}
   var b=body(); if(!b) return;
   b.id='absStudyBody';
   var fresh=document.querySelector('#nav .bm-nav-group'); if(fresh){ [].forEach.call(b.querySelectorAll('.bm-nav-group'),function(o){ o.remove(); }); b.insertBefore(fresh,b.firstChild); } var bm=b.querySelector('.bm-nav-group');
+  var pm=document.getElementById('pomoMenu'); if(pm&&pm.parentNode!==b) b.appendChild(pm);
   var ha=document.getElementById('hideAll'); if(ha&&ha.parentNode!==b) b.insertBefore(ha,bm&&bm.parentNode===b?bm.nextSibling:b.firstChild);
   [].forEach.call(document.querySelectorAll('.ankiExportPack'),function(p){ if(p.parentNode!==b) b.appendChild(p); });
  }

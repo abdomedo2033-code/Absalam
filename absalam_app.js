@@ -23,7 +23,7 @@ const hasQualifyingBank=q=>{if(q.histo)return hasDEP(q);if(q.anat)return hasDEP(
 const isRepeat=q=>{const ys=yearsOf(q);if(q.histo)return ys.length>=2||(ys.length>=1&&hasDEP(q));if(q.anat)return ys.length>=2||(ys.length>=1&&hasDEP(q));return ys.length>=2||(ys.length>=1&&(hasDEP(q)||hasEffat(q)));};
 const occ=q=>{if(q._occ!==undefined)return q._occ;const ys=yearsOf(q);if(!isRepeat(q))return q._occ=1;if(q.histo)return q._occ=Math.max(2,ys.length+(hasDEP(q)?1:0));let n=ys.length+(hasDEP(q)?1:0)+(!q.anat&&hasEffat(q)?1:0);return q._occ=Math.max(2,n);};
 const repeatLabel=q=>{const ys=yearsOf(q);const banks=[];if(hasDEP(q))banks.push('DEP');if(!q.histo&&!q.anat&&hasEffat(q))banks.push('Effat');return [...ys,...banks].join(', ');};
-const PHYS_SRC=[['Years',/Exam\s*\d{3}|Years\s*-\s*20\d{2}|Physiology\s+(?:MCQ\s+Ques|EXAM)\s+20\d{2}/i],['DEP + Effat',/\bDEP\b|Dept\.? Book|\bDepartment\b|Effat/i],['Maher',/Maher|MHR/i]];
+const PHYS_SRC=[['Revision',/^Revision\b/],['Years',/Exam\s*\d{3}|Years\s*-\s*20\d{2}|Physiology\s+(?:MCQ\s+Ques|EXAM)\s+20\d{2}/i],['DEP + Effat',/\bDEP\b|Dept\.? Book|\bDepartment\b|Effat/i],['Maher',/Maher|MHR/i]];
 const HIST_SRC=[['Years',/Exam\s*\d{3}|Years\s*-\s*20\d{2}|\bDIG\s+20\d{2}\s*#/i],['DEP',/\bDEP\b|Dept\.? Book|\bDepartment\b/i],['Zahra',/Zahra/i],['Dalia',/Dalia/i]];
 const ANAT_SRC=[['Years',/Exam\s*\d{3}|Years\s*-\s*20\d{2}|\bAnatomy\s*[—-]\s*(?:(?:EOM|EOY)\s+)?20\d{2}/i],['DEP',/\bDEP\b|Dept\.? Book|\bDepartment\b/i]];
 
@@ -644,7 +644,7 @@ const navSrc=()=>SRCS.map(n=>`<button class="nv src" data-s="${esc(n)}"><span>${
 function buildNav(){$('#nav').innerHTML=navTopic()}
 buildNav();
 
-const tagsOf=q=>{const t=[];const _s=SS(q);for(const y of yearsOf(q))t.push([y,'yr']);if(hasDEP(q))t.push(['DEP','dep']);if(q.histo){if(_s.some(x=>/Zahra/.test(x)))t.push(['Zahra','tsrc']);if(_s.some(x=>/Dalia/.test(x)))t.push(['Dalia','tsrc']);}else if(!q.anat){if(hasEffat(q))t.push(['Effat','eff']);if(_s.some(x=>/Maher|MHR/.test(x)))t.push(['Maher','tsrc']);}
+const tagsOf=q=>{const t=[];const _s=SS(q);if(q.revision)t.push(['Revision','rev']);for(const y of yearsOf(q))t.push([y,'yr']);if(hasDEP(q))t.push(['DEP','dep']);if(q.histo){if(_s.some(x=>/Zahra/.test(x)))t.push(['Zahra','tsrc']);if(_s.some(x=>/Dalia/.test(x)))t.push(['Dalia','tsrc']);}else if(!q.anat){if(hasEffat(q))t.push(['Effat','eff']);if(_s.some(x=>/Maher|MHR/.test(x)))t.push(['Maher','tsrc']);}
 if(isOfficialCancelled(q))t.push(['Cancelled','c']);;
 if(isDisputedQ(q))t.push(['Disputed','dsp']);return [...new Map(t.map(x=>[x[0],x])).values()];};
 const card=(q,n)=>`<article class="q ${CL[q.topic]}" id="${q.num}" data-num="${q.num}" tabindex="-1">
@@ -695,6 +695,7 @@ const expl=q=>{
 
  const _wrongTitle=q.answer===-1?'Why the options do not establish a unique answer / distractor notes':'Why the other options are wrong';
  const _whyBlock=q.reviewNote?`<div class="review-note"><b>Independent review note</b><p>${esc(q.reviewNote)}</p></div>`:'';
+ if(q.revision&&!_wrong)return _f+_status+_p2Block+'<h5>Explanation / source note</h5>'+_why+_ev+_whyBlock+mergedFormDetails(q);
  return _f+_status+_p2Block+'<h5>Explanation / source note</h5>'+_why+_ev+_whyBlock+`<h5>${_wrongTitle}</h5><ul class="ref">${_wrong||'<li><span>No options are classified as distractors in this review.</span></li>'}</ul>`+mergedFormDetails(q);
 };
 

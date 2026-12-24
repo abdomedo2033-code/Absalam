@@ -1092,7 +1092,7 @@ tick();setInterval(tick,5000)})();</script>
           const r = await fetch(be + '/me', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: this.initData, since: 0 /* full copy: a time filter skipped answers uploaded late by another device */ }) });
           const j = await r.json();
           if (!(j && j.ok && j.data)) { try { window.__absSyncInfo = { reason: 'me_' + ((j && j.error) || 'bad'), initData: true }; } catch (e) {} }
-          if (j && j.ok && j.owner) { var sb = document.getElementById('absStatsBtn'); if (sb) sb.style.display = ''; }
+          /* crowd stats hidden: if (j && j.ok && j.owner) { var sb = document.getElementById('absStatsBtn'); if (sb) sb.style.display = ''; } */
           if (j && j.ok && j.data) {
             var _cachedProgress = this.progress || { score: 0, answers: {}, bookmarks: {} };
             var _serverAnswers = j.data.answers || {};
@@ -1154,13 +1154,13 @@ tick();setInterval(tick,5000)})();</script>
               if (typeof _loc !== 'object' || Array.isArray(_loc)) _loc = {};
               Object.keys(_rs).forEach(function (cardId) {
                 var srv = _rs[cardId], loc = _loc[cardId];
-                if (!srv || typeof srv !== 'object' || /^[pnx]:/.test(cardId)) return;
+                if (!srv || typeof srv !== 'object' || /^[pnxs]:/.test(cardId)) return;
                 var su = Number(srv.u) || 0, lu = Number(loc && loc.u) || 0;
                 if (!loc || su > lu) _loc[cardId] = srv;
                 else if (lu > su) _needSrsUpload = true;
               });
               Object.keys(_loc).forEach(function (cardId) {
-                if (/^[pnx]:/.test(cardId)) return;
+                if (/^[pnxs]:/.test(cardId)) return;
                 var loc = _loc[cardId], srv = _rs[cardId];
                 if (loc && typeof loc === 'object' && (!srv || (Number(loc.u) || 0) > (Number(srv.u) || 0))) _needSrsUpload = true;
               });
@@ -1546,7 +1546,7 @@ tick();setInterval(tick,5000)})();</script>
     }
   });
 </script>
-<script src="absalam_app.js?v=26-25"></script>
+<script src="absalam_app.js?v=26-26"></script>
 <style id="absVirtCss">.qgap{display:block;pointer-events:none}@media print{.qgap{display:none}}</style>
 <script id="absVirtJs">
 /* Question-list windowing.
@@ -1902,13 +1902,12 @@ function cardBlob(q,tags,code){
   function wrap(t,font,w){c.font=font;var ws=t.split(/\s+/),L=[],l='';ws.forEach(function(x){var s=l?l+' '+x:x;if(c.measureText(s).width>w&&l){L.push(l);l=x}else l=s});L.push(l);return L}
   var FS='600 40px '+SER,FO='500 32px '+UI;
   function paint(d){
-   var y=190;
-   if(d){var g=c.createLinearGradient(0,0,W,190);g.addColorStop(0,'#0a5758');g.addColorStop(1,'#12908b');c.fillStyle=g;c.fillRect(0,0,W,190);
-    c.fillStyle='rgba(255,255,255,.07)';c.beginPath();c.arc(W-70,20,150,0,7);c.fill();c.beginPath();c.arc(W-230,190,90,0,7);c.fill();
-    var lg=c.createLinearGradient(M,50,M+90,140);lg.addColorStop(0,'#e07b1f');lg.addColorStop(.52,'#2f6fd0');lg.addColorStop(1,'#8a4fd3');c.fillStyle=lg;rr(M,50,90,90,26);c.fill();
-    c.fillStyle='#fff';c.font='800 56px '+UI;c.textAlign='center';c.fillText('A',M+45,115);c.textAlign='left';
-    c.font='800 44px '+UI;c.fillText('Absalam',M+116,92);c.font='500 26px '+UI;c.fillStyle='rgba(255,255,255,.82)';c.fillText('DIG 206'+(subj?' · '+subj:'')+' · @'+BOT,M+116,128);
-    var id=String(q.num||'');c.font='700 28px '+UI;var iw=c.measureText(id).width+44;c.fillStyle='rgba(255,255,255,.18)';rr(W-M-iw,68,iw,52,26);c.fill();c.fillStyle='#fff';c.fillText(id,W-M-iw+22,104)}
+   var y=168;
+   if(d){var g=c.createLinearGradient(0,0,W,168);g.addColorStop(0,'#0a5758');g.addColorStop(1,'#12908b');c.fillStyle=g;c.fillRect(0,0,W,168);
+    var lg=c.createLinearGradient(M,42,M+84,126);lg.addColorStop(0,'#e07b1f');lg.addColorStop(.52,'#2f6fd0');lg.addColorStop(1,'#8a4fd3');c.fillStyle=lg;rr(M,42,84,84,24);c.fill();
+    c.fillStyle='#fff';c.font='800 54px '+UI;c.textAlign='center';c.fillText('A',M+42,104);c.textAlign='left';
+    c.font='800 46px '+UI;c.fillText('Absalam',M+104,84);c.font='500 25px '+UI;c.fillStyle='rgba(255,255,255,.88)';c.fillText('DIG 206   Question '+String(q.num||''),M+104,122);
+    c.font='800 30px '+UI;var hw=Math.ceil(c.measureText('@'+BOT).width)+52,hx=W-M-hw;c.fillStyle='#fff';rr(hx,54,hw,60,30);c.fill();c.fillStyle='#0b6465';c.textAlign='center';c.fillText('@'+BOT,hx+hw/2,95);c.textAlign='left'}
    y+=38;
    if(tags.length){var x=M;c.font='700 24px '+UI;tags.slice(0,7).forEach(function(t){var lab=String(t[0]),col=TC[t[1]]||['#0b6465','#dff1f0'],w=c.measureText(lab).width+34;if(x+w>W-M)return;if(d){c.fillStyle=col[1];rr(x,y,w,48,24);c.fill();c.fillStyle=col[0];c.fillText(lab,x+17,y+32)}x+=w+12});y+=48+34}
    var L=wrap(stem,FS,W-2*M);
@@ -1919,12 +1918,7 @@ function cardBlob(q,tags,code){
      c.fillStyle='#e0f1f0';c.beginPath();c.arc(M+52,y+h/2,28,0,7);c.fill();c.fillStyle='#0b6465';c.font='800 30px '+UI;c.textAlign='center';c.fillText('ABCDEF'.charAt(i),M+52,y+h/2+11);c.textAlign='left';
      c.fillStyle='#1a2330';c.font=FO;OL.forEach(function(l,k){c.fillText(l,M+102,y+24+36+k*44-8)})}
     y+=h+20});
-   y+=22;
-   if(d){var fg=c.createLinearGradient(M,y,W-M,y+196);fg.addColorStop(0,'#0f1d2b');fg.addColorStop(1,'#0e3a40');c.fillStyle=fg;rr(M,y,W-2*M,196,32);c.fill();
-    c.fillStyle='#7fd6d0';c.font='700 26px '+UI;c.fillText('THINK YOU KNOW IT?',M+44,y+58);
-    c.fillStyle='#fff';c.font='800 44px '+UI;c.fillText('Solve it in @'+BOT,M+44,y+118);
-    c.fillStyle='#8fa3ad';c.font='500 24px '+UI;c.fillText('Answer + explanation inside',M+44,y+160)}
-   return y+196+M;
+   return y+M;
   }
   var H=900;
   try{ cv.width=W;cv.height=10;H=paint(false)||900; }catch(e){ H=900; }
@@ -4580,11 +4574,13 @@ function newGame(o){
     running:false,qOn:false,locked:false,last:0,log:{},role:o.role||'me',opp:null,oppName:o.oppName||'',target:o.target||null,decided:null,qStart:0,sg:o.sg,seed:o.seed,chal:o.chal||null,name:myName()};
  S.G=G;
 }
-function stopGame(){clearInterval(tickT);tickT=null;if(G){G.running=false;G.qOn=false}}
+var cdTok=0;
+function stopGame(){cdTok++;clearInterval(tickT);tickT=null;if(G){G.running=false;G.qOn=false}}
 function curQ(){return G.P[G.order[G.pos]]}
 function countdown(then){
- var n=3;
+ var n=3,tok=++cdTok;
  (function step(){
+  if(tok!==cdTok)return;
   view(topbar('Get ready')+'<div class="cBig">'+(n>0?n:'GO')+'</div><p class="cNote" style="text-align:center">'+esc(subjName(G.cfg.sub))+' · '+esc(scopeLabel(G.cfg))+' · '+G.deck.length+' questions · '+tmLbl(G.cfg.tm)+(G.cfg.tm>0?' each':' (no clock)')+'</p>');
   if(n--<0){then();return}setTimeout(step,n<0?350:800);
  })();
@@ -4836,7 +4832,9 @@ function leaveRoom(){
   if(r.cb)base.off('value',r.cb);
   if(r.role==='host'&&r.lobby){
    try{base.onDisconnect().cancel();qref(r.code).onDisconnect().cancel()}catch(e){}
-   base.remove();qref(r.code).remove();
+   qref(r.code).remove();
+   try{base.update({state:'closed'}).catch(function(){})}catch(e){}
+   setTimeout(function(){try{base.remove()}catch(e){}},2500);
   }else if(G&&!G.done&&r.role)roomRef(r,'p/'+r.role).update({out:'left'});
   if(r.role==='host'&&!r.lobby){var c0=r.code;setTimeout(function(){try{roomRef({code:c0}).remove()}catch(e){}},30000)} /* tidy finished/abandoned rooms */
   if(r.role)roomRef(r,'p/'+r.role).onDisconnect().cancel();
@@ -4856,6 +4854,7 @@ function attach(){
    return;
   }
   clearLobbyMissing(r);
+  if(v.state==='closed'){if(r.role==='guest'){S.err='Your opponent closed the challenge.';leaveRoom();stopGame();home()}return}
   var me=r.role,ot=me==='host'?'guest':'host';
   if(r.lobby&&r.bg&&me==='host'){r.guestIn=!!v.guest;duelNote(v.guest?(v.guest.name||'A student'):null);return}
   if(r.lobby){
@@ -5747,7 +5746,7 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
    w.remove(); toast('Sending your report\u2026');
    var sent=ta.value, fail=function(t){ toast(t+' Your text is saved: open Suggestions & report to retry.'); };
    api('/report',{initData:initData(),type:cur,text:text,q:qq,ctx:ctx},30000).then(function(j){
-    if(j&&j.ok){ try{ if(sessionStorage.getItem(DRAFT)===sent) sessionStorage.removeItem(DRAFT); }catch(e){} toast(j.mailed===false?'\u2713 Sent to Telegram. The email copy failed.':'\u2713 Report sent. Thank you!'); return; }
+    if(j&&j.ok){ try{ if(sessionStorage.getItem(DRAFT)===sent) sessionStorage.removeItem(DRAFT); }catch(e){} toast('\u2713 Report sent. Thank you!'); return; }
     var er=j&&j.error;
     fail(er==='rate'?'Too many reports, try again in an hour.':er==='auth'?'Session expired, reopen the app from the bot.':'Report not sent.');
    }).catch(function(){ fail('Report may not have been sent.'); });
@@ -5765,6 +5764,7 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
   {sel:'#navBtn',ic:'\u2630',tag:'Navigate',t:'The menu',d:'Tap the menu button. Everything is organised in one place:',after:'Close it again when you are done.',pts:['<b>Subject</b> \u2013 Physiology, Anatomy, Histology','<b>Source</b> \u2013 filter where questions come from','<b>Chapters</b> \u2013 topics with progress bars','<b>Tools</b> \u2013 export PDF / Anki, reminders, settings']},
   {sel:'#modeSw button[data-mode="anki"]',ic:'\u270D\uFE0F',tag:'Study modes',t:'Written · Anki-style flashcards',d:'Tap <b>Written</b> for CNS 205 Anatomy cards, ordered by priority: <b>red</b>, <b>yellow</b>, <b>green</b>.',after:'Rate each card: Again, Hard, Good, or Easy.',undo:'#absAnki [data-ak="close"]'},
   {sel:'#modeSw button[data-mode="prac"]',ic:'\uD83D\uDD2C',tag:'Study modes',t:'Practical histology',d:'Tap <b>Practical</b> to study histology spotters: <b>Microscopic slides</b> and <b>Data show</b>.',after:'Open a slide and reveal its labels.',undo:'#absPrac [data-pr="close"]'},
+  {sel:'#modeSw button[data-mode="book"]',ic:'\uD83D\uDCD6',tag:'Study modes',t:'Book · fast search',d:'Tap <b>Book</b> and type any word to find information fast. It <b>collects every mention</b> from the Department Book in one list.',after:'Tap a page button to read the page, or <b>Copy all</b> to save the results.'},
   {sel:'#absChalBtn',ic:'\u2694\uFE0F',tag:'Compete',t:'Challenge a friend',d:'Open <b>Challenge</b> to play a <b>Live Duel</b> or send a friend a question set.',after:'Live Duel is real-time. Friend Challenge can be played any time.',undo:'#absChal [data-act="close"]'},
   {ic:'\uD83C\uDF93',tag:'All set',t:'You are ready',d:'You are ready to start:',pts:['\uD83D\uDCA1 Read the explanation after a wrong answer','\u2694\uFE0F Try a Live Duel or Friend Challenge','\u270D\uFE0F Review Written cards each day','\u2753 Replay from <b>Settings → Quick tour</b>']}];
  function openTour(){
@@ -6678,6 +6678,93 @@ document.addEventListener('wheel',function(e){
   }
  }
 },{passive:false});
+</script>
+<script id="absProgressSync">
+/* One record per question, newest wins: {u:time, r:right/wrong, c:choice} or {u:time, x:1} after a reset. */
+(function(){
+ var K='abs_st_v1',tm=0,busy=false,ready=false;
+ function get(){try{return JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){return{}}}
+ function put(m){try{localStorage.setItem(K,JSON.stringify(m))}catch(e){}}
+ function floor(){return Number(localStorage.getItem('dig_mcq_resetAt_v1')||0)||0}
+ function rec(q,u){var o={u:u};if(q in res)o.r=res[q];if(picked[q]!=null)o.c=picked[q];return o}
+ function reconcile(){
+  if(typeof answered==='undefined')return;
+  var m=get(),R=window.__absRemoteSrs||{},at=ld('dig_mcq_at_v1',{}),f=floor(),changed=false;
+  Object.keys(R).forEach(function(k){if(k.indexOf('s:')!==0)return;var q=k.slice(2);if(!m[q]||R[k].u>m[q].u)m[q]=R[k]});
+  Object.keys(m).forEach(function(q){var o=m[q];if(f&&o.u<=f){delete m[q];return}
+   if(o.x){if(answered.has(q)||q in res){answered.delete(q);delete res[q];delete picked[q];changed=true}return}
+   if(!answered.has(q)){answered.add(q);changed=true}
+   if(o.r!=null&&!(q in res)){res[q]=o.r;changed=true}
+   if(o.c!=null&&picked[q]==null){picked[q]=o.c;changed=true}});
+  answered.forEach(function(q){if(!m[q])m[q]=rec(q,Math.max(Number(at[q])||0,f+1))});
+  put(m);
+  if(changed){sv(AK,Array.from(answered));sv(RK,res);sv('dig_mcq_picked_v1',picked);render();paintStats()}
+ }
+ async function push(){
+  var id=window.AbsalamDB&&AbsalamDB.initData,be=window.__absBackend||window.__ABS_API;
+  if(!ready||busy||!id||!be||navigator.onLine===false)return;
+  var m=get(),R=window.__absRemoteSrs||(window.__absRemoteSrs={});
+  var keys=Object.keys(m).filter(function(q){var r=R['s:'+q];return !r||m[q].u>r.u});
+  if(!keys.length)return;
+  busy=true;
+  try{for(var i=0;i<keys.length;i+=500){
+    var map={};keys.slice(i,i+500).forEach(function(q){map['s:'+q]=m[q]});
+    var j=await (await fetch(be+'/srs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:id,map:map,resetAt:floor()})})).json();
+    if(!j||!j.ok)break;
+    Object.assign(R,map);if(window.__absAcknowledgeSyncVersion)window.__absAcknowledgeSyncVersion(j.v,j.prev);
+  }}catch(e){}
+  busy=false;
+ }
+ function later(){clearTimeout(tm);tm=setTimeout(push,8000)}
+ document.addEventListener('absalam-ready',function(){setTimeout(function(){reconcile();ready=true;push()},700)});
+ document.addEventListener('click',function(e){
+  var t=e.target;if(!t||!t.closest||typeof answered==='undefined')return;
+  var card=t.closest('#cards .q'),reset=t.closest('#resetBox [data-r]');
+  if(card){var q=card.dataset.num;setTimeout(function(){if(!answered.has(q))return;var m=get();if(m[q]&&!m[q].x&&m[q].r===res[q])return;m[q]=rec(q,Date.now());put(m);later()},0)}
+  else if(reset&&reset.dataset.r!=='no'){var before=Array.from(answered);setTimeout(function(){var m=get(),now=Date.now();before.forEach(function(q){if(!answered.has(q))m[q]={u:now,x:1}});put(m);push()},0)}
+ },true);
+ document.addEventListener('visibilitychange',function(){if(document.hidden)push()});
+ setInterval(push,60000);
+})();
+</script>
+<script id="absWheelRescue">
+/* desktop: if a wheel turn moved nothing, scroll the panel under the pointer ourselves */
+(function(){
+ var moved=0;
+ document.addEventListener('scroll',function(){moved=Date.now()},{capture:true,passive:true});
+ function can(el,d){return el&&el.scrollHeight>el.clientHeight+1&&(d>0?el.scrollTop+el.clientHeight<el.scrollHeight-1:el.scrollTop>0)}
+ window.addEventListener('wheel',function(e){
+  if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  var t0=Date.now(),d=e.deltaMode===1?e.deltaY*32:e.deltaY,target=e.target;
+  setTimeout(function(){
+   if(e.defaultPrevented||moved>=t0)return;
+   for(var el=target;el&&el.nodeType===1&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
+    if(/(auto|scroll)/.test(getComputedStyle(el).overflowY)&&can(el,d)){el.scrollTop+=d;return}
+   }
+   var panel=target&&target.closest&&target.closest('#absAnki,#absPrac,#absChal,#abColWrap,.side');
+   if(panel){var all=[panel].concat([].slice.call(panel.querySelectorAll('*')));
+    for(var i=0;i<all.length;i++)if(/(auto|scroll)/.test(getComputedStyle(all[i]).overflowY)&&can(all[i],d)){all[i].scrollTop+=d;return}
+    return}
+   var s=document.scrollingElement;if(can(s,d))s.scrollTop+=d;
+  },120);
+ },{passive:true});
+})();
+</script>
+<style id="absTypingFix">
+/* keyboard open on a tablet makes the screen short: do not unpin the header then */
+html.absTyping .top{position:sticky!important}
+</style>
+<script id="absTypingJs">
+(function(){
+ var y=0,until=0;
+ function field(t){return t&&t.matches&&t.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=button])')}
+ document.addEventListener('focusin',function(e){if(!field(e.target))return;document.documentElement.classList.add('absTyping');y=window.scrollY;until=Date.now()+1500});
+ document.addEventListener('focusout',function(e){if(field(e.target))setTimeout(function(){if(!field(document.activeElement))document.documentElement.classList.remove('absTyping')},400)});
+ function hold(){if(Date.now()<until&&y>200&&window.scrollY<y-200&&field(document.activeElement)&&document.activeElement.id!=='search')window.scrollTo({top:y,behavior:'instant'})}
+ window.addEventListener('resize',function(){setTimeout(hold,60)});
+ window.addEventListener('scroll',hold,{passive:true});
+ ['touchmove','wheel'].forEach(function(n){window.addEventListener(n,function(){until=0},{passive:true})});
+})();
 </script>
 </body>
 

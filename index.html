@@ -781,7 +781,7 @@ html,body{overscroll-behavior-x:none}
 /* "Share this explanation" button */
 .exShare{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 14px;padding:13px 16px;border:0;border-radius:14px;background:linear-gradient(180deg,#12857b,#0d635c);color:#fff;font:700 14.5px/1 system-ui,Arial;cursor:pointer;width:100%;box-shadow:0 4px 14px rgba(13,99,92,.28)}.exShare span:first-child{font-size:17px}.exShare:active{transform:scale(.985);filter:brightness(.95)}.exShare[disabled]{opacity:.85}
 /* landscape phones & small tablets: same single-column card as portrait */
-@media (orientation:landscape) and (max-height:540px), (min-width:641px) and (max-width:980px){
+@media (orientation:landscape) and (min-width:541px) and (max-height:540px), (min-width:641px) and (max-width:980px){
  main{padding:0 16px 80px;max-width:780px;margin-inline:auto}
  .q{grid-template-columns:1fr!important;margin:0!important;padding:20px 0!important}
  .gut{flex-direction:row!important;align-items:center!important;margin-bottom:8px!important}
@@ -791,7 +791,7 @@ html,body{overscroll-behavior-x:none}
  .cell{width:11px;height:11px;border-radius:3px}
  .cells{gap:3px;margin-top:10px}
 }
-@media (orientation:landscape) and (max-height:540px){
+@media (orientation:landscape) and (min-width:541px) and (max-height:540px){
  .top{position:static!important;padding:8px 0 6px!important}
  .scope{margin-top:2px}#absStreakHome{margin-top:6px}.q{scroll-margin-top:12px}
 }
@@ -839,7 +839,7 @@ html,body{overscroll-behavior-x:none}
 .absTourTip .absTourNav{position:sticky;bottom:0;background:var(--card);padding-top:6px}@media(max-height:520px){.absTourTip{padding:12px 14px 10px}.absTourTip h3{font-size:15px}.absTourTip p{font-size:12.5px;margin-bottom:8px}.absTourStep,.absTourTip .absTourDots{display:none}.absTourNav .btn{height:38px}}
 .absTourTip .absTourOk{color:var(--ok)}.absTourStep{font:700 11px var(--ui);color:var(--pri);margin:0 0 4px;letter-spacing:.04em}
 .absTourNav{display:grid;grid-template-columns:1fr 2fr;gap:10px}.absTourNav .btn{height:44px;justify-content:center}
-@media (orientation:landscape) and (max-height:520px){.absTourCard{padding:16px 18px 12px}.absTourIc{font-size:32px;margin-bottom:4px}.absTourCard h3{font-size:17px}.absTourCard p{font-size:13px;margin-bottom:8px}}
+@media (orientation:landscape) and (min-width:541px) and (max-height:520px){.absTourCard{padding:16px 18px 12px}.absTourIc{font-size:32px;margin-bottom:4px}.absTourCard h3{font-size:17px}.absTourCard p{font-size:13px;margin-bottom:8px}}
 .tools{grid-template-columns:1fr 1fr!important}.tools>*{grid-column:1/-1}
 .absRevRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-column:1/-1}.absRevRow .btn{width:100%;margin:0}
 .tools>.ankiExportPack,.tools>.absSec{grid-column:1/-1!important}
@@ -1089,7 +1089,7 @@ tick();setInterval(tick,5000)})();</script>
         /* Read the account reset marker before flushing any offline writes. Otherwise
            a stale queue from another device could resurrect data after Reset. */
         try {
-          const r = await fetch(be + '/me', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: this.initData, since: Number(ld('dig_mcq_me_at_v1', 0)) || 0 }) });
+          const r = await fetch(be + '/me', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: this.initData, since: 0 /* full copy: a time filter skipped answers uploaded late by another device */ }) });
           const j = await r.json();
           if (!(j && j.ok && j.data)) { try { window.__absSyncInfo = { reason: 'me_' + ((j && j.error) || 'bad'), initData: true }; } catch (e) {} }
           if (j && j.ok && j.owner) { var sb = document.getElementById('absStatsBtn'); if (sb) sb.style.display = ''; }
@@ -1254,7 +1254,7 @@ tick();setInterval(tick,5000)})();</script>
                 }
               }
             } catch (e) {}
-            try{ window.__absMerged=1; }catch(e){}
+            try{ window.__absMerged=1; if(window.__absAcknowledgeSyncVersion) window.__absAcknowledgeSyncVersion(j.data.lastWrite); }catch(e){}
             try{ if (j.t) sv('dig_mcq_me_at_v1', Number(j.t)||0); }catch(e){}
             /* Reconstruct any local answer newer than the server snapshot into the durable queue. */
             try {
@@ -1337,7 +1337,7 @@ tick();setInterval(tick,5000)})();</script>
     async flushAnswers() {
       const be = window.__absBackend || window.__ABS_API;
       try { this.initData = window.Telegram && window.Telegram.WebApp ? (window.Telegram.WebApp.initData || this.initData || '') : (this.initData || ''); } catch (e) {}
-      if (!be || !this.initData || !this._syncReady || !this._queue || !this._queue.length) return false;
+      if (!be || !this.initData || !this._queue || !this._queue.length) return false;
       this._queue = this._queue.filter((it) => !it.owner || String(it.owner) === String(this.user && this.user.id));
       this._saveQueue();
       if (!this._queue.length || navigator.onLine === false) return false;
@@ -1365,7 +1365,7 @@ tick();setInterval(tick,5000)})();</script>
             }
             break;
           }
-          if (window.__absAcknowledgeSyncVersion) window.__absAcknowledgeSyncVersion(j.v);
+          if (window.__absAcknowledgeSyncVersion) window.__absAcknowledgeSyncVersion(j.v,j.prev);
           const sent = {};
           batch.forEach(function (it) { sent[it.q] = Number(it.t) || 0; });
           this._queue = this._queue.filter(function (it) {
@@ -1379,7 +1379,7 @@ tick();setInterval(tick,5000)})();</script>
     async flushBookmarks() {
       const be = window.__absBackend || window.__ABS_API;
       try { this.initData = window.Telegram && window.Telegram.WebApp ? (window.Telegram.WebApp.initData || this.initData || '') : (this.initData || ''); } catch (e) {}
-      if (!be || !this.initData || !this._syncReady || navigator.onLine === false || this._bmFlushing) return false;
+      if (!be || !this.initData || navigator.onLine === false || this._bmFlushing) return false;
       let pending = {};
       try { pending = JSON.parse(localStorage.getItem('dig_mcq_bmpend_v1') || '{}') || {}; } catch (e) {}
       const keys = Object.keys(pending).filter((qid) => pending[qid] && typeof pending[qid] === 'object' && String(pending[qid].owner || '') === String(this.user.id));
@@ -1397,7 +1397,7 @@ tick();setInterval(tick,5000)})();</script>
             j = await r.json();
           } catch (e) { allDone = false; break; }
           if (!r.ok || !j || j.ok !== true) { allDone = false; break; }
-          if (window.__absAcknowledgeSyncVersion) window.__absAcknowledgeSyncVersion(j.v);
+          if (window.__absAcknowledgeSyncVersion) window.__absAcknowledgeSyncVersion(j.v,j.prev);
           let latest = {};
           try { latest = JSON.parse(localStorage.getItem('dig_mcq_bmpend_v1') || '{}') || {}; } catch (e) {}
           if (latest[qid] && Number(latest[qid].u) === Number(op.u)) { delete latest[qid]; localStorage.setItem('dig_mcq_bmpend_v1', JSON.stringify(latest)); }
@@ -1489,7 +1489,7 @@ tick();setInterval(tick,5000)})();</script>
           const r = await fetch(be + '/srs', { method: 'POST', headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ initData: this.initData, map: map, resetAt: Number(ld('dig_mcq_resetAt_v1', 0)) || 0 }) });
           const j = await r.json();
-          if (j && j.ok) { if (window.__absAcknowledgeSyncVersion) window.__absAcknowledgeSyncVersion(j.v); return true; }
+          if (j && j.ok) { if (window.__absAcknowledgeSyncVersion) window.__absAcknowledgeSyncVersion(j.v,j.prev); return true; }
         } catch (e) {}
       }
       return false;
@@ -1546,7 +1546,7 @@ tick();setInterval(tick,5000)})();</script>
     }
   });
 </script>
-<script src="absalam_app.js?v=26-16"></script>
+<script src="absalam_app.js?v=26-25"></script>
 <style id="absVirtCss">.qgap{display:block;pointer-events:none}@media print{.qgap{display:none}}</style>
 <script id="absVirtJs">
 /* Question-list windowing.
@@ -1982,28 +1982,31 @@ function shareText(q){
 function startShare(q,gate,cb){
  var tg=window.Telegram&&Telegram.WebApp;
  if(!(window.__absIsNativeTelegramMobile&&window.__absIsNativeTelegramMobile(tg))){ downloadQuestionCard(q,cb); return; }
- if(!BACKEND){cb('err','Sharing is not set up yet. Use the ad option instead.');return}
+ if(!BACKEND){cb('err','Sharing is not set up yet.');return}
  var tags=[];try{if(typeof tagsOf==='function')tags=tagsOf(q)}catch(e){}
  var tokP=api('/share/create',{initData:tg.initData,q:{num:q.num}});
  tokP.then(function(jj){
   return cardBlob(q,tags,jj&&jj.code).then(blobB64,function(){return null}).then(function(img){ return [jj,img]; });
  }).then(function(r){var j=r[0],img=r[1];
   if(!j||!j.token)throw new Error(j&&j.error||'x');
-  var token=j.token,link=APPLINK+token;
-  function track(){var p=pend();p.push({t:token,n:q.num,g:gate?1:0,ts:Date.now(),lvl:0});setPend(p);waiters[token]=cb;poll()}
+  var token=j.token;
+  /* OFF for the free launch: var link=APPLINK+token; */
+  /* OFF for the free launch: tracking who opened a link. Remove the // marks to turn it back on. */
+  // function track(){var p=pend();p.push({t:token,n:q.num,g:gate?1:0,ts:Date.now(),lvl:0});setPend(p);waiters[token]=cb;poll()}
   return api('/share/send',{initData:tg.initData,token:token,img:img,q:{num:q.num,stem:q.stem,options:q.options,tags:(function(){try{return tags.map(function(t){return t[0]}).join(' \u00b7 ')}catch(e){return ''}})()}}).then(function(s){
-   if(s&&s.ok){track();
+   if(s&&s.ok){ /* OFF for the free launch: track(); */
     if(s.photo===false){ try{toast('\u26a0 Card sent WITHOUT the image \u2014 the picture could not be attached')}catch(e){} }
     try{tg.openTelegramLink('https://t.me/'+BOT)}catch(e){}
-    cb('wait','Card sent to your chat with @'+BOT+'. Forward it \u2014 or post the picture in a group.');return}
+    cb('wait','Sent. The card is in your chat with @'+BOT+'. Forward it \u2014 or post the picture in a group.');return}
    if(s&&s.error==='start_bot'){cb('err','Open @'+BOT+', press Start, then tap Share again.');try{tg.openTelegramLink('https://t.me/'+BOT+'?start=share')}catch(e){}return}
    /* fallback: normal link message (some groups delete links) */
-   track();var url='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(shareText(q));
+   /* OFF for the free launch: track(); and the link: ?url='+encodeURIComponent(link) */
+   var url='https://t.me/share/url?url=%20&text='+encodeURIComponent(shareText(q));
    try{tg.openTelegramLink(url)}catch(e){location.href=url}
-   cb('wait','Pick any chat and send it. It counts as soon as a different account opens the link.');
+   cb('wait','Pick any chat and send it.');
   });
  }).catch(function(e){try{if(window.__absShareFallback&&String(e&&e.message)!=='rate')window.__absShareFallback(q)}catch(_e){}
-  cb('err',(function(m){return m==='rate'?'Too many shares this hour. Try again later or use the ad option.':'Share failed: '+m+' \u2014 use the ad option meanwhile.'})(String(e&&e.message||e)))});
+  cb('err',(function(m){return m==='rate'?'Too many shares this hour. Try again later.':'\u2715 Share failed. Check your connection and try again.'})(String(e&&e.message||e)))});
 }
 var pollTry=0,WATCH=3*60000,KEEP=7*86400000,MAXTIER=4320,POLL_GAP=[4000,8000,15000,30000];
 function shareTier(n){ if(n>=10)return 4320; if(n>=3)return 1440; return 120; }
@@ -2025,11 +2028,13 @@ function applyShareCounts(got,fromPoll){
   var min=shareTier(got[t]);
   if(min>(x.lvl||0)){
    x.lvl=min;
-   var cb=(fromPoll&&waiters[t])?waiters[t]:null; if(cb)delete waiters[t];
-   var gain=Date.now()+min*60000;
-   if(gain>passUntil()){                      /* only ever extend a pass, never shorten it */
-    if(cb)cb('ok',min); else{grant(min);toast('Share confirmed \u2713 '+tierLabel(min)+' unlocked')}
-   } else if(cb)cb('ok',min);
+   /* OFF for the free launch: no unlock reward or message. Remove the // marks to restore.
+   */
+   //   var cb=(fromPoll&&waiters[t])?waiters[t]:null; if(cb)delete waiters[t];
+   //   var gain=Date.now()+min*60000;
+   //   if(gain>passUntil()){                      /* only ever extend a pass, never shorten it */
+   //    if(cb)cb('ok',min); else{grant(min);toast('Share confirmed \u2713 '+tierLabel(min)+' unlocked')}
+   //   } else if(cb)cb('ok',min);
   }
   if((x.lvl||0)>=MAXTIER)x.done=1;
  });
@@ -2042,7 +2047,8 @@ function poll(){
   /* stop watching after 3 min, but keep the token for later upgrades */
   all.forEach(function(x){
    if(!x.to&&now-x.ts>=WATCH){x.to=1;var w=waiters[x.t];if(w){delete waiters[x.t];
-    w('err','No one opened your link yet. Share again, or use the ad option \u2014 it will still unlock if someone opens it later.')}}
+    /* OFF for the free launch: w('err','No one opened your link yet...') */
+   }}
   });
   setPend(all);
   var live=all.filter(function(x){return now-x.ts<WATCH});
@@ -2101,7 +2107,7 @@ function gotoQ(num){
  var _dq=''; try{_dq=new URLSearchParams(location.search||'').get('q')||new URLSearchParams(String(location.hash||'').replace(/^#/,'')).get('q')||''}catch(e){}
  if(/^[QAH]\d{1,4}$/i.test(_dq)){ setTimeout(function(){gotoQ(_dq.toUpperCase())},900); }
  if(!/^s_[A-Za-z0-9]{8,16}$/.test(sp)||!tg||!tg.initData||!BACKEND)return;
- (function claim(n){api('/share/claim',{initData:tg.initData,sp:sp}).then(function(j){if(j&&j.q){setTimeout(function(){gotoQ(j.q)},700);var m=j.confirmed?'\u2713 Counted — you opened a classmate’s question.':(j.reason==='daily_cap'?'Opened — the daily cap is on the sharer.':'');if(m){setTimeout(function(){toast(m)},1500)}}else if(n>1){setTimeout(function(){claim(n-1)},2000)}}).catch(function(){if(n>1){setTimeout(function(){claim(n-1)},2000)}else{try{localStorage.setItem('dig_mcq_pending_claim_v1',sp)}catch(e){}}});})(3);
+ (function claim(n){api('/share/claim',{initData:tg.initData,sp:sp}).then(function(j){if(j&&j.q){setTimeout(function(){gotoQ(j.q)},700);var m=j.confirmed?'\u2713 Counted — you opened a classmate’s question.':(j.reason==='daily_cap'?'Opened — the daily cap is on the sharer.':'');/* OFF for the free launch: if(m){setTimeout(function(){toast(m)},1500)} */}else if(n>1){setTimeout(function(){claim(n-1)},2000)}}).catch(function(){if(n>1){setTimeout(function(){claim(n-1)},2000)}else{try{localStorage.setItem('dig_mcq_pending_claim_v1',sp)}catch(e){}}});})(3);
 })();
 
 /* ---- retry a share claim that never reached the worker ---- */
@@ -2122,7 +2128,9 @@ document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-share]');if(!b)return;
  var el=b.closest('.q'),q=el&&typeof BY!=='undefined'?BY[el.dataset.num]:null;if(!q)return;
  if(b.disabled)return;b.disabled=true;
- startShare(q,false,function(s,m){if(s==='wait'){b.disabled=false;toast('The card is in your chat with the bot — forward it to a classmate or a group. You get a \u2713 when someone opens it.')}else if(s==='ok'){b.disabled=false;toast(m||'Image downloaded. Forward it to your group!');}else{b.disabled=false;toast(m)}});
+ toast('Sharing\u2026');
+ var slow=setTimeout(function(){b.disabled=false;toast('Still sharing. Your connection is slow.')},20000);
+ startShare(q,false,function(s,m){clearTimeout(slow);if(s==='wait'){b.disabled=false;toast(m?'\u2713 '+m:'\u2713 Sent')}else if(s==='ok'){b.disabled=false;toast(m||'Image downloaded. Forward it to your group!');}else{b.disabled=false;toast(m)}});
 });
 
 /* ---- Gate on the Explanation button ---- */
@@ -3636,6 +3644,13 @@ body.absFs #absToast{bottom:calc(26px + var(--abs-safe-bottom))!important}
   <div class="absSettingsBody" id="absSettingsBody"></div>
  </div>
 </div>
+<script id="absMenuAutoClose">
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('#side button, #side a'); if(!b||b.classList.contains('absSecHd')) return;
+ if(!/leaderboard|name|suggestion|report|notification|tour|pdf|export|challenge|stats|progress/i.test((b.textContent||'')+' '+b.id)) return;
+ setTimeout(function(){ document.body.classList.remove('nav'); },60);
+},true);
+</script>
 <script id="absMenuCleanJs">
 (function(){'use strict';
  function tick(){
@@ -3760,7 +3775,7 @@ body.absFs #absToast{bottom:calc(26px + var(--abs-safe-bottom))!important}
    setMode('mcq');                      /* Book opens on top of the MCQ page */
    if(window.absCollectOpen){ window.absCollectOpen(); return; }
    if(document.getElementById('absColJs')) return;
-   var cj=document.createElement('script'); cj.id='absColJs'; cj.src='absalam_collect.js?v=26-23';
+   var cj=document.createElement('script'); cj.id='absColJs'; cj.src='absalam_collect.js?v=26-24';
    cj.onload=function(){ window.absCollectOpen(); };
    cj.onerror=function(){ cj.remove(); try{ window.__absToast&&window.__absToast('Book could not load. Check your connection.'); }catch(_){} };
    document.head.appendChild(cj); return;
@@ -3888,7 +3903,7 @@ body.absFs #absToast{bottom:calc(26px + var(--abs-safe-bottom))!important}
   return of.apply(this,arguments).then(function(r){
    if(r&&body){
     var clone=r.clone();clone.json().then(function(j){
-     if(r.ok&&j&&j.ok===true&&window.__absAcknowledgeSyncVersion)window.__absAcknowledgeSyncVersion(j.v);
+     if(r.ok&&j&&j.ok===true&&window.__absAcknowledgeSyncVersion)window.__absAcknowledgeSyncVersion(j.v,j.prev);
      if((r.status===401||r.status===429||r.status>=500)||(r.ok&&(!j||j.ok!==true)))enqueue(url,body);
     }).catch(function(){if(r.status>=500||r.status===401||r.status===429)enqueue(url,body);});
    }
@@ -3920,7 +3935,7 @@ body.absFs #absToast{bottom:calc(26px + var(--abs-safe-bottom))!important}
     }catch(e){ok=false;break;}
     if(!r.ok||!j||j.ok!==true){ok=false;break;}
     processed.push(String(it.id||''));
-    if(window.__absAcknowledgeSyncVersion)window.__absAcknowledgeSyncVersion(j.v);
+    if(window.__absAcknowledgeSyncVersion)window.__absAcknowledgeSyncVersion(j.v,j.prev);
    }
    /* Merge acknowledgements into the CURRENT queue, not the stale snapshot.
       A newer operation added/replaced during await has a different id and survives. */
@@ -4269,7 +4284,7 @@ body.absFs #absToast{bottom:calc(26px + var(--abs-safe-bottom))!important}
  function be(){ return window.__absBackend||window.__ABS_API; }
  function id(){ try{ return (window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||''; }catch(e){ return ''; } }
  function toast(t){ try{ if(window.__absToast) window.__absToast(t); else console.log(t); }catch(e){} }
- function acknowledge(v){v=Number(v)||0;if(v>seen){seen=v;try{localStorage.setItem(KEY,String(v));}catch(e){}}}
+ function acknowledge(v,prev){v=Number(v)||0;if(seen&&Number(prev)>seen)return;if(v>seen){seen=v;try{localStorage.setItem(KEY,String(v));}catch(e){}}}
  window.__absAcknowledgeSyncVersion=acknowledge;
  function flush(){
   var ps=[];
@@ -4291,10 +4306,11 @@ body.absFs #absToast{bottom:calc(26px + var(--abs-safe-bottom))!important}
      if(manual){ localStorage.setItem(KEY,String(v)); toast('\u2601 Synced \u2014 reloading'); setTimeout(function(){ location.reload(); },700); return; }
      if(quiet)return; /* never advance the watermark from a blind read: it could hide a concurrent write */
      if(v&&v>seen){
-        var first=!seen, editingNote=!!document.querySelector('.absNoteTa');
+        if(!seen&&!window.__absMerged&&performance.now()<30000) return; /* still opening */
+        var editingNote=!!document.querySelector('.absNoteTa');
         if(editingNote){ toast('\u2601 New data is waiting. Save or close your note and it will sync automatically.'); return; }
         seen=v; localStorage.setItem(KEY,String(v));
-        if(!first){ toast('\u2601 Updating from your other device\u2026'); flush().then(function(){ setTimeout(function(){ if(!document.querySelector('.absNoteTa')) location.reload(); },900); }); }
+        toast('\u2601 Updating from your other device\u2026'); flush().then(function(){ setTimeout(function(){ if(!document.querySelector('.absNoteTa')) location.reload(); },900); });
      }
    }).catch(function(){ busy=false; });
  }
@@ -5183,7 +5199,7 @@ function duelNote(name,what){
  if(!name){if(n)n.remove();return}
  if(n)return;
  n=D.createElement('div');n.id='absDuelNote';n.setAttribute('role','alert');
- n.style.cssText='position:fixed;left:12px;right:12px;bottom:64px;z-index:100001;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card);color:var(--ink);border:2px solid var(--pri);font:600 14px var(--ui)';
+ n.style.cssText='position:fixed;left:12px;right:12px;bottom:64px;z-index:2147483000;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card);color:var(--ink);border:2px solid var(--pri);font:600 14px var(--ui)';
  n.innerHTML='<span style="flex:1">\u2694 '+esc(name)+' '+(what||'accepted your duel')+'</span><button type="button" class="cBtn pri">Start</button>';
  n.querySelector('button').onclick=backToRoom;
  D.body.appendChild(n);
@@ -5191,6 +5207,10 @@ function duelNote(name,what){
 }
 function backToRoom(){
  var r=room;duelNote(null);
+ /* leave Written / Practical the normal way, so the header comes back after the duel */
+ var mb=D.querySelector('#modeSw button[data-mode="mcq"]');if(mb&&(D.getElementById('absAnki')||D.getElementById('absPrac')))mb.click();
+ ['absAnki','absPrac','abColWrap'].forEach(function(id){var x=D.getElementById(id);if(x)x.remove()});D.body.classList.remove('nav');
+ D.body.classList.remove('anki-page');
  if(!r){open();home();return}
  r.bg=false;open();if(r.waitHtml)root.innerHTML=r.waitHtml;
  roomRef(r).once('value').then(function(s){if(room===r&&r.cb)r.cb(s)}).catch(netErr);
@@ -5723,17 +5743,11 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
    var ctx={};
    { var t=W.Telegram&&Telegram.WebApp;
     try{ ctx={b:'build 26-13',s:(typeof st!=='undefined'&&st.subject)||'',p:t&&t.platform||'',v:t&&t.version||'',w:innerWidth+'x'+innerHeight}; }catch(e){} }
-   api('/report',{initData:initData(),type:cur,text:text,q:qq,ctx:ctx}).then(function(j){
-    if(j&&j.ok){ try{ sessionStorage.removeItem(DRAFT); }catch(e){}
-     w.querySelector('.absLbCard').innerHTML='<h3>\u2713 Sent \u2014 thank you!</h3><p class="absLbNote">Your message reached me. If it needs an answer, I will reply in your chat with the bot.</p><button type="button" class="btn pri absLbClose" style="width:100%">Close</button>'; return; }
-    send.disabled=false; send.textContent='Send'; var er=j&&j.error;
-    say(er==='rate'?'You have sent several messages already \u2014 please try again in an hour.':er==='auth'?'Your session expired \u2014 reopen the app from the bot and try again.':er==='not_configured'?'Messages are not set up on the server yet.':'Could not send. Your text is kept \u2014 try again.',true);
-   }).catch(function(){ send.disabled=false; send.textContent='Send'; say('No connection \u2014 your text is kept, try again in a moment.',true); });
    /* close at once and send in the background */
    w.remove(); toast('Sending your report\u2026');
    var sent=ta.value, fail=function(t){ toast(t+' Your text is saved: open Suggestions & report to retry.'); };
    api('/report',{initData:initData(),type:cur,text:text,q:qq,ctx:ctx},30000).then(function(j){
-    if(j&&j.ok){ try{ if(sessionStorage.getItem(DRAFT)===sent) sessionStorage.removeItem(DRAFT); }catch(e){} toast('\u2713 Report sent. Thank you!'); return; }
+    if(j&&j.ok){ try{ if(sessionStorage.getItem(DRAFT)===sent) sessionStorage.removeItem(DRAFT); }catch(e){} toast(j.mailed===false?'\u2713 Sent to Telegram. The email copy failed.':'\u2713 Report sent. Thank you!'); return; }
     var er=j&&j.error;
     fail(er==='rate'?'Too many reports, try again in an hour.':er==='auth'?'Session expired, reopen the app from the bot.':'Report not sent.');
    }).catch(function(){ fail('Report may not have been sent.'); });
@@ -6648,6 +6662,21 @@ document.addEventListener('wheel',function(e){
   var sc=document.querySelector('#absPrac .pr-scroll'); if(!sc) return;
   sc.scrollTop+=e.deltaY; e.preventDefault();
  }catch(_){}
+},{passive:false});
+</script>
+<script id="absSideWheel">
+/* mouse wheel moves sideways-only rows (filters, tables) */
+document.addEventListener('wheel',function(e){
+ if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+ for(var el=e.target;el&&el!==document.body&&el.nodeType===1;el=el.parentElement){
+  var s=getComputedStyle(el);
+  if(/(auto|scroll)/.test(s.overflowY)&&el.scrollHeight>el.clientHeight+1)return;
+  if(/(auto|scroll)/.test(s.overflowX)&&el.scrollWidth>el.clientWidth+1){
+   var d=e.deltaMode===1?e.deltaY*32:e.deltaY,max=el.scrollWidth-el.clientWidth;
+   if((d<0&&el.scrollLeft<=0)||(d>0&&el.scrollLeft>=max-1))return;
+   el.scrollLeft+=d;e.preventDefault();return;
+  }
+ }
 },{passive:false});
 </script>
 </body>

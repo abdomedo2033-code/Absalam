@@ -652,7 +652,7 @@ const card=(q,n)=>`<article class="q ${CL[q.topic]}" id="${q.num}" data-num="${q
 <div class="bd"><div class="sb"><span class="tags">${tagsOf(q).map(([v,k])=>`<span class="tg ${k}">${v}</span>`).join('')}</span></div><p class="stem">${hl(q.stem)}</p>
 ${q.image?`<img class="qimage" loading="lazy" decoding="async" src="${q.image}" alt="${esc(q.image_alt||'Question figure')}">`:''}
 <ol class="opts">${q.options.map((o,i)=>`<li class="opt" data-i="${i}" tabindex="0" role="button"><b>${L(i)}</b><span>${hl(o)}</span><em class="tk"></em></li>`).join('')}</ol>
-<div class="acts"><button class="btn pri" data-a="ans">${q.answer===-1?'Unkeyed — review':'Reveal'}</button><button class="btn explainAction" data-a="exp">Explanation</button><button class="btn iconAction" data-share="1" aria-label="Share question" title="Share question"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg><span class="share-label">Share</span></button><i class="brk"></i><div class="actTools" role="group" aria-label="Question tools"><button class="chk iconAction" data-a="bm" aria-pressed="false" aria-label="Bookmark" title="Bookmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.75h11a1 1 0 0 1 1 1V21l-6.5-4.3L5.5 21V4.75a1 1 0 0 1 1-1Z"/></svg></button><button class="btn iconAction noteAction" type="button" data-nb="edit" data-note-action="1" aria-label="Add note" title="Add note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button class="btn iconAction" data-a="rep" aria-label="Report question" title="Report question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4c6-4 10 4 16 0v11c-6 4-10-4-16 0"/></svg></button></div></div>
+<div class="acts"><button class="btn pri" data-a="ans">${q.answer===-1?'Unkeyed — review':'Reveal'}</button><button class="btn explainAction" data-a="exp">Explanation</button><button class="btn iconAction" data-share="1" aria-label="Share question" title="Share question"><span class="exShareIcon" aria-hidden="true">↗</span><span class="share-label">Share</span></button><i class="brk"></i><div class="actTools" role="group" aria-label="Question tools"><button class="chk iconAction" data-a="bm" aria-pressed="false" aria-label="Bookmark" title="Bookmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.75h11a1 1 0 0 1 1 1V21l-6.5-4.3L5.5 21V4.75a1 1 0 0 1 1-1Z"/></svg></button><button class="btn iconAction noteAction" type="button" data-nb="edit" data-note-action="1" aria-label="Add note" title="Add note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button class="btn iconAction" data-a="rep" aria-label="Report question" title="Report question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4c6-4 10 4 16 0v11c-6 4-10-4-16 0"/></svg></button></div></div>
 <div class="expl"></div></div></article>`;
 const tagOf=(num,own)=>{const z=ALL.find(o=>o.num===num)||{};const src=(own&&own.length?own:z.sources)||[];const ys=yearsOf({sources:src,histo:z.histo,anat:z.anat,num:'__tag'});const isDep=x=>!/^DIG 206 Dept Book p\./.test(x)&&/\bDEP\b|Dept\.? Book|\bDepartment\b/i.test(x);const dep=src.some(isDep);let dy='';for(const x of src){const m=x.match(/Department\s+(20\d{2})/i);if(m){dy=' '+m[1];break}}const parts=[];if(ys.length)parts.push('Exam '+ys.join(' · '));if(dep)parts.push('DEP'+dy);if(!parts.length){const o=src.filter(x=>!/Dept Book p\./.test(x)).map(x=>x.replace(/\s*Q\d+\s*$/,'')).slice(0,2);parts.push(o.length?o.join(' · '):'Year not recorded')}return parts.join(' + ')};
 const mergedFormDetails=q=>{
@@ -1361,6 +1361,33 @@ document.addEventListener('keydown',e=>{
 });
 $('#subj').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.subject===st.subject)return;selectSubject(b.dataset.subject,false)});
 render();
+/* remember chapter, subchapter and the question on screen; go back there after a reload or sync */
+(function(){
+ var K='abs_place_v1',ready=false,touched=false,tm=0,saved=null;
+ try{saved=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+ var line=function(){var h=$('header.top');return h&&getComputedStyle(h).position==='sticky'?Math.max(0,h.getBoundingClientRect().bottom):0};
+ function save(){
+  if(!ready||st.q||document.body.classList.contains('nav')||document.body.classList.contains('anki-page')||document.body.classList.contains('chalOpen')||$('#absPrac')||$('#absAnki')||$('#abColWrap'))return;
+  var y=line(),c=$$('.q').find(function(e){return e.getBoundingClientRect().bottom>y+40});
+  try{localStorage.setItem(K,JSON.stringify({s:st.subject,t:st.t,j:st.j,f:st.f,src:st.src,n:c&&window.scrollY>150?c.dataset.num:null}))}catch(e){}
+ }
+ function restore(){
+  var p=saved;
+  if(touched||!p||p.s!==st.subject||/[?&#](q|startapp|tgWebAppStartParam)=/.test(location.search+location.hash))return;
+  if(p.t!=='all'&&p.t!=='bm'){var g=tree.find(function(x){return x.t===p.t});if(!g||!(p.j<g.subs.length))return}
+  st.t=p.t;st.j=p.j;st.f=p.f||'all';st.src=p.src||null;if(p.t==='bm')st.bmSubject=st.subject;
+  buildNav();render();flushRender();
+  var el=p.n&&$$('.q').find(function(e){return e.dataset.num===p.n});
+  if(el){if(window.absJump)absJump(el);else el.scrollIntoView({block:'start'})}
+ }
+ ['touchstart','wheel','keydown','mousedown'].forEach(function(ev){window.addEventListener(ev,function(){touched=true;ready=true},{passive:true,capture:true})});
+ window.addEventListener('scroll',function(){clearTimeout(tm);tm=setTimeout(save,300)},{passive:true});
+ window.addEventListener('pagehide',save);
+ document.addEventListener('visibilitychange',function(){if(document.hidden)save()});
+ document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#nav,#fl'))setTimeout(save,900)});
+ window.addEventListener('load',function(){setTimeout(function(){restore();setTimeout(function(){ready=true},1200)},500)});
+ document.addEventListener('absalam-ready',function(){setTimeout(restore,400)});
+})();
 try{
  if(window.AbsalamDB)AbsalamDB.init().then(function(r){
    window.__absalam={user:r.user,isVip:r.isVip};

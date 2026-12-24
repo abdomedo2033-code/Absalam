@@ -211,13 +211,31 @@
   try{ navigator.clipboard.writeText(txt).then(ok,function(){ legacy(txt); ok(); }); }catch(e){ legacy(txt); ok(); }
   function legacy(t){ var a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); }catch(e){} a.remove(); }
  }
+ /* several words: paragraphs that hold every word, even far apart */
+ function passages(term,chunks){
+  var words=term.split(/\s+/).filter(function(w){ var n=norm(w); return n.length>=2&&!STOP[n]; });
+  if(words.length<2) return null;
+  var res=words.map(function(w){ return makeRe([norm(w)]); }), all=makeRe([norm(term)].concat(words.map(norm))), out=[];
+  chunks.forEach(function(c){
+   if(!res.every(function(x){ return x.test(c.t); })) return;
+   var hit=sentences(c.t).filter(function(s){ return all.test(s); });
+   out.push({rep:hit.join(' \u2026 '),more:[],pages:[c.p],count:1});
+  });
+  return {groups:out,re:all};
+ }
  function run(){
   var term=($('abColQ')||{}).value||'', out=$('abColRes'); if(!out||!BOOK) return;
   if(!VEC&&window.ABS_VEC) initVec(window.ABS_VEC);   /* vectors may finish loading late */
   term=term.trim(); if(term.length<2||STOP[term.toLowerCase()]){ out.innerHTML='<div class="abc-sum">Type a medical term (at least 2 characters).</div>'; LAST=null; return; }
   var v=0.5, r=collect(term,BOOK.chunks,{thr:0.8-0.35*v,tau:0.92-0.22*v,vec:true}); LAST=r;
+  var m=passages(term,BOOK.chunks);
+  if(m&&m.groups.length){
+   var seen={}; r.groups.forEach(function(g){ seen[g.rep]=1; });
+   var extra=m.groups.filter(function(g){ return !r.groups.some(function(x){ return g.rep.indexOf(x.rep)>=0; }); });
+   r={groups:r.groups.concat(extra),mentions:r.mentions,pages:r.pages,terms:r.terms,re:m.re,phrase:r.groups.length,extra:extra.length}; LAST=r;
+  }
   if(!r.groups.length){ out.innerHTML='<div class="abc-sum">No mentions found for \u201c'+esc(term)+'\u201d.</div>'; return; }
-  var h='<div class="abc-sum"><b>'+r.groups.length+' unique facts</b> from '+r.mentions+' mentions on '+r.pages+' pages'+(r.terms.length>1?'<br>Also searched: '+esc(r.terms.slice(1).join(', ')):'')+'</div>';
+  var h='<div class="abc-sum">'+(r.extra!=null?'<b>'+r.phrase+'</b> exact phrase results, then <b>'+r.extra+'</b> passages containing all your words':'<b>'+r.groups.length+' unique facts</b> from '+r.mentions+' mentions on '+r.pages+' pages')+(r.terms.length>1?'<br>Also searched: '+esc(r.terms.slice(1).join(', ')):'')+'</div>';
   r.groups.forEach(function(g){
    var t=mark(g.rep,r.re);
    h+='<div class="abc-card">'+(g.ctx?'<div class="abc-n" style="font-size:12px;margin-bottom:3px">\u21b3 after: '+esc(g.ctx)+'</div>':'')+t+(g.more.length?'<details style="margin-top:6px;font-size:13px"><summary>Other wordings ('+g.more.length+')</summary>'+g.more.map(function(m){ return '<p style="margin:6px 0">'+mark(m,r.re)+'</p>'; }).join('')+'</details>':'')+'<div class="abc-pgs">'+g.pages.map(function(p){ return '<button type="button" class="abc-pg" data-p="'+p+'">Open p.'+p+' \u2192</button>'; }).join('')+(g.count>1?'<span class="abc-n">stated '+g.count+'\u00d7</span>':'')+'</div></div>';

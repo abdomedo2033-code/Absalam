@@ -13,7 +13,7 @@ const L=i=>{if(i<26)return String.fromCharCode(97+i);let s='',n=i;while(n>=0){s=
 const nm=x=>x.replace(/\s*\(p\.\s*\d+\)\s*$/,'');
 const PHYS_TREE=[['GIT','git'],['Metabolism','meta'],['Renal','renal']];
 const HIST_TREE=[['GIT','git'],['Renal','renal']];
-const ANAT_TREE=[['Anterior abdominal wall','anat'],['Testis and spermatic cord','anat'],['Abdominal cavity and peritoneum','anat'],['Stomach','anat'],['Small intestine','anat'],['Large intestine','anat'],['Vessels of gut','anat'],['Pancreas','anat'],['Spleen','anat'],['Liver and biliary system','anat'],['Kidney, ureter and suprarenal glands','anat'],['Posterior abdominal wall','anat'],['Gut development','anat'],['Prostate and male urethra','anat'],['Urinary bladder and female urethra','anat']];
+const ANAT_TREE=[['Anterior abdominal wall','anat'],['Testis and spermatic cord','anat'],['Abdominal cavity and peritoneum','anat'],['Stomach','anat'],['Small intestine','anat'],['Large intestine','anat'],['Vessels of gut','anat'],['Pancreas','anat'],['Spleen','anat'],['Liver and biliary system','anat'],['Kidney, ureter and suprarenal glands','anat'],['Posterior abdominal wall','anat'],['Gut development','anat']];
 const srcOf=x=>x.replace(/\s*Q\d+\s*$/,'').replace(/\s*\u2014\s*GIT\s*\(items.*$/,'');
 const SS=q=>{const arr=[...(q.sources||[])];const ids=q.compiled_forms||((q.merged&&q.merged.forms)||[]);for(const id of ids){if(id===q.num)continue;const z=ALL.find(o=>o.num===id);if(z)arr.push(...(z.sources||[]));}return [...new Set(arr)];};
 const yearsOf=q=>{const ys=new Set(),codeYear={'198':'2026','197':'2025','196':'2024','195':'2023','194':'2022','193':'2021','192':'2020','190':'2018','189':'2017','188':'2016','187':'2015','186':'2014','185':'2013','184':'2012','183':'2011','182':'2010'};for(const s of SS(q)){let m;for(m of s.matchAll(/Exam\s*(\d{3})\s*\((20\d{2})\)/g))ys.add(m[2]);for(m of s.matchAll(/Exam\s*(\d{3})\b/g)){if(codeYear[m[1]])ys.add(codeYear[m[1]])}for(m of s.matchAll(/Years\s*-\s*(20\d{2})/g))ys.add(m[1]);if(q.histo){for(m of s.matchAll(/\bDIG\s+(20\d{2})\s*#/g))ys.add(m[1]);}else if(q.anat){const pre=s.split(/\bDEP\b/i)[0];for(m of pre.matchAll(/\b(20\d{2})\b/g)){const y=+m[1];if(y>=2010&&y<=2026)ys.add(m[1]);}}else{for(m of s.matchAll(/Physiology\s+(?:MCQ\s+Ques|EXAM)\s+(20\d{2})/gi))ys.add(m[1]);}}return [...ys].sort();};
@@ -25,7 +25,7 @@ const occ=q=>{if(q._occ!==undefined)return q._occ;const ys=yearsOf(q);if(!isRepe
 const repeatLabel=q=>{const ys=yearsOf(q);const banks=[];if(hasDEP(q))banks.push('DEP');if(!q.histo&&!q.anat&&hasEffat(q))banks.push('Effat');return [...ys,...banks].join(', ');};
 const PHYS_SRC=[['Revision',/^Revision\b/],['Years',/Exam\s*\d{3}|Years\s*-\s*20\d{2}|Physiology\s+(?:MCQ\s+Ques|EXAM)\s+20\d{2}/i],['DEP + Effat',/\bDEP\b|Dept\.? Book|\bDepartment\b|Effat/i],['Maher',/Maher|MHR/i]];
 const HIST_SRC=[['Years',/Exam\s*\d{3}|Years\s*-\s*20\d{2}|\bDIG\s+20\d{2}\s*#/i],['DEP',/\bDEP\b|Dept\.? Book|\bDepartment\b/i],['Zahra',/Zahra/i],['Dalia',/Dalia/i]];
-const ANAT_SRC=[['Years',/Exam\s*\d{3}|Years\s*-\s*20\d{2}|\bAnatomy\s*[—-]\s*(?:(?:EOM|EOY)\s+)?20\d{2}/i],['DEP',/\bDEP\b|Dept\.? Book|\bDepartment\b/i]];
+const ANAT_SRC=[['Revision',/^Revision\b/],['Years',/Exam\s*\d{3}|Years\s*-\s*20\d{2}|\bAnatomy\s*[—-]\s*(?:(?:EOM|EOY)\s+)?20\d{2}/i],['DEP',/\bDEP\b|Dept\.? Book|\bDepartment\b/i]];
 
 
 
@@ -635,12 +635,21 @@ function absBetterQuotes(){ if(typeof BY==='undefined'||!BY) return;
 }
 buildSubjectData();
 applyExternalReview();__dispPatch();__evPatch();absBetterQuotes();absQuoteFixes();absTerseFix();absExtendQuotes();absKeyFix();
+/* reviewed corrections: run last so earlier patches cannot override them */
+const FINAL_FIX={"Q544": {"answer": 3, "why": "Brown adipose tissue, activated by the sympathetic system, is the main source of new heat in a neonate (non-shivering thermogenesis). Cutaneous vasoconstriction only reduces heat loss."}, "H052": {"answer": 1, "why": "The distal (abdominal) oesophagus lies below the diaphragm, where the adventitia is replaced by serosa (Department Book), and serosa is covered by mesothelium, a simple squamous epithelium."}, "Q210": {"answer": -1, "why": "Not graded: trypsin, the previous key, is active in the duodenum, and no other option is clearly correct."}, "Q743": {"answer": -1, "why": "Not graded: the nephron does all four processes listed (potassium is filtered), so there is no exception."}, "A063": {"answer": 4, "why": "Both B and C are incorrect statements: the body is not 20 meters long, and the head is at the upper pole of the testis, not the lower. A and D are true."}, "A068": {"answer": 4, "why": "Both B and C are correct: the testis is supplied by the testicular (gonadal) artery and drains to the para-aortic lymph nodes. The right testicular vein drains into the inferior vena cava."}, "A326": {"answer": 4, "why": "Both B and D are correct: the kidney has five arterial segments, and the renal fascia encloses both the kidney and the suprarenal gland. The right kidney is lower than the left, and the renal vein lies anterior to the artery."}, "A715": {"answer": 5, "why": "Both B and D are not pierced: the left suprarenal vein is in the abdomen, and the tunica albuginea lies deep to the tunica vaginalis. The other layers are crossed."}, "A500": {"answer": -1, "why": "This question has more than one defensible statement as worded, so it is not graded. The falciform ligament does separate the anterior subphrenic spaces (a), and the right posterior space is Morison’s pouch (d).", "flag": "DISPUTED — more than one statement is defensible; not graded."}};
+function absFinalFix(){for(const k in FINAL_FIX){const q=BY[k];if(q)Object.assign(q,{flag:'',wrong:{},reviewNote:''},FINAL_FIX[k]);}
+ /* never explain the graded option as wrong */
+ for(const k in BY){const q=BY[k];if(q.answer>=0&&q.wrong&&q.wrong[q.answer]!==undefined){q.wrong=Object.assign({},q.wrong);delete q.wrong[q.answer];}}}
+absFinalFix();
 const SRCQ=n=>ALL.filter(q=>!q.hidden&&q.src.includes(n));
 let cur=null,tm=0;
 
 
-const navTopic=()=>`<button class="nv" data-t="all"><span>All questions</span><em>${ALL.filter(q=>!q.hidden).length}</em><u class="mb"><s data-pb="all"></s></u></button>`+tree.map((g,gi)=>`<div class="grp ${g.c}" data-t="${g.t}"><button class="nv top" data-t="${g.t}"><i></i><span>${g.t}</span><em id="tp-${gi}"></em><u class="mb"><s data-pb="t:${g.t}"></s></u></button><div class="subs">${(g.subs.length===1&&g.subs[0]===g.t)?'':g.subs.map((s,j)=>`<button class="nv sub" data-t="${g.t}" data-j="${j}"><span>${esc(nm(s))}</span><em>${ALL.filter(q=>!q.hidden&&q.topic===g.t&&q.sub===s).length}</em><u class="mb"><s data-pb="s:${g.t}:${j}"></s></u></button>`).join('')}</div></div>`).join('')+`<div class="sep"></div><div class="bm-nav-group"><button class="nv bmnv" data-bm="1" aria-expanded="false" aria-controls="bmSubjectPicker"><span class="bm-nav-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.75h11a1 1 0 0 1 1 1V21l-6.5-4.3L5.5 21V4.75a1 1 0 0 1 1-1Z"/></svg><span>Bookmarks</span></span><em class="bmN"></em></button><div class="bmSubjectPicker" id="bmSubjectPicker" hidden><div class="gh">Choose a subject</div><button class="nv sub" data-bm-subject="phys"><span>Physiology</span></button><button class="nv sub" data-bm-subject="anat"><span>Anatomy</span></button><button class="nv sub" data-bm-subject="histo"><span>Histology</span></button></div></div>`;
+const navTopic=()=>`<button class="nv" data-t="all"><span>All questions</span><em>${ALL.filter(q=>!q.hidden).length}</em><u class="mb"><s data-pb="all"></s></u></button>`+(flatTree()?'<div class="allSubs" style="margin:2px 0 8px 14px;padding-left:8px;border-left:2px solid var(--line)">':'')+tree.map((g,gi)=>`<div class="grp ${g.c}" data-t="${g.t}"><button class="nv top" data-t="${g.t}"><i></i><span>${g.t}</span><em id="tp-${gi}"></em><u class="mb"><s data-pb="t:${g.t}"></s></u></button><div class="subs">${(g.subs.length===1&&g.subs[0]===g.t)?'':g.subs.map((s,j)=>`<button class="nv sub" data-t="${g.t}" data-j="${j}"><span>${esc(nm(s))}</span><em>${ALL.filter(q=>!q.hidden&&q.topic===g.t&&q.sub===s).length}</em><u class="mb"><s data-pb="s:${g.t}:${j}"></s></u></button>`).join('')}</div></div>`).join('')+(flatTree()?'</div>':'')+`<div class="sep"></div><div class="bm-nav-group"><button class="nv bmnv" data-bm="1" aria-expanded="false" aria-controls="bmSubjectPicker"><span class="bm-nav-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.75h11a1 1 0 0 1 1 1V21l-6.5-4.3L5.5 21V4.75a1 1 0 0 1 1-1Z"/></svg><span>Bookmarks</span></span><em class="bmN"></em></button><div class="bmSubjectPicker" id="bmSubjectPicker" hidden><div class="gh">Choose a subject</div><button class="nv sub" data-bm-subject="phys"><span>Physiology</span></button><button class="nv sub" data-bm-subject="anat"><span>Anatomy</span></button><button class="nv sub" data-bm-subject="histo"><span>Histology</span></button></div></div>`;
 const navSrc=()=>SRCS.map(n=>`<button class="nv src" data-s="${esc(n)}"><span>${esc(n)}</span><em>${SRCQ(n).length}</em><u class="mb"><s data-pb="x:${esc(n)}"></s></u></button>`).join('');
+const grpOpen=new Set();let grpT=null,allShut=false;
+const flatTree=()=>tree.every(g=>g.subs.length===1&&g.subs[0]===g.t); /* Anatomy: the chapters are the subgroups of All */
+ /* which chapters show their subgroups */
 function buildNav(){$('#nav').innerHTML=navTopic()}
 buildNav();
 
@@ -683,7 +692,9 @@ const cleanWhy=s=>{let t=String(s||'');
   /Disputed\s\u2014\s[^.]*\.\s*/g];
  P.forEach(r=>{t=t.replace(r,'')});
  return t.trim()};
+const revBlock=q=>(q.revnotes||[]).map(r=>`<h5>${esc(r.label)}</h5><div class="why">${esc(r.text)}</div>${r.note?`<p class="evidence-note">${esc(r.note)}</p>`:''}`).join('');
 const expl=q=>{
+ if(q.revjson)return `<h5>${esc(q.revision)}</h5><div class="why" style="white-space:pre-line">${esc(q.why)}</div><p class="evidence-note">${esc(q.evidence_note||'')}</p>`;
  const _f=(typeof q.flag==='string'&&q.flag&&!q.cancelled&&!q.canc&&!isOfficialCancelled(q)&&/DISPUTED|INVALID|UNVERIFIED|EXTERNAL REVIEW/i.test(q.flag))?`<div class="flag"><b>⚠ ${/DISPUTED|INVALID|UNVERIFIED|EXTERNAL REVIEW/i.test(q.flag)?'Review required':'Source / key note'}</b><span>${esc(q.flag)}</span></div>`:'';
  const _status='';
  const _wc=cleanWhy(q.why);
@@ -695,8 +706,8 @@ const expl=q=>{
 
  const _wrongTitle=q.answer===-1?'Why the options do not establish a unique answer / distractor notes':'Why the other options are wrong';
  const _whyBlock=q.reviewNote?`<div class="review-note"><b>Independent review note</b><p>${esc(q.reviewNote)}</p></div>`:'';
- if(q.revision&&!_wrong)return _f+_status+_p2Block+'<h5>Explanation / source note</h5>'+_why+_ev+_whyBlock+mergedFormDetails(q);
- return _f+_status+_p2Block+'<h5>Explanation / source note</h5>'+_why+_ev+_whyBlock+`<h5>${_wrongTitle}</h5><ul class="ref">${_wrong||'<li><span>No options are classified as distractors in this review.</span></li>'}</ul>`+mergedFormDetails(q);
+ if(q.revision&&!_wrong)return revBlock(q)+_f+_status+_p2Block+'<h5>Explanation / source note</h5>'+_why+_ev+_whyBlock+mergedFormDetails(q);
+ return revBlock(q)+_f+_status+_p2Block+'<h5>Explanation / source note</h5>'+_why+_ev+_whyBlock+`<h5>${_wrongTitle}</h5><ul class="ref">${_wrong||'<li><span>No options are classified as distractors in this review.</span></li>'}</ul>`+mergedFormDetails(q);
 };
 
 let _isT=null,_isJ=null,_isSub=null;const inScope=q=>{if(st.t!==_isT||st.j!==_isJ){_isT=st.t;_isJ=st.j;const g=tree.find(x=>x.t===st.t);_isSub=g?g.subs[st.j]:null}return !q.hidden&&(!st.src||q.src.includes(st.src))&&(st.t==='bm'?bm.has(q.num):(st.t==='all'||q.topic===st.t)&&(st.j<0||q.sub===_isSub))};
@@ -744,7 +755,7 @@ function render(){
  $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.bm?st.t==='bm':b.dataset.s!==undefined?b.dataset.s===st.src:(b.dataset.t===st.t&&(b.dataset.j===undefined?-1:+b.dataset.j)===st.j)));
  $$('[data-bm-subject]').forEach(b=>b.classList.toggle('on',st.t==='bm'&&b.dataset.bmSubject===st.subject));
  const bmPicker=$('#bmSubjectPicker'),bmRoot=$('#nav .bmnv');if(bmPicker&&bmRoot){bmPicker.hidden=st.t!=='bm';bmRoot.setAttribute('aria-expanded',st.t==='bm'?'true':'false')}
- $$('.grp').forEach(x=>x.classList.toggle('open',x.dataset.t===st.t));
+ if(st.t!==grpT){grpT=st.t;if(st.t!=='all'){grpOpen.clear();grpOpen.add(st.t)}}$$('.grp').forEach(x=>x.classList.toggle('open',grpOpen.has(x.dataset.t)));const als=$('#nav .allSubs');if(als)als.style.display=allShut?'none':'';
  paintStats();
 }
 function setRevealControl(el,visible,q){
@@ -1062,7 +1073,7 @@ function selectSubject(s,bookmarksOnly){
  if(!['phys','anat','histo'].includes(s))return;
  st.subject=s;
  st.t=bookmarksOnly?'bm':'all';st.j=-1;st.f='all';st.q='';st.Q='';st.src=null;st.bmSubject=bookmarksOnly?s:null;
- sv('dig_mcq_subject_v1',st.subject);buildSubjectData();applyExternalReview();__dispPatch();__evPatch();absBetterQuotes();absQuoteFixes();absTerseFix();absExtendQuotes();absKeyFix();
+ sv('dig_mcq_subject_v1',st.subject);buildSubjectData();applyExternalReview();__dispPatch();__evPatch();absBetterQuotes();absQuoteFixes();absTerseFix();absExtendQuotes();absKeyFix();absFinalFix();
  buildNav();$('#search').value='';syncSw();if(mob())document.body.classList.remove('nav');render();toModes();
 }
 $('#nav').addEventListener('click',e=>{
@@ -1075,8 +1086,14 @@ $('#nav').addEventListener('click',e=>{
  }
  if(b.dataset.bmSubject){selectSubject(b.dataset.bmSubject,true);return;}
  st.Q='';
- if(b.dataset.s!==undefined){st.src=b.dataset.s}else{st.t=b.dataset.t;st.j=b.dataset.j===undefined?-1:+b.dataset.j;st.bmSubject=null}
- if(matchMedia('(max-width:980px)').matches)document.body.classList.remove('nav');render();toModes();
+ let stay=false; /* tapping a chapter or All only opens / closes subgroups, so the menu stays open */
+ if(b.dataset.s!==undefined){st.src=b.dataset.s}else{st.t=b.dataset.t;st.j=b.dataset.j===undefined?-1:+b.dataset.j;st.bmSubject=null;
+  if(b.dataset.j===undefined){
+   if(st.t==='all'&&flatTree()){allShut=!allShut;stay=true}
+   else if(st.t==='all'){const shut=grpOpen.size>0;grpOpen.clear();if(!shut)tree.forEach(g=>grpOpen.add(g.t));stay=true}
+   else if(b.parentNode.querySelector('.nv.sub')){if(grpOpen.has(st.t))grpOpen.delete(st.t);else{grpOpen.clear();grpOpen.add(st.t)}stay=true}
+   grpT=st.t}}
+ if(!stay&&matchMedia('(max-width:980px)').matches)document.body.classList.remove('nav');render();if(!stay)toModes();
 });
 $('#fl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.f=b.dataset.f;render();toList()});
 /* Progress-cell activation is handled once by absCellJumpJs below. */
@@ -1275,7 +1292,7 @@ function ankiFilterEntries(entries,opts){
  });
 }
 function makeAnkiExport(opts){
- {const _cur=st.subject;for(const _s of ['anat','histo','phys']){st.subject=_s;buildSubjectData();applyExternalReview();__dispPatch();__evPatch();absBetterQuotes();absQuoteFixes();absTerseFix();absExtendQuotes();absKeyFix();}st.subject=_cur;buildSubjectData();applyExternalReview();__dispPatch();__evPatch();absBetterQuotes();absQuoteFixes();absTerseFix();absExtendQuotes();absKeyFix();}
+ {const _cur=st.subject;for(const _s of ['anat','histo','phys']){st.subject=_s;buildSubjectData();applyExternalReview();__dispPatch();__evPatch();absBetterQuotes();absQuoteFixes();absTerseFix();absExtendQuotes();absKeyFix();absFinalFix();}st.subject=_cur;buildSubjectData();applyExternalReview();__dispPatch();__evPatch();absBetterQuotes();absQuoteFixes();absTerseFix();absExtendQuotes();absKeyFix();absFinalFix();}
  const codeYear={'198':'2026','197':'2025','196':'2024','195':'2023','194':'2022','193':'2021','192':'2020','190':'2018','189':'2017','188':'2016','187':'2015','186':'2014','185':'2013','184':'2012','183':'2011','182':'2010'};
  const entries=[];
  for(const set of ANKI_EXPORT_SETS){

@@ -62,10 +62,10 @@
 
 <meta charset="utf-8">
 <script>window.__absT0=performance.now();</script>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, minimum-scale=0.75, user-scalable=yes, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, minimum-scale=0.75, user-scalable=yes, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Absalam DIG 206 MCQ Bank — Physiology, Anatomy & Histology practice questions with verified Department Book answers">
-<link rel="preload" href="absalam_mcqs.js?v=26-14" as="script"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://absalam-586e7-default-rtdb.europe-west1.firebasedatabase.app"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" href="absalam_mcqs.js?v=26-31" as="script"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://absalam-586e7-default-rtdb.europe-west1.firebasedatabase.app"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..800&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..800&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&family=Amiri:wght@400;700&display=swap" rel="stylesheet"></noscript>
 <title>Absalam — DIG 206 MCQ Bank</title>
@@ -582,14 +582,14 @@ body.nodk .dk{display:none}
 </style>
 <style id="absZoomCss">
 @media (min-width:981px){body{zoom:1.25}}
-@media (min-width:981px) and (max-height:760px){body{zoom:1.12}}
+@media (min-width:981px) and (max-height:760px) and (hover:hover) and (pointer:fine){body{zoom:1.12}}
 #absVipBtn{display:none!important}
 #absAnkiBtn{display:none!important}
 </style>
 <style id="absSideScrollFix">
 .side{overflow-y:auto!important;overscroll-behavior:contain}
 @media (min-width:981px){.side{height:calc(100vh / 1.25)!important;max-height:calc(100vh / 1.25)!important}}
-@media (min-width:981px) and (max-height:760px){.side{height:calc(100vh / 1.12)!important;max-height:calc(100vh / 1.12)!important}}
+@media (min-width:981px) and (max-height:760px) and (hover:hover) and (pointer:fine){.side{height:calc(100vh / 1.12)!important;max-height:calc(100vh / 1.12)!important}}
 </style>
 <style id="absSetGroupCss">
 #absSetGroup{margin:6px 0 0}
@@ -745,6 +745,33 @@ html,body{overscroll-behavior-x:none}
 #absPrac .pr-msg{padding:26px 10px;text-align:center;font:500 14px/1.6 var(--ui);color:var(--mut)}
 #absPrac .pr-btn{width:100%;height:40px;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 13px var(--ui);cursor:pointer}
 #absPrac .pr-reset{font-size:12px}
+/* desktop and tablets held sideways: picture on the left, questions beside it */
+@media (min-width:700px) and (min-height:500px) and (orientation:landscape),(min-width:1101px) and (min-height:500px){
+ #absPrac .pr-in.pr-wide .pr-top,#absPrac .pr-in.pr-wide .pr-wrap,#absPrac .pr-in.pr-wide .pr-bar{max-width:1280px!important;width:100%;margin-left:auto;margin-right:auto}
+ html body #absPrac .pr-in.pr-wide .pr-fixbar>.pr-bar{padding-left:64px}
+ #absPrac .pr-in.pr-wide .pr-figbox{background:none;border:0;margin:0}
+ #absPrac .pr-in.pr-wide .pr-row{grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;padding:5px 10px;margin:0 0 6px}
+ #absPrac .pr-in.pr-wide .pr-q{grid-column:1;grid-row:1;font-size:13px}
+ #absPrac .pr-in.pr-wide .pr-a{grid-column:2;grid-row:1;font-size:13.5px}
+ #absPrac .pr-in.pr-wide .pr-rev{grid-column:3;grid-row:1;height:32px}
+ #absPrac .pr-in.pr-wide .pr-fig:not(.z) img{width:100%;max-width:none;max-height:none;min-height:0}
+ #absPrac .pr-in.pr-wide .pr-scroll{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(290px,1fr);gap:16px;align-items:start}
+ #absPrac .pr-in.pr-wide .pr-left{position:sticky;top:0}
+ #absPrac .pr-in.pr-wide .pr-fig:not(.z){width:min(100%,calc((var(--tg-viewport-height,100vh) / var(--z,1) - 185px) * var(--ar,1.3)));margin:0 auto}
+}
+/* tablets held upright: picture on top (about half the screen), compact questions under it */
+@media (min-width:600px) and (max-width:1100px) and (min-height:500px) and (orientation:portrait){
+ #absPrac .pr-in.pr-wide .pr-top,#absPrac .pr-in.pr-wide .pr-wrap,#absPrac .pr-in.pr-wide .pr-bar{max-width:1280px!important;width:100%;margin-left:auto;margin-right:auto}
+ html body #absPrac .pr-in.pr-wide .pr-fixbar>.pr-bar{padding-left:64px}
+ #absPrac .pr-in.pr-wide .pr-figbox{background:none;border:0;margin:0}
+ #absPrac .pr-in.pr-wide .pr-row{grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;padding:5px 10px;margin:0 0 6px}
+ #absPrac .pr-in.pr-wide .pr-q{grid-column:1;grid-row:1;font-size:13px}
+ #absPrac .pr-in.pr-wide .pr-a{grid-column:2;grid-row:1;font-size:13.5px}
+ #absPrac .pr-in.pr-wide .pr-rev{grid-column:3;grid-row:1;height:32px}
+ #absPrac .pr-in.pr-wide .pr-fig:not(.z) img{width:100%;max-width:none;max-height:none;min-height:0}
+ #absPrac .pr-in.pr-wide .pr-left{position:sticky;top:0;z-index:5;background:var(--card);padding-bottom:8px}
+ #absPrac .pr-in.pr-wide .pr-fig:not(.z){width:min(100%,calc((var(--tg-viewport-height,100vh) / var(--z,1)) * 0.46 * var(--ar,1.3)));margin:0 auto}
+}
 </style>
 <style id="absHdrFixCss">
 /* Written page header: title was styled as a deck button (boxed, wrapping) -> plain one-line header on phones */
@@ -904,7 +931,7 @@ window.__absIsNativeTelegramMobile = function(tg){
 /* practical viewer: content scrolls in its own area, the rating bar sits BELOW it and never covers answers */
 html body #absPrac.absLb{--z:1;bottom:auto;height:calc(var(--tg-viewport-height,100dvh) / var(--z))}
 @media (min-width:981px){html body #absPrac.absLb{--z:1.25}}
-@media (min-width:981px) and (max-height:760px){html body #absPrac.absLb{--z:1.12}}
+@media (min-width:981px) and (max-height:760px) and (hover:hover) and (pointer:fine){html body #absPrac.absLb{--z:1.12}}
 #absPrac .ak-card:has(.pr-fixbar){display:flex;flex-direction:column;overflow:hidden}
 html body #absPrac.absLb .ak-card:has(.pr-fixbar){padding-bottom:calc(10px + var(--abs-bot))!important}
 #absPrac .ak-card:has(.pr-fixbar) .pr-in{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -928,7 +955,7 @@ html body .ak-top .ak-mini,html body .ak-top .ak-x{flex:none}
 /* challenge page: the app zooms <body> on desktop, so a fixed full-screen layer must be sized by that zoom or it is pushed off-centre */
 #absChal{--z:1}
 @media (min-width:981px){#absChal{--z:1.25}}
-@media (min-width:981px) and (max-height:760px){#absChal{--z:1.12}}
+@media (min-width:981px) and (max-height:760px) and (hover:hover) and (pointer:fine){#absChal{--z:1.12}}
 html body #absChal#absChal{top:0!important;left:0!important;right:auto!important;bottom:auto!important;width:calc(100vw / var(--z))!important;height:calc(var(--tg-viewport-height,100dvh) / var(--z))!important;max-width:none!important}
 </style>
 </head>
@@ -988,7 +1015,7 @@ tick();setInterval(tick,5000)})();</script>
 <div id="cards"></div>
 </main>
 </div>
-<script src="absalam_mcqs.js?v=26-14"></script>
+<script src="absalam_mcqs.js?v=26-31"></script>
 
 <!-- Firebase SDK -->
 <script>
@@ -1547,7 +1574,7 @@ tick();setInterval(tick,5000)})();</script>
     }
   });
 </script>
-<script src="absalam_app.js?v=26-27"></script>
+<script src="absalam_app.js?v=26-33"></script>
 <style id="absVirtCss">.qgap{display:block;pointer-events:none}@media print{.qgap{display:none}}</style>
 <script id="absVirtJs">
 /* Question-list windowing.
@@ -3079,7 +3106,7 @@ wrap('hideAns',function(el){var x=el.querySelector('.dk');if(x)x.remove()});
  function items(subj){
   var b=bank(subj), out=[];
   if(!b||!b.parts) return out;
-  b.parts.forEach(function(p){ (p.groups||[]).forEach(function(q){ out.push(q); }); });
+  b.parts.forEach(function(p){ (p.groups||[]).forEach(function(q){ if(!q.removed) out.push(q); }); });
   if(subj==='histo'){ try{ var ht=eval('HIST_TREE').map(function(x){ return x[0]; }); out=out.filter(function(q){ return ht.indexOf(q.topic)>=0; }); }catch(e){} }
   return out;
  }
@@ -3941,7 +3968,7 @@ document.addEventListener('click',function(e){
   return ok&&processed.length===arr.length;
  }
  window.addEventListener('online',function(){paint();setTimeout(flush,500);});
- document.addEventListener('visibilitychange',function(){if(!document.hidden)flush();});
+ document.addEventListener('visibilitychange',function(){flush();}); /* also upload when leaving */
  setTimeout(flush,2500);setInterval(flush,45000);
  window.__absPending=function(){return read().length;};window.__absFlush=flush;
  setInterval(function(){var n=read().length,b=document.getElementById('dhikrBtn');if(!b)return;var tag=document.getElementById('absPendTag');if(!tag){tag=document.createElement('i');tag.id='absPendTag';tag.style.cssText='margin-inline-start:auto;font:600 11px var(--ui);color:var(--mut)';if(b.parentNode)b.parentNode.insertBefore(tag,b.nextSibling);}tag.textContent=n?(n+' pending'):'';},4000);
@@ -3974,14 +4001,16 @@ document.addEventListener('click',function(e){
  function jump(n){
   n=String(n||''); if(!n)return false;
   var q=getQuestion(n); if(!q)return false;
-  var wasAll=st.t==='all';
+  var wasAll=st.t==='all', inView=false;
+  try{inView=!!inScope(q);}catch(e){}
   /* When All Questions is active, keep it active. A click on a later chapter's
      cell must not silently change the user's scope or chapter. */
-  if(!wasAll){
+  if(!wasAll&&!inView){
    var group=tree.find(function(x){return x.t===q.topic;});
    st.t=q.topic; st.j=group?group.subs.indexOf(q.sub):-1;
   }
-  st.f='all'; st.q=''; st.src=null; st.bmSubject=null;
+  if(!inView){st.f='all'; st.src=null; st.bmSubject=null;}
+  st.q='';
   /* The target is temporarily exempted from filters and moved into the first
      render chunk, with its original MCQ sequence number retained by render(). */
   st.Q=n;
@@ -4253,7 +4282,7 @@ document.addEventListener('click',function(e){
   '.absNoteBtn[aria-label$=" note"]{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;color:var(--mut)}'+
 '.absNote[data-mode="acts"]:empty{display:none}'+
 '.absNotePen{margin:0}'+
-'.q > .absNote[data-mode="acts"]{grid-column:2;margin:8px 0 0;padding:0;border-top:0}'+
+'.q > .absNote[data-mode="acts"]{grid-column:-2/-1;min-width:0;margin:8px 0 0;padding:0;border-top:0}'+
 '.absNoteBtn.pri{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}'+
   '.absNoteTa{display:block;width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--card);color:var(--ink);font:500 14px/1.45 var(--ui);resize:vertical}'+
   '.absNoteRow{margin-top:7px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;flex-wrap:wrap;width:100%}'+
@@ -4310,14 +4339,9 @@ document.addEventListener('click',function(e){
    }).catch(function(){ busy=false; });
  }
  window.__absQuietPull=function(){ busy=false; pull(false,true); };
- /* poll while the app is open and visible: realtime is not possible without a socket */
- setInterval(function(){ if(document.visibilityState==='visible') pull(false); },180000);
+ /* No automatic pull while the app is in use: other devices' data loads on open/reload. */
  ['pointerdown','keydown','scroll','touchstart'].forEach(function(ev){ document.addEventListener(ev,function(){ window.__absLastTouch=Date.now(); },{passive:true,capture:true}); });
  window.__absLastTouch=Date.now();
- document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') pull(false); });
- /* Recheck immediately when a suspended Telegram/WebView page is resumed or refreshed. */
- window.addEventListener('focus',function(){ pull(false); });
- window.addEventListener('pageshow',function(){ if(document.visibilityState==='visible') pull(false); });
  document.addEventListener('absalam-ready',function(){
   try{ var A=window.AbsalamDB; if(A&&A.flushAnswers&&!A.__w){ var of=A.flushAnswers.bind(A); A.flushAnswers=function(){ return Promise.resolve(of()).then(function(r){ setTimeout(function(){ pull(false,true); },1500); return r; }); }; A.__w=1; } }catch(e){}
   var old=document.getElementById('absSyncBtn'); if(old) old.remove();
@@ -5269,7 +5293,7 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
  function preview(id){ var o={}; ['again','hard','good','easy'].forEach(function(g){ o[g]=fmt(applyG(JSON.parse(JSON.stringify(card(id))),g)); }); return o; }
  function isNew(id){ return card(id).st==='new'; }
  function isDueNow(id){ var x=card(id); return x.st!=='new'&&x.due<=Date.now(); }
- var DATA=null, SLIDES=[], GROUPS=[], QUEUE=[], CUR=-1, GID='all', ONLY=true, SHUF=false, ZOOM=false, UNDO=[], BYI={};
+ var DATA=null, SLIDES=[], GROUPS=[], QUEUE=[], CUR=-1, GID='all', ONLY=true, SHUF=false, ZOOM=false, UNDO=[], BYI={}, OPEN={};
  function $(id){ return document.getElementById(id); }
  function esc(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
  function host(){
@@ -5294,14 +5318,15 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
   return c;
  }
  function topBar(left,title,count){
-  return '<div class="pr-top">'+(left?'<button type="button" data-pr="home">&larr; Groups</button>':'<span class="pr-ttl">\ud83d\udd2c Practical Histo</span>')+
+  var pin=document.querySelector('#absPrac .pr-in'); if(pin) pin.classList.remove('pr-wide');
+  return '<div class="pr-top">'+(left?'<button type="button" data-pr="home">&larr; Groups</button>':'<span class="pr-ttl">\ud83d\udd2c Practical</span>')+
    '<span class="pr-cnt">'+esc(count||'')+'</span><span class="pr-sp"></span><button type="button" class="pr-x" data-pr="close" aria-label="Close">\u2715</button></div>';
  }
  function home(){
   CUR=-1;
   var all=countsFor('all');
   var h=topBar(false,'',all.du+' due \u00b7 '+all.nw+' new');
-  h+='<div class="pr-wrap"><p class="pr-sub">Histology spotter slides from the practical file. Tap a hidden label (or \u201cShow\u201d) to reveal it, then rate yourself: Again, Hard, Good or Easy. Slides you find hard come back sooner; easy ones come back later.</p>';
+  h+='<div class="pr-wrap"><p class="pr-sub">Histology spotter slides and imaging anatomy (X-ray, CT, MRI). Tap a hidden label (or \u201cShow\u201d) to reveal it, then rate yourself: Again, Hard, Good or Easy. Slides you find hard come back sooner; easy ones come back later.</p>';
   function deck(gid,name){
    var c=countsFor(gid), pct=c.tot?Math.round(c.rv/c.tot*100):0;
    return '<button type="button" class="pr-deck" data-pr="open" data-g="'+gid+'"><b>'+esc(name)+'</b>'+
@@ -5309,9 +5334,17 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
     '<div class="pr-meta2"><span class="nw"><b>'+c.nw+'</b> new</span><span class="ag"><b>'+c.le+'</b> learning</span><span class="ok"><b>'+c.du+'</b> due</span><span style="margin-left:auto">'+c.tot+' slides</span></div></button>';
   }
   h+=deck('all','ALL');
-  var _mk=GROUPS.filter(function(g){ return String(g.id).indexOf('k199')===0; }), _ds=GROUPS.filter(function(g){ return String(g.id).indexOf('k199')!==0; });
-  if(_mk.length){ h+='<p class="pr-sub" style="margin:14px 0 8px;font-weight:700">Microscopic slides</p>'; _mk.forEach(function(g){ h+=deck(g.id,g.n); }); }
-  if(_ds.length){ h+='<p class="pr-sub" style="margin:14px 0 8px;font-weight:700">Data show</p>'; _ds.forEach(function(g){ h+=deck(g.id,g.n); }); }
+  var _mk=GROUPS.filter(function(g){ return String(g.id).indexOf('k199')===0; }), _ds=GROUPS.filter(function(g){ return String(g.id).indexOf('k199')!==0&&String(g.id).indexOf('xr')!==0; }), _xr=GROUPS.filter(function(g){ return String(g.id).indexOf('xr')===0; });
+  /* categories: tap a header to show or hide its groups */
+  function cat(key,title,list){
+   if(!list.length) return '';
+   var t=0,nw=0,du=0; list.forEach(function(g){ var c=countsFor(g.id); t+=c.tot; nw+=c.nw; du+=c.du; });
+   var open=!!OPEN[key], out='<button type="button" class="pr-deck" data-pr="cat" data-k="'+key+'" aria-expanded="'+open+'"><b>'+(open?'\u25be ':'\u25b8 ')+esc(title)+'</b>'+
+    '<div class="pr-meta2"><span class="nw"><b>'+nw+'</b> new</span><span class="ok"><b>'+du+'</b> due</span><span style="margin-left:auto">'+list.length+' groups \u00b7 '+t+' slides</span></div></button>';
+   if(open){ out+='<div style="margin-left:10px;padding-left:10px;border-left:3px solid var(--pri)">'; list.forEach(function(g){ out+=deck(g.id,g.n); }); out+='</div>'; }
+   return out;
+  }
+  h+=cat('mk','Microscopic slides',_mk)+cat('ds','Data show',_ds)+cat('xr','Imaging anatomy',_xr);
   h+='<div class="pr-set"><span>Mode</span><span class="pr-seg"><button type="button" data-pr="only" data-v="1" class="'+(ONLY?'on':'')+'">Study (due + new)</button><button type="button" data-pr="only" data-v="0" class="'+(!ONLY?'on':'')+'">Browse all</button></span></div>';
   h+='<div class="pr-set"><span>Order</span><span class="pr-seg"><button type="button" data-pr="shuf" data-v="0" class="'+(!SHUF?'on':'')+'">In order</button><button type="button" data-pr="shuf" data-v="1" class="'+(SHUF?'on':'')+'">Shuffle</button></span></div>';
   h+='<button type="button" class="pr-btn pr-reset" data-pr="reset">Reset Practical progress</button></div>';
@@ -5426,14 +5459,14 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
   ANS=false;
   var s=QUEUE[CUR], im=DATA.ims[s.im], x=stat(s.i);
   var h=topBar(true,'',groupName(GID)+' \u00b7 '+(CUR+1)+'/'+QUEUE.length);
-  h+='<div class="pr-wrap pr-fixbar"><div class="pr-scroll"><div class="pr-meta"><span>Identification</span><i>slide '+s.p+'</i>'+(x==='d'?'<span class="pr-chip a">due</span>':x==='l'?'<span class="pr-chip a">learning</span>':x==='r'?'<span class="pr-chip k">in '+fmt((card(s.i).due-Date.now())/DAY)+'</span>':'<span class="pr-chip">new</span>')+'</div>';
+  h+='<div class="pr-wrap pr-fixbar"><div class="pr-scroll"><div class="pr-left"><div class="pr-meta"><span>Identification</span><i>'+(s.xr?'fig. ':'slide ')+s.p+'</i>'+(x==='d'?'<span class="pr-chip a">due</span>':x==='l'?'<span class="pr-chip a">learning</span>':x==='r'?'<span class="pr-chip k">in '+fmt((card(s.i).due-Date.now())/DAY)+'</span>':'<span class="pr-chip">new</span>')+'</div>';
   h+='<div class="pr-figbox"><div class="pr-fig'+(ZOOM?' z':'')+'" id="prFig"><img alt="" src="'+im+'">';
   if(s.k==='L'){
    s.it.forEach(function(m,i){
     h+='<button type="button" class="pr-mask" data-pr="mask" data-i="'+i+'" aria-label="Hidden label" style="left:'+m[0]+'%;top:'+m[1]+'%;width:'+m[2]+'%;height:'+m[3]+'%">?</button>';
    });
   }
-  h+='</div></div>';
+  h+='</div></div></div><div class="pr-right">';
   h+=(!ONLY?'<div class="pr-tools"><button type="button" data-pr="prev">\u2190 Prev</button></div>':'')+(window.__absNoteBox?window.__absNoteBox('p:'+s.i):'');
   if(s.k==='Q'){
    s.it.forEach(function(r,i){
@@ -5443,8 +5476,9 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
    h+='<p class="pr-sub" style="margin-top:2px">'+s.it.length+' hidden labels \u2014 tap each orange box to reveal it.</p>';
   }
   if(s.x){ h+='<div class="pr-row" data-i="x"><div class="pr-q">Other answers for this slide</div><button type="button" class="pr-rev" data-pr="rev" data-i="x">Show</button><div class="pr-a" hidden>'+s.x+'</div></div>'; }
-  h+='</div><div class="pr-bar" id="prBar" style="grid-template-columns:auto 1fr auto">'+barHtml(s)+'</div></div>';
-  var el=host(); el.innerHTML=h;
+  h+='</div></div><div class="pr-bar" id="prBar" style="grid-template-columns:auto 1fr auto">'+barHtml(s)+'</div></div>';
+  var el=host(); el.innerHTML=h; el.classList.add('pr-wide');
+  var pic=el.querySelector('#prFig img'); if(pic){ var ar=function(){ if(pic.naturalHeight) pic.parentNode.style.setProperty('--ar',pic.naturalWidth/pic.naturalHeight); }; pic.onload=ar; if(pic.complete) ar(); }
   attachZoom($('prFig'));
   var scrollEl=el.parentNode; if(scrollEl) scrollEl.scrollTop=0;
  }
@@ -5491,6 +5525,7 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
   var a=b.getAttribute('data-pr'), s=QUEUE[CUR];
   if(a==='close'){ close(); return; }
   if(a==='home'){ home(); return; }
+  if(a==='cat'){ var ck=b.getAttribute('data-k'), sc0=host().parentNode, y=sc0?sc0.scrollTop:0; OPEN[ck]=!OPEN[ck]; home(); if(sc0) sc0.scrollTop=y; return; }
   if(a==='open'){ openGroup(b.getAttribute('data-g')); return; }
   if(a==='more'){
    var n2=+b.getAttribute('data-n')||10;
@@ -5547,6 +5582,8 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
 
  function init(){
   DATA=window.ABS_PRAC;
+  var XR=window.ABS_XRAY;   /* imaging anatomy figures: added beside the histology slides */
+  if(XR&&!DATA.__xr){ DATA.__xr=1; DATA.data.g=(DATA.data.g||[]).concat(XR.data.g); DATA.data.s=(DATA.data.s||[]).concat(XR.data.s); Object.keys(XR.ims).forEach(function(k){ DATA.ims[k]=XR.ims[k]; }); }
   var excludedNames={'endocrine glands':1,'male reproductive':1,'female reproductive':1};
   var excludedIds={};
   function cleanGroupName(v){ return String(v==null?'':v).trim().replace(/^\d+[.)\s-]*/, '').replace(/\s+/g,' ').toLowerCase(); }
@@ -5617,11 +5654,19 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
  }
 
  var LOADQ=null;
+ function xray(cb){
+  if(window.ABS_XRAY){ cb(); return; }
+  var sx=document.createElement('script'), dn=false; sx.src='absalam_xray.js?v=3';
+  function go(){ if(dn) return; dn=true; clearTimeout(tx); cb(); }
+  var tx=setTimeout(go,20000); sx.onload=go; sx.onerror=function(){ sx.remove(); go(); };   /* histology still opens if this fails */
+  host().innerHTML=topBar(false,'','')+'<div class="pr-wrap"><div class="pr-msg">Loading\u2026</div></div>';
+  document.head.appendChild(sx);
+ }
  function ensure(cb){
   if(window.ABS_PRAC&&DATA){ cb(); return; }
   if(LOADQ){ LOADQ.push(cb); return; }            /* already downloading: do not start a second download */
   LOADQ=[cb];
-  ensure0(function(){ var q=LOADQ||[]; LOADQ=null; if(!$('absPrac')) return; q.forEach(function(f){ try{ f(); }catch(e){} }); });
+  xray(function(){ ensure0(function(){ var q=LOADQ||[]; LOADQ=null; if(!$('absPrac')) return; q.forEach(function(f){ try{ f(); }catch(e){} }); }); });
  }
  window.absPracOpen=function(){ host(); paintMode('prac'); if(LOADQ){ try{ host().innerHTML=topBar(false,'','')+'<div class="pr-wrap"><div class="pr-msg">Still loading slides\u2026</div></div>'; }catch(e){} } ensure(home); };
 })();
@@ -6729,26 +6774,36 @@ document.addEventListener('wheel',function(e){
 })();
 </script>
 <script id="absWheelRescue">
-/* desktop: if a wheel turn moved nothing, scroll the panel under the pointer ourselves */
+/* desktop: if the wheel moves nothing (Telegram Desktop), scroll the panel under the pointer ourselves.
+   Once that happens, every later turn is handled at once, so no turns are lost. */
 (function(){
- var moved=0;
+ var SPEED=1.6, moved=0, manual=false, sum=0, timer=0;
  document.addEventListener('scroll',function(){moved=Date.now()},{capture:true,passive:true});
  function can(el,d){return el&&el.scrollHeight>el.clientHeight+1&&(d>0?el.scrollTop+el.clientHeight<el.scrollHeight-1:el.scrollTop>0)}
+ function find(target,d){
+  for(var el=target;el&&el.nodeType===1&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
+   if(/(auto|scroll)/.test(getComputedStyle(el).overflowY)&&can(el,d))return el;
+  }
+  var panel=target&&target.closest&&target.closest('#absAnki,#absPrac,#absChal,#abColWrap,.side');
+  if(panel){var all=[panel].concat([].slice.call(panel.querySelectorAll('*')));
+   for(var i=0;i<all.length;i++)if(/(auto|scroll)/.test(getComputedStyle(all[i]).overflowY)&&can(all[i],d))return all[i];
+   return null}
+  var s=document.scrollingElement;return can(s,d)?s:null;
+ }
  window.addEventListener('wheel',function(e){
-  if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
-  var t0=Date.now(),d=e.deltaMode===1?e.deltaY*32:e.deltaY,target=e.target;
-  setTimeout(function(){
-   if(e.defaultPrevented||moved>=t0)return;
-   for(var el=target;el&&el.nodeType===1&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
-    if(/(auto|scroll)/.test(getComputedStyle(el).overflowY)&&can(el,d)){el.scrollTop+=d;return}
-   }
-   var panel=target&&target.closest&&target.closest('#absAnki,#absPrac,#absChal,#abColWrap,.side');
-   if(panel){var all=[panel].concat([].slice.call(panel.querySelectorAll('*')));
-    for(var i=0;i<all.length;i++)if(/(auto|scroll)/.test(getComputedStyle(all[i]).overflowY)&&can(all[i],d)){all[i].scrollTop+=d;return}
-    return}
-   var s=document.scrollingElement;if(can(s,d))s.scrollTop+=d;
-  },120);
- },{passive:true});
+  if(e.defaultPrevented||e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  var d=e.deltaMode===1?e.deltaY*32:e.deltaY,target=e.target;
+  if(manual){var el=find(target,d);if(el){e.preventDefault();el.scrollTop+=d*SPEED}return}
+  sum+=d;
+  if(timer)return;
+  var t0=Date.now();
+  timer=setTimeout(function(){
+   var total=sum;sum=0;timer=0;
+   if(moved>=t0)return;
+   var el=find(target,total);
+   if(el){manual=true;el.scrollTop+=total*SPEED}
+  },80);
+ },{passive:false});
 })();
 </script>
 <style id="absTypingFix">
@@ -6804,6 +6859,7 @@ html.absTyping .top{position:sticky!important}
  box.innerHTML='<div class="ph"></div><div class="tm"></div><div class="msg" role="status"></div>'+
   '<div class="row"><button type="button" class="go"></button><button type="button" data-p="reset">Reset</button><button type="button" data-p="skip">Skip</button></div>'+
   '<div class="row">'+['f','s','l'].map(function(k){return '<label>'+NAMES[k]+' (min)<input type="number" inputmode="numeric" min="1" max="180" data-k="'+k+'"></label>'}).join('')+'</div>'+
+  '<div class="row"><button type="button" data-p="snd"></button></div>'+
   '<div class="row"><button type="button" data-p="off" class="off">Turn off timer</button><button type="button" data-p="close">Hide panel</button></div>';
  document.body.appendChild(btn); document.body.appendChild(box);
  var menu=document.createElement('button'); menu.id='pomoMenu'; menu.type='button'; menu.className='btn';
@@ -6822,9 +6878,17 @@ html.absTyping .top{position:sticky!important}
   btn.classList.toggle('run',!!S.end); btn.hidden=S.on===false;
   var m=ICON+'<span>Pomodoro timer'+(S.on===false?' (off)':'')+'</span>'; if(menu.dataset.l!==m){menu.dataset.l=m;menu.innerHTML=m}
   $('.ph').textContent=NAMES[S.ph]+' · '+S.done+' done today'; $('.tm').textContent=t;
+  var sb=$('[data-p="snd"]'); sb.textContent=S.snd===false?'🔇 Sound off':'🔊 Sound on'; sb.setAttribute('aria-pressed',S.snd!==false);
   $('.go').textContent=S.end?'Pause':(S.left!=null?'Resume':'Start');
  }
- function beep(){try{if(!ac)return;[0,.35,.7].forEach(function(d){var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.2)})}catch(e){}}
+ function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}}
+ /* sound needs one tap after the app is opened, also when a saved timer is already running */
+ ['pointerdown','keydown'].forEach(function(ev){document.addEventListener(ev,function(){if(S.end)unlock()},true)});
+ function beep(){try{if(!ac||S.snd===false)return;ac.resume();[523.25,659.25,783.99].forEach(function(f,n){var o=ac.createOscillator(),g=ac.createGain(),at=ac.currentTime+.05+n*.28;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.22,at+.03);g.gain.exponentialRampToValueAtTime(.0001,at+1.6);o.connect(g);g.connect(ac.destination);o.start(at);o.stop(at+1.65)})}catch(e){}}
+ function buzz(){
+  try{navigator.vibrate&&navigator.vibrate([500,200,500,200,500])}catch(e){}
+  [0,700,1400].forEach(function(d){setTimeout(function(){try{window.Telegram.WebApp.HapticFeedback.notificationOccurred('success')}catch(e){}},d)});
+ }
  function next(counted){
   if(S.ph==='f'){ if(counted)S.done++; S.ph=(counted&&S.done%4===0)?'l':'s'; } else S.ph='f';
   S.end=0; S.left=null;
@@ -6833,9 +6897,7 @@ html.absTyping .top{position:sticky!important}
   if(S.end&&Date.now()>=S.end){
    var was=S.ph; if(S.day!==today()){S.day=today();S.done=0} next(true); save();
    $('.msg').textContent=was==='f'?'Focus done. Take a break!':'Break over. Back to studying!';
-   box.hidden=false; beep();
-   try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
-   try{window.Telegram.WebApp.HapticFeedback.notificationOccurred('success')}catch(e){}
+   box.hidden=false; beep(); buzz();
   }
   paint();
  }
@@ -6848,9 +6910,10 @@ html.absTyping .top{position:sticky!important}
   $('.msg').textContent='';
   if(b.className==='go'){
    /* sound has to be unlocked by a tap */
-   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(x){}
+   unlock();
    if(S.end){S.left=left();S.end=0}else{S.end=Date.now()+left();S.left=null}
   }
+  else if(p==='snd'){S.snd=S.snd===false;if(S.snd){unlock();beep()}}
   else if(p==='reset'){S.end=0;S.left=null}
   else if(p==='skip')next(false);
   save();paint();
@@ -6864,6 +6927,32 @@ html.absTyping .top{position:sticky!important}
  setInterval(tick,500); document.addEventListener('visibilitychange',tick); tick();
 })();
 </script>
+<style id="absSoftStyle">
+/* Reveal + Challenge: a calm filled button, no border line, no glow. Warm tan in light mode, soft theme colour in dark mode */
+:root{--soft-bg:#efdcc6;--soft-fg:#6a421d;--soft-hi:#e8cfb0}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--soft-bg:color-mix(in srgb,var(--pri) 24%,var(--card));--soft-fg:color-mix(in srgb,var(--pri) 55%,var(--ink));--soft-hi:color-mix(in srgb,var(--pri) 34%,var(--card))}}
+:root[data-theme="dark"]{--soft-bg:color-mix(in srgb,var(--pri) 24%,var(--card));--soft-fg:color-mix(in srgb,var(--pri) 55%,var(--ink));--soft-hi:color-mix(in srgb,var(--pri) 34%,var(--card))}
+html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____)>.btn.pri[data-a="ans"]:not(.ans-visible),html body header.top #absChalBtn#absChalBtn,html body .side>button.cChalBtn.cChalBtn{background:var(--soft-bg)!important;border:1px solid transparent!important;color:var(--soft-fg)!important;box-shadow:none!important;font-weight:800!important}
+html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____)>.btn.pri[data-a="ans"]:not(.ans-visible):hover,html body header.top #absChalBtn#absChalBtn:hover,html body .side>button.cChalBtn.cChalBtn:hover{background:var(--soft-hi)!important}
+/* one height and corner for the two main buttons; Explanation keeps its colour, minus the glossy top line */
+html body #cards .q .acts:not(#_):not(#__):not(#___):not(#____)>.btn[data-a="ans"]{height:40px!important;min-height:40px!important;border-radius:12px!important;box-shadow:none!important}
+/* centre the swords icon on phones */
+@media(max-width:700px){html body header.top #absChalBtn#absChalBtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important}}
+/* question title: larger serif with a short accent line under it */
+html body #cards .q .stem:not(#_){font-family:var(--read)!important;font-size:20px!important;font-weight:600!important;line-height:1.5!important;letter-spacing:-.005em}
+html body #cards .q .stem:not(#_)::after{content:"";display:block;width:44px;height:3px;border-radius:2px;margin-top:10px;background:var(--tc)}
+/* light mode: one button colour everywhere */
+:root[data-theme="light"] body .btn.pri:not(.ans-visible):not(#_):not(#__):not(#___),:root[data-theme="light"] body #fl button.on:not(#_):not(#__):not(#___),:root[data-theme="light"] body #fl button[aria-pressed="true"]:not(#_):not(#__):not(#___),:root[data-theme="light"] body #subj button.on:not(#_):not(#__):not(#___),:root[data-theme="light"] body .chips .chip.on:not(#_):not(#__):not(#___),:root[data-theme="light"] body #nav .nv.on:not(#_):not(#__):not(#___){background:var(--soft-bg)!important;border-color:transparent!important;color:var(--soft-fg)!important;box-shadow:none!important}
+@media(prefers-color-scheme:light){:root:not([data-theme]) body .btn.pri:not(.ans-visible):not(#_):not(#__):not(#___),:root:not([data-theme]) body #fl button.on:not(#_):not(#__):not(#___),:root:not([data-theme]) body #fl button[aria-pressed="true"]:not(#_):not(#__):not(#___),:root:not([data-theme]) body #subj button.on:not(#_):not(#__):not(#___),:root:not([data-theme]) body .chips .chip.on:not(#_):not(#__):not(#___),:root:not([data-theme]) body #nav .nv.on:not(#_):not(#__):not(#___){background:var(--soft-bg)!important;border-color:transparent!important;color:var(--soft-fg)!important;box-shadow:none!important}}
+/* dark mode: Explanation and Challenge stay quiet */
+:root[data-theme="dark"] body header.top #absChalBtn#absChalBtn#absChalBtn,:root[data-theme="dark"] body .side>button.cChalBtn.cChalBtn.cChalBtn{background:var(--card)!important;border:1px solid var(--line)!important;color:var(--ink)!important;box-shadow:none!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) body header.top #absChalBtn#absChalBtn#absChalBtn,:root:not([data-theme="light"]) body .side>button.cChalBtn.cChalBtn.cChalBtn{background:var(--card)!important;border:1px solid var(--line)!important;color:var(--ink)!important;box-shadow:none!important}}
+</style>
+<style id="absExpAfter">
+/* Explanation shows only once that question is answered or revealed */
+html body #cards .q:not(.graded):not(.revealed) .acts:not(#_):not(#__):not(#___):not(#____):not(#_____)>[data-a="exp"]{display:none!important}
+</style>
+<style id="absPomoAlign">html body #pomoBox .row>label{display:flex;flex-direction:column;justify-content:space-between}</style>
 </body>
 
 

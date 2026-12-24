@@ -1,13 +1,13 @@
-/* Absalam service worker v4 - offline shell + cached third-party start-up scripts.
+/* Absalam service worker v5 - offline shell + saved study data + cached third-party start-up scripts.
  * Sits next to index.html, registered as 'absalam_sw.js'. Bump VERSION on every deploy.
- * v4 vs v3: the 5 MB page is fetched once at install (v3 fetched it twice) and revalidated with
- * If-None-Match afterwards; the Telegram SDK, Firebase and Google Fonts are cached so the app boots
- * offline with its real Telegram identity; slow third-party scripts are time-boxed; and a failed
- * script/css/font request no longer receives the HTML page as its body.
+ * v5 vs v4: MCQs and Book are downloaded on the first open; study data (MCQs, Book, Written, Practical)
+ * lives in its own cache that survives VERSION bumps; on every launch each saved data file is checked
+ * with the server and replaced only if it changed.
  */
 'use strict';
 
-var VERSION = 'absalam-v9';
+var VERSION = 'absalam-v18';
+var DATA = 'absdata-v1';                      /* study data: never deleted on a VERSION bump (name must not start with 'absalam-') */
 var SCOPE = self.registration.scope;
 var SHELL_KEY = new URL('index.html', SCOPE).href;
 var SHELL_SRC = [SCOPE, SHELL_KEY];
@@ -16,8 +16,9 @@ var LIBS = [
   'https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js'
 ];
-var LOCAL = ['absalam_mcqs.js?v=26-13', 'absalam_written.js?v=1', 'absalam_pdffonts.js?v=1'];   /* data files: keep ?v= the same as in index.html */
-var FRESH = /\/absalam_(images|slides199)\.js$/;   /* network first so new slide data always arrives */
+var LOCAL = ['absalam_app.js?v=26-33', 'absalam_extras.js?v=26-16', 'absalam_pdffonts.js?v=1'];   /* app code: keep ?v= the same as in index.html */
+var PRELOAD = ['absalam_mcqs.js?v=26-31', 'absalam_collect.js?v=26-24'];   /* MCQs + Book, saved on first open: same ?v= rule */
+var IS_DATA = /\/absalam_(mcqs|collect|book[a-z0-9_-]*|written|images|slides199|xray)\.(js|json)$/i;
 var STATIC = /\.(js|css|png|jpe?g|gif|webp|svg|ico|woff2?|webmanifest)$/i;
 
 function wait(p, ms) {                       /* resolves undefined if p fails or takes longer than ms */
@@ -86,19 +87,56 @@ function sameOrigin(e) {
     });
   });
 }
-function netFirst(e) {
-  var req = e.request;
-  return caches.open(VERSION).then(function (c) {
-    return wait(fetch(req).then(function (r) {
-      if (r && r.ok && r.status === 200 && r.type === 'basic') c.put(req, r.clone()).catch(function () {});
-      return r;
-    }), 25000).then(function (r) {
-      if (r) return r;
-      return c.match(req).then(function (hit) { return hit || Response.error(); });
-    }).catch(function () {
-      return c.match(req).then(function (hit) { return hit || Response.error(); });
-    });
+function prune(c, url) {                     /* drop other ?v= copies of the file the page is using */
+  var path = new URL(url).pathname;
+  return c.keys().then(function (keys) {
+    return Promise.all(keys.map(function (k) {
+      if (k.url !== url && new URL(k.url).pathname === path) return c.delete(k);
+    }));
   });
+}
+function putData(c, url, r) { return c.put(url, r).then(function () { return prune(c, url); }); }
+function saveData(c, url) {                  /* first save; reuses a copy an older version already downloaded */
+  return c.match(url).then(function (hit) {
+    if (hit) return;
+    return caches.match(url).then(function (old) {
+      return old || fetch(url).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r; });
+    }).then(function (r) { return c.put(url, r); });          /* no prune: only the page knows which ?v= is current */
+  });
+}
+function checkData(c, url) {                 /* unchanged = tiny 304, nothing downloaded; changed = replaced */
+  return c.match(url).then(function (hit) {
+    if (!hit) return;
+    var headers = {}, tag = hit.headers.get('etag'), when = hit.headers.get('last-modified');
+    if (tag) headers['If-None-Match'] = tag;
+    else if (when) headers['If-Modified-Since'] = when;
+    return fetch(url, { cache: 'no-store', headers: headers }).then(function (r) {
+      if (r.status !== 200) return;
+      var t = r.headers.get('etag'), w = r.headers.get('last-modified');
+      if ((tag && t === tag) || (!tag && when && w === when)) { try { r.body.cancel(); } catch (e) {} return; }
+      return c.put(url, r);
+    });
+  }).catch(function () {});                  /* offline or interrupted: keep the saved copy */
+}
+function checkAllData() {                    /* one file at a time, to go easy on phones */
+  return caches.open(DATA).then(function (c) {
+    return c.keys().then(function (keys) {
+      return keys.reduce(function (p, k) { return p.then(function () { return checkData(c, k.url); }); }, Promise.resolve());
+    });
+  }).catch(function () {});
+}
+function data(e) {                           /* saved copy first; a new ?v= is downloaded at once */
+  var url = e.request.url;
+  return caches.open(DATA).then(function (c) {
+    return c.match(url).then(function (hit) {
+      if (hit) { e.waitUntil(prune(c, url).catch(function () {})); return hit; }
+      var older = function () { return c.match(url, { ignoreSearch: true }).then(function (o) { return o || caches.match(url, { ignoreSearch: true }); }); };
+      return fetch(e.request).then(function (r) {
+        if (r.ok && r.status === 200) { e.waitUntil(putData(c, url, r.clone()).catch(function () {})); return r; }
+        return older().then(function (o) { return o || r; });
+      }, function () { return older().then(function (o) { return o || Response.error(); }); });
+    });
+  }).catch(function () { return fetch(e.request); });
 }
 function lib(e, refresh, ms, type) {         /* cache first; time-boxed network when nothing is saved yet */
   var u = e.request.url;
@@ -121,15 +159,39 @@ self.addEventListener('install', function (e) {
     caches.open(VERSION).then(function (c) {
       var shell = fetchShell().then(function (r) { return c.put(SHELL_KEY, r); });                 /* required */
       var libs = wait(Promise.all(LIBS.map(function (u) { return cacheLib(c, u).catch(function () {}); })), 8000);   /* best effort */
-      var data = wait(Promise.all(LOCAL.map(function (u) { return c.add(new URL(u, SCOPE).href).catch(function () {}); })), 8000);
-      return Promise.all([shell, libs, data]);
+      var code = wait(Promise.all(LOCAL.map(function (u) { return c.add(new URL(u, SCOPE).href).catch(function () {}); })), 8000);
+      var study = wait(caches.open(DATA).then(function (d) {                                       /* MCQs + Book */
+        return Promise.all(PRELOAD.map(function (u) { return saveData(d, new URL(u, SCOPE).href).catch(function () {}); }));
+      }), 120000);
+      return Promise.all([shell, libs, code, study]);
     }).then(function () { return self.skipWaiting(); })
   );
 });
 
+function keepOldData() {                     /* move Practical / Written saved by v4 before its cache is deleted */
+  return caches.open(DATA).then(function (d) {
+    return caches.keys().then(function (names) {
+      return Promise.all(names.filter(function (n) { return n !== VERSION && n.indexOf('absalam-') === 0; }).map(function (n) {
+        return caches.open(n).then(function (c) {
+          return c.keys().then(function (keys) {
+            return keys.reduce(function (p, k) {
+              if (!IS_DATA.test(new URL(k.url).pathname)) return p;
+              return p.then(function () {
+                return d.match(k.url, { ignoreSearch: true }).then(function (have) {
+                  if (!have) return c.match(k).then(function (r) { return d.put(k.url, r); });
+                });
+              });
+            }, Promise.resolve());
+          });
+        });
+      }));
+    });
+  }).catch(function () {});
+}
+
 self.addEventListener('activate', function (e) {
   e.waitUntil(
-    caches.keys().then(function (keys) {
+    keepOldData().then(function () { return caches.keys(); }).then(function (keys) {
       return Promise.all(keys.map(function (k) {
         if (k !== VERSION && k.indexOf('absalam-') === 0) return caches.delete(k);
       }));
@@ -148,11 +210,16 @@ self.addEventListener('fetch', function (e) {
     }));
     return;
   }
-  if (req.mode === 'navigate') { e.respondWith(navigate(e, url)); return; }
+  if (req.mode === 'navigate') {
+    e.respondWith(navigate(e, url));
+    e.waitUntil(checkAllData());                     /* every launch: pick up files you changed */
+    return;
+  }
 
   if (url.origin === location.origin) {
     if (/\/sdk\.js$/.test(url.pathname)) return;     /* ad SDK copy: leave to the network */
-    if (STATIC.test(url.pathname)) e.respondWith(sameOrigin(e));
+    if (IS_DATA.test(url.pathname)) e.respondWith(data(e));
+    else if (STATIC.test(url.pathname)) e.respondWith(sameOrigin(e));
     return;
   }
   if (host === 'telegram.org' && url.pathname === '/js/telegram-web-app.js') e.respondWith(lib(e, true, 8000));

@@ -1001,7 +1001,7 @@ tick();setInterval(tick,5000)})();</script>
 <main>
 <header class="top">
 <button class="navbtn" id="navBtn" aria-label="Toggle menu" title="Menu (m)">☰</button>
-<div class="sw"><input id="search" type="search" aria-label="Search questions" placeholder="Search..." autocomplete="off" spellcheck="false" enterkeyhint="search"><kbd class="sk" aria-hidden="true">/</kbd><button class="sclr" id="sclr" type="button" aria-label="Clear search" title="Clear (Esc)" hidden>✕</button><button class="abs-book-in-search" id="absBookBtn" type="button" aria-label="Open Department Book search" title="Search the Department Book">Book</button></div>
+<div class="sw"><input id="search" type="search" aria-label="Search questions" placeholder="Search..." autocomplete="off" spellcheck="false" enterkeyhint="search"><kbd class="sk" aria-hidden="true">/</kbd><button class="sclr" id="sclr" type="button" aria-label="Clear search" title="Clear (Esc)" hidden>✕</button></div>
 <div class="fl" id="fl"><button data-f="all" title="Every question">All</button><button data-f="rep" title="Repeated questions">Repeated</button><button data-f="wrong" title="Questions you answered wrong">Mistakes</button></div>
 <button class="themebtn" id="themeBtn" aria-label="Switch light or dark mode"><span class="ti"></span></button>
 </header>
@@ -5810,7 +5810,7 @@ W.__absChal={open:launch,_s:S,_pool:pool,_deck:buildDeck};
   {sel:'#navBtn',ic:'\u2630',tag:'Navigate',t:'The menu',d:'Tap the menu button. Everything is organised in one place:',after:'Close it again when you are done.',pts:['<b>Subject</b> \u2013 Physiology, Anatomy, Histology','<b>Source</b> \u2013 filter where questions come from','<b>Chapters</b> \u2013 topics with progress bars','<b>Tools</b> \u2013 export PDF / Anki, reminders, settings']},
   {sel:'#modeSw button[data-mode="anki"]',ic:'\u270D\uFE0F',tag:'Study modes',t:'Written · Anki-style flashcards',d:'Tap <b>Written</b> for CNS 205 Anatomy cards, ordered by priority: <b>red</b>, <b>yellow</b>, <b>green</b>.',after:'Rate each card: Again, Hard, Good, or Easy.',undo:'#absAnki [data-ak="close"]'},
   {sel:'#modeSw button[data-mode="prac"]',ic:'\uD83D\uDD2C',tag:'Study modes',t:'Practical histology',d:'Tap <b>Practical</b> to study histology spotters: <b>Microscopic slides</b> and <b>Data show</b>.',after:'Open a slide and reveal its labels.',undo:'#absPrac [data-pr="close"]'},
-  {sel:'#absScope',ic:'\uD83D\uDCD6',tag:'Study modes',t:'Book · fast search',d:'Choose <b>Book</b> in the search bar and type any word to find information fast. It <b>collects every mention</b> from the Department Book in one list.',after:'Tap a page button to read the page, or <b>Copy all</b> to save the results.'},
+  {sel:'#modeSw button[data-mode="book"]',ic:'\uD83D\uDCD6',tag:'Study modes',t:'Book · fast search',d:'Tap <b>Book</b> and type any word to find information fast. It <b>collects every mention</b> from the Department Book in one list.',after:'Tap a page button to read the page, or <b>Copy all</b> to save the results.'},
   {sel:'#absChalBtn',ic:'\u2694\uFE0F',tag:'Compete',t:'Challenge a friend',d:'Open <b>Challenge</b> to play a <b>Live Duel</b> or send a friend a question set.',after:'Live Duel is real-time. Friend Challenge can be played any time.',undo:'#absChal [data-act="close"]'},
   {ic:'\uD83C\uDF93',tag:'All set',t:'You are ready',d:'You are ready to start:',pts:['\uD83D\uDCA1 Read the explanation after a wrong answer','\u2694\uFE0F Try a Live Duel or Friend Challenge','\u270D\uFE0F Review Written cards each day','\u2753 Replay from <b>Settings → Quick tour</b>']}];
  function openTour(){
@@ -6953,85 +6953,6 @@ html body #cards .q .stem:not(#_)::after{content:"";display:block;width:44px;hei
 html body #cards .q:not(.graded):not(.revealed) .acts:not(#_):not(#__):not(#___):not(#____):not(#_____)>[data-a="exp"]{display:none!important}
 </style>
 <style id="absPomoAlign">html body #pomoBox .row>label{display:flex;flex-direction:column;justify-content:space-between}</style>
-
-<style id="absImpCss">
-html body #absStreakHome#absStreakHome .modesw button[data-mode="book"]{display:none!important}
-html body #absStreakHome#absStreakHome .modesw button[data-mode="imp"]{--mc:var(--c-renal);color:var(--c-renal)!important;font-weight:800!important;border-bottom:3px solid var(--c-renal)!important;background:linear-gradient(transparent,color-mix(in srgb,var(--c-renal) 14%,transparent))!important}
-html body #absStreakHome#absStreakHome .modesw button[data-mode="imp"]::before{content:"\2605"!important;width:auto!important;height:auto!important;background:none!important;opacity:1;font-size:13px}
-@media(max-width:520px){
- html body #absStreakHome#absStreakHome .modesw{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-}
-html body header.top:not(#_){z-index:40!important}
-header.top .sw{position:relative}
-header.top .sw #search{padding-right:98px!important}
-header.top .sw .sk{display:none!important}
-header.top .sw #sclr{right:56px!important}
-@media(max-width:640px){
- html body header.top .sw{flex:1 1 auto!important;order:0!important;min-width:0!important;width:auto!important}
- html body header.top .navbtn{margin:0!important}
-}
-#absImp{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);padding-top:var(--abs-top);padding-bottom:var(--abs-bot);font-family:var(--ui)}
-#absImp .imp-head{flex:none;background:var(--card);border-bottom:3px solid var(--c-renal);padding:10px 12px}
-#absImp .imp-bar,#absImp .imp-tabs{display:flex;align-items:center;gap:8px;max-width:760px;margin:0 auto}
-#absImp .imp-bar b{flex:1;font:800 18px var(--ui);color:var(--c-renal)}
-#absImp .imp-x{height:34px;padding:0 12px;border:0;border-radius:9px;background:var(--chip);color:var(--ink);font:700 13px var(--ui);cursor:pointer}
-#absImp .imp-tabs{margin-top:10px}
-#absImp .imp-tabs button{flex:1;height:36px;border:0;border-radius:10px;background:var(--chip);color:var(--mut);font:700 13px var(--ui);cursor:pointer}
-#absImp .imp-tabs button.on{background:color-mix(in srgb,var(--sc) 18%,var(--card));color:var(--sc)}
-#absImp .imp-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 14px 60px}
-#absImp .imp-body>div{max-width:760px;margin:0 auto}
-</style>
-<script id="absImpJs">
-(function(){'use strict';
-var D=document;
-function toast(m){try{window.__absToast&&window.__absToast(m)}catch(e){}}
-/* ---------- Important tab ---------- */
-function openImportant(){
- var m=D.querySelector('#modeSw button[data-mode="mcq"]');
- if(m&&(D.getElementById('absAnki')||D.getElementById('absPrac')))m.click();
- if(window.absCollectClose)window.absCollectClose();
- if(window.absImportantOpen)return window.absImportantOpen();
- if(D.getElementById('absImpData'))return;
- var s=D.createElement('script');s.id='absImpData';s.src='absalam_important.js?v=1';
- s.onload=function(){window.absImportantOpen&&window.absImportantOpen()};
- s.onerror=function(){s.remove();toast('Important could not load. Check your connection.')};
- D.head.appendChild(s);
-}
-function addTab(){
- var sw=D.getElementById('modeSw');if(!sw)return false;
- if(!sw.querySelector('[data-mode="imp"]')){var b=D.createElement('button');b.type='button';b.dataset.mode='imp';b.textContent='Important';sw.appendChild(b)}
- return true;
-}
-/* capture on window: runs before the app's own tab handler */
-window.addEventListener('click',function(e){
- var b=e.target.closest&&e.target.closest('#modeSw button[data-mode="imp"]');
- if(!b)return;e.preventDefault();e.stopPropagation();openImportant();
-},true);
-
-/* One Book button lives inside the search field. Typing remains an MCQ search;
-   pressing Book opens the Department Book tab and carries the current term over. */
-function openBookSearch(){
- var i=D.getElementById('search'),term=i?i.value.trim():'';
- var btn=D.querySelector('#modeSw button[data-mode="book"]');
- if(!btn){toast('Book is still loading, try again.');return}
- if(i)i.blur();
- btn.click();
- if(!term)return;
- var tries=0,t=setInterval(function(){
-  var f=D.getElementById('abColQ');
-  if(f){clearInterval(t);f.value=term;f.dispatchEvent(new Event('input',{bubbles:true}));}
-  else if(++tries>100){clearInterval(t);toast('Book opened. Type your word in its search box.')}
- },100);
-}
-D.addEventListener('click',function(e){
- var b=e.target.closest&&e.target.closest('#absBookBtn');
- if(!b)return;e.preventDefault();e.stopPropagation();openBookSearch();
-},true);
-
-addTab();
-var n=0,iv=setInterval(function(){if(addTab()||++n>100)clearInterval(iv)},200);
-})();
-</script>
 </body>
 
 
@@ -7073,7 +6994,7 @@ header.top #absStreak #absShieldBtn{height:32px;padding:0 7px!important;font-siz
 #absChal .cW{min-height:100%;padding-bottom:max(90px,calc(28px + var(--abs-bot)))!important}
 
 @media(max-width:640px){
-  /* First row: navigation, theme, fullscreen and Challenge. Search gets a full-width row so its MCQ/Book controls remain usable; filters + stats follow. */
+  /* First row: navigation, search, theme, fullscreen and Challenge. Second row: filter + stats. */
   header.top .navbtn{order:0!important}
   header.top .sw{order:1!important;min-width:72px!important}
   header.top .themebtn{order:2!important}
@@ -7292,32 +7213,4 @@ html body #scope .lh #showing{display:none!important}
 html body .q:not(#_){content-visibility:visible!important;contain-intrinsic-size:none!important}
 html body header.top:not(#_){will-change:transform;transform:translateZ(0);backface-visibility:hidden}
 html,body{overflow-anchor:none}
-</style>
-
-
-<style id="absalamMobileSearchFix">
-/* Search stays in the main toolbar on phones. Filters get their own second row. */
-.abs-book-in-search{position:absolute;right:5px;top:50%;transform:translateY(-50%);height:30px;min-width:46px;padding:0 10px;border:0;border-radius:8px;background:var(--pri);color:var(--on-pri);font:700 12px var(--ui);cursor:pointer;z-index:3}
-.abs-book-in-search:active{transform:translateY(-50%) scale(.97)}
-html body header.top .sw #search{padding-right:94px!important}
-html body header.top .sw #sclr{right:55px!important}
-html body header.top #absScope,html body #absDrop{display:none!important}
-@media(max-width:640px){
- html body header.top{display:grid!important;grid-template-columns:40px minmax(0,1fr) 40px 40px;grid-template-areas:"menu search chal theme" "filters filters filters filters";align-items:center;column-gap:6px!important;row-gap:7px!important;flex-wrap:unset!important;width:100%!important;}
- html body header.top .navbtn{grid-area:menu;justify-self:start;margin:0!important}
- html body header.top .sw{grid-area:search;display:block!important;flex:none!important;order:0!important;width:100%!important;min-width:0!important;margin:0!important}
- html body header.top .sw #search{width:100%!important;height:40px!important;padding-left:38px!important;padding-right:92px!important;font-size:14px!important}
- html body header.top .sw #sclr{right:54px!important;width:28px;height:28px}
- html body header.top .sk{display:none!important}
- html body header.top .cChalBtn{grid-area:chal;justify-self:center;width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;font-size:0!important}
- html body header.top .cChalBtn::before{content:"⚔";font-size:17px;line-height:1}
- html body header.top .themebtn{grid-area:theme;justify-self:end;width:40px!important;height:40px!important;min-height:40px!important}
- html body header.top #fl{grid-area:filters;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));width:100%!important;max-width:100%!important;min-width:0!important;justify-self:stretch!important;margin:0!important;order:0!important}
- html body header.top #fl button{min-width:0;padding:0 5px!important;font-size:12px!important}
-}
-@media(max-width:350px){
- html body header.top{grid-template-columns:36px minmax(0,1fr) 36px 36px;column-gap:5px!important}
- html body header.top .navbtn,html body header.top .themebtn,html body header.top .cChalBtn{width:36px!important;height:36px!important;min-height:36px!important}
- html body header.top .sw #search{height:38px!important;font-size:13px!important}
-}
 </style>

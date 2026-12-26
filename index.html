@@ -1001,7 +1001,7 @@ tick();setInterval(tick,5000)})();</script>
 <main>
 <header class="top">
 <button class="navbtn" id="navBtn" aria-label="Toggle menu" title="Menu (m)">☰</button>
-<div class="sw"><input id="search" type="search" aria-label="Search questions" placeholder="Search..." autocomplete="off" spellcheck="false" enterkeyhint="search"><kbd class="sk" aria-hidden="true">/</kbd><button class="sclr" id="sclr" type="button" aria-label="Clear search" title="Clear (Esc)" hidden>✕</button></div>
+<div class="sw"><input id="search" type="search" aria-label="Search questions" placeholder="Search..." autocomplete="off" spellcheck="false" enterkeyhint="search"><kbd class="sk" aria-hidden="true">/</kbd><button class="sclr" id="sclr" type="button" aria-label="Clear search" title="Clear (Esc)" hidden>✕</button><button class="abs-book-in-search" id="absBookBtn" type="button" aria-label="Open Department Book search" title="Search the Department Book">Book</button></div>
 <div class="fl" id="fl"><button data-f="all" title="Every question">All</button><button data-f="rep" title="Repeated questions">Repeated</button><button data-f="wrong" title="Questions you answered wrong">Mistakes</button></div>
 <button class="themebtn" id="themeBtn" aria-label="Switch light or dark mode"><span class="ti"></span></button>
 </header>
@@ -6963,20 +6963,12 @@ html body #absStreakHome#absStreakHome .modesw button[data-mode="imp"]::before{c
 }
 html body header.top:not(#_){z-index:40!important}
 header.top .sw{position:relative}
-header.top .sw #search{padding-right:142px!important}
+header.top .sw #search{padding-right:98px!important}
 header.top .sw .sk{display:none!important}
-header.top .sw #sclr{right:108px!important}
-#absScope{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--chip)}
-#absScope button{height:28px;min-width:46px;padding:0 8px;border:0;border-radius:7px;background:none;color:var(--mut);font:700 12px var(--ui);cursor:pointer}
-#absScope button.on{background:var(--ink);color:var(--bg)}
-#absDrop{order:31;flex:1 0 100%;min-width:0;padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--card);}
-#absDrop[hidden]{display:none}
-#absDrop button{display:block;width:100%;padding:9px 11px;border:0;border-radius:8px;background:none;color:var(--ink);text-align:left;font:700 13.5px var(--ui);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#absDrop button small{display:block;font:500 11.5px var(--ui);color:var(--mut)}
-#absDrop button.on{background:var(--chip)}
+header.top .sw #sclr{right:56px!important}
 @media(max-width:640px){
- html body header.top .sw{flex:1 0 100%!important;order:30!important}
- html body header.top .navbtn{margin-right:auto!important}
+ html body header.top .sw{flex:1 1 auto!important;order:0!important;min-width:0!important;width:auto!important}
+ html body header.top .navbtn{margin:0!important}
 }
 #absImp{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);padding-top:var(--abs-top);padding-bottom:var(--abs-bot);font-family:var(--ui)}
 #absImp .imp-head{flex:none;background:var(--card);border-bottom:3px solid var(--c-renal);padding:10px 12px}
@@ -6991,7 +6983,7 @@ header.top .sw #sclr{right:108px!important}
 </style>
 <script id="absImpJs">
 (function(){'use strict';
-var D=document,scope='mcq';
+var D=document;
 function toast(m){try{window.__absToast&&window.__absToast(m)}catch(e){}}
 /* ---------- Important tab ---------- */
 function openImportant(){
@@ -7015,66 +7007,28 @@ window.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('#modeSw button[data-mode="imp"]');
  if(!b)return;e.preventDefault();e.stopPropagation();openImportant();
 },true);
-/* ---------- Search scope: MCQ or Book ---------- */
-function input(){return D.getElementById('search')}
-function syncClear(){var i=input(),on=!!i.value;i.parentNode.classList.toggle('has',on);D.getElementById('sclr').hidden=!on}
-function searchBook(){
- var term=input().value.trim(),btn=D.querySelector('#modeSw button[data-mode="book"]');
+
+/* One Book button lives inside the search field. Typing remains an MCQ search;
+   pressing Book opens the Department Book tab and carries the current term over. */
+function openBookSearch(){
+ var i=D.getElementById('search'),term=i?i.value.trim():'';
+ var btn=D.querySelector('#modeSw button[data-mode="book"]');
  if(!btn){toast('Book is still loading, try again.');return}
- input().blur();btn.click();
+ if(i)i.blur();
+ btn.click();
  if(!term)return;
  var tries=0,t=setInterval(function(){
   var f=D.getElementById('abColQ');
-  if(f){clearInterval(t);f.value=term;f.dispatchEvent(new Event('input',{bubbles:true}));
-}
+  if(f){clearInterval(t);f.value=term;f.dispatchEvent(new Event('input',{bubbles:true}));}
   else if(++tries>100){clearInterval(t);toast('Book opened. Type your word in its search box.')}
  },100);
 }
-var passing=false;
-function setScope(v){
- if(v===scope)return;
- var i=input(),term=i.value;
- if(v==='book'&&term){passing=true;i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));i.value=term;passing=false;syncClear()}
- scope=v;
- D.querySelectorAll('#absScope [data-s]').forEach(function(b){var on=b.dataset.s===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
- drawDrop();
- i.placeholder=v==='book'?'Search the book...':'Search...';
- i.setAttribute('aria-label',v==='book'?'Search the book':'Search questions');
- if(v==='mcq'&&term){i.dispatchEvent(new Event('input',{bubbles:true}))}
-}
-/* in Book mode the typing must not filter the MCQ list */
-window.addEventListener('input',function(e){if(scope==='book'&&!passing&&e.target===input()){e.stopPropagation();syncClear()}},true);
-window.addEventListener('keydown',function(e){if(scope==='book'&&e.key==='Enter'&&e.target===input()){e.preventDefault();e.stopPropagation();d_hide();searchBook()}},true);
-function d_hide(){var d=D.getElementById('absDrop');if(d)d.hidden=true}
-function drawDrop(){
- var d=D.getElementById('absDrop');if(!d)return;var t=input().value.trim();
- var m=d.querySelector('[data-s="mcq"]'),b=d.querySelector('[data-s="book"]');
- m.classList.toggle('on',scope==='mcq');b.classList.toggle('on',scope==='book');
- m.firstChild.textContent='Search in MCQs';
- b.firstChild.textContent=t?'Search the book for \u201c'+t+'\u201d':'Search in Book';
- b.lastChild.textContent=t?'Opens every mention with page numbers':'Type a word, or tap to open the book';
-}
-function addScope(){
- var w=D.querySelector('header.top .sw');if(!w||D.getElementById('absScope'))return;
- var g=D.createElement('div');g.id='absScope';g.setAttribute('role','group');g.setAttribute('aria-label','Search in');
- g.innerHTML='<button type="button" data-s="mcq" class="on" aria-pressed="true">MCQ</button><button type="button" data-s="book" aria-pressed="false">Book</button>';
- var d=D.createElement('div');d.id='absDrop';d.hidden=true;
- d.innerHTML='<button type="button" data-s="mcq"><span></span><small>Filters the questions as you type</small></button><button type="button" data-s="book"><span></span><small></small></button>';
- w.appendChild(g);w.parentNode.appendChild(d);
- function keep(e){e.preventDefault()}
- g.addEventListener('pointerdown',keep);d.addEventListener('pointerdown',keep);
- d.addEventListener('mousedown',keep);g.addEventListener('mousedown',keep);
- g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setScope(b.dataset.s);input().focus();d.hidden=false;drawDrop()});
- d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var v=b.dataset.s;setScope(v);d.hidden=true;
-  if(v==='book')searchBook();else input().focus()});
- var i=input();
- i.addEventListener('focus',function(){d.hidden=false;drawDrop()});
- i.addEventListener('click',function(){d.hidden=false;drawDrop()});
- i.addEventListener('blur',function(){setTimeout(function(){if(D.activeElement!==i)d.hidden=true},200)});
- window.addEventListener('input',function(e){if(e.target===i)drawDrop()},true);
- window.addEventListener('keydown',function(e){if(e.target===i&&(e.key==='Enter'||e.key==='Escape'))d.hidden=true},true);
-}
-addScope();
+D.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('#absBookBtn');
+ if(!b)return;e.preventDefault();e.stopPropagation();openBookSearch();
+},true);
+
+addTab();
 var n=0,iv=setInterval(function(){if(addTab()||++n>100)clearInterval(iv)},200);
 })();
 </script>
@@ -7338,4 +7292,32 @@ html body #scope .lh #showing{display:none!important}
 html body .q:not(#_){content-visibility:visible!important;contain-intrinsic-size:none!important}
 html body header.top:not(#_){will-change:transform;transform:translateZ(0);backface-visibility:hidden}
 html,body{overflow-anchor:none}
+</style>
+
+
+<style id="absalamMobileSearchFix">
+/* Search stays in the main toolbar on phones. Filters get their own second row. */
+.abs-book-in-search{position:absolute;right:5px;top:50%;transform:translateY(-50%);height:30px;min-width:46px;padding:0 10px;border:0;border-radius:8px;background:var(--pri);color:var(--on-pri);font:700 12px var(--ui);cursor:pointer;z-index:3}
+.abs-book-in-search:active{transform:translateY(-50%) scale(.97)}
+html body header.top .sw #search{padding-right:94px!important}
+html body header.top .sw #sclr{right:55px!important}
+html body header.top #absScope,html body #absDrop{display:none!important}
+@media(max-width:640px){
+ html body header.top{display:grid!important;grid-template-columns:40px minmax(0,1fr) 40px 40px;grid-template-areas:"menu search chal theme" "filters filters filters filters";align-items:center;column-gap:6px!important;row-gap:7px!important;flex-wrap:unset!important;width:100%!important;}
+ html body header.top .navbtn{grid-area:menu;justify-self:start;margin:0!important}
+ html body header.top .sw{grid-area:search;display:block!important;flex:none!important;order:0!important;width:100%!important;min-width:0!important;margin:0!important}
+ html body header.top .sw #search{width:100%!important;height:40px!important;padding-left:38px!important;padding-right:92px!important;font-size:14px!important}
+ html body header.top .sw #sclr{right:54px!important;width:28px;height:28px}
+ html body header.top .sk{display:none!important}
+ html body header.top .cChalBtn{grid-area:chal;justify-self:center;width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;font-size:0!important}
+ html body header.top .cChalBtn::before{content:"⚔";font-size:17px;line-height:1}
+ html body header.top .themebtn{grid-area:theme;justify-self:end;width:40px!important;height:40px!important;min-height:40px!important}
+ html body header.top #fl{grid-area:filters;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));width:100%!important;max-width:100%!important;min-width:0!important;justify-self:stretch!important;margin:0!important;order:0!important}
+ html body header.top #fl button{min-width:0;padding:0 5px!important;font-size:12px!important}
+}
+@media(max-width:350px){
+ html body header.top{grid-template-columns:36px minmax(0,1fr) 36px 36px;column-gap:5px!important}
+ html body header.top .navbtn,html body header.top .themebtn,html body header.top .cChalBtn{width:36px!important;height:36px!important;min-height:36px!important}
+ html body header.top .sw #search{height:38px!important;font-size:13px!important}
+}
 </style>

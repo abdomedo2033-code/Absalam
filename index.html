@@ -7001,8 +7001,8 @@ function openImportant(){
  if(window.absCollectClose)window.absCollectClose();
  if(window.absImportantOpen)return window.absImportantOpen();
  if(D.getElementById('absImpData'))return;
- var s=D.createElement('script');s.id='absImpData';s.src='absalam_important.js?v=6';
- s.onload=function(){window.absImportantOpen&&window.absImportantOpen()};
+ var s=D.createElement('script');s.id='absImpData';s.src='absalam_important.js?v=7';
+ s.onload=function(){if(window.absImportantOpen)window.absImportantOpen();else{s.remove();toast('Important file is broken or incomplete. Upload it again.')}};
  s.onerror=function(){s.remove();toast('Important could not load. Check your connection.')};
  D.head.appendChild(s);
 }

@@ -65,7 +65,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, minimum-scale=0.75, user-scalable=yes, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Absalam DIG 206 MCQ Bank — Physiology, Anatomy & Histology practice questions with verified Department Book answers">
-<link rel="preload" href="absalam_mcqs.js?v=26-32" as="script"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://absalam-586e7-default-rtdb.europe-west1.firebasedatabase.app"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" href="absalam_mcqs.js?v=26-33" as="script"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://absalam-586e7-default-rtdb.europe-west1.firebasedatabase.app"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..800&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..800&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&family=Amiri:wght@400;700&display=swap" rel="stylesheet"></noscript>
 <title>Absalam — DIG 206 MCQ Bank</title>
@@ -335,6 +335,7 @@ main{padding:0 16px 80px}
 .q.graded .opt.correct:hover{background:var(--ok-bg);border-color:var(--ok)}
 .q.graded .opt.wrong:hover{background:var(--bad-bg);border-color:var(--bad)}
 }
+#subj{grid-template-columns:repeat(2,1fr)}
 </style>
 <style id="absAdsCss">
 .adslot{display:block;margin:30px auto 6px;padding:10px 0 4px;text-align:center;clear:both;border-top:1px solid var(--line)}
@@ -958,6 +959,7 @@ html body .ak-top .ak-mini,html body .ak-top .ak-x{flex:none}
 @media (min-width:981px) and (max-height:760px) and (hover:hover) and (pointer:fine){#absChal{--z:1.12}}
 html body #absChal#absChal{top:0!important;left:0!important;right:auto!important;bottom:auto!important;width:calc(100vw / var(--z))!important;height:calc(var(--tg-viewport-height,100dvh) / var(--z))!important;max-width:none!important}
 </style>
+<style>/* compact Important header */#absImp .imp-head{padding:5px 8px!important;border-bottom-width:2px!important}#absImp .imp-bar b{font-size:15px!important}#absImp .imp-x{height:28px!important}#absImp .imp-tabs{margin-top:5px!important}#absImp .imp-tabs button{height:30px!important;font-size:12px!important}#absImp .imp-tot,#absImp .imp-cnt{font-size:10px!important}</style>
 </head>
 <body>
 <div class="app">
@@ -983,7 +985,7 @@ html body #absChal#absChal{top:0!important;left:0!important;right:auto!important
 @media(prefers-reduced-motion:reduce){.absCd .cd-dot,.absCd .cd-u b.tick{animation:none}.absCd .cd-bar i{transition:none}}
 </style>
 <div class="absCd" id="absCd" aria-label="Exam countdown"><div class="cd-h"><span class="cd-dot"></span>Exam countdown</div>
-<div class="cd-row" data-t="2026-12-30" data-at="2026-12-30T22:00:00+02:00" data-s="2026-12-15"><div class="cd-t"><span>GIT MCQ exam</span><small>30 Dec 2026 · 10 PM</small></div><div class="cd-u"><div><b>--</b><span>days</span></div><div><b>--</b><span>hours</span></div><div><b>--</b><span>min</span></div></div><div class="cd-bar"><i></i></div></div></div>
+<div class="cd-row" data-t="2026-12-30" data-at="2026-12-30T10:00:00+02:00" data-s="2026-12-15"><div class="cd-t"><span>GIT MCQ exam</span><small>30 Dec 2026 · 10 AM</small></div><div class="cd-u"><div><b>--</b><span>days</span></div><div><b>--</b><span>hours</span></div><div><b>--</b><span>min</span></div></div><div class="cd-bar"><i></i></div></div></div>
 <script>(function(){var rows=document.querySelectorAll('#absCd .cd-row');function P(x){return x.split('-').map(Number)}
 function tick(){var now=Date.now();rows.forEach(function(r){var t=P(r.dataset.t),s=P(r.dataset.s);var T=r.dataset.at?Date.parse(r.dataset.at):new Date(t[0],t[1]-1,t[2]).getTime(),S=new Date(s[0],s[1]-1,s[2]).getTime();var ms=T-now;var u=r.querySelector('.cd-u'),bar=r.querySelector('.cd-bar i');
 if(ms<=0){var done=now-T>=864e5;u.style.display='none';var d=r.querySelector('.cd-done');if(!d){d=document.createElement('div');d.className='cd-done';r.insertBefore(d,r.querySelector('.cd-bar'))}d.textContent=done?'\u2713 Exam finished':'\u2605 Exam day \u2014 good luck!';bar.style.width='100%';return}
@@ -991,7 +993,7 @@ var sec=Math.floor(ms/1e3),v=[Math.floor(sec/86400),Math.floor(sec%86400/3600),M
 v.forEach(function(n,i){var txt=i===0?String(n):(n<10?'0'+n:String(n));if(bs[i].textContent!==txt){bs[i].textContent=txt;bs[i].classList.remove('tick');void bs[i].offsetWidth;bs[i].classList.add('tick')}});
 bar.style.width=Math.max(0,Math.min(100,(now-S)/(T-S)*100)).toFixed(2)+'%'})}
 tick();setInterval(tick,5000)})();</script>
-<div class="srcbox"><div class="gh">Subject</div><div class="seg" id="subj"><button data-subject="phys">Physiology</button><button data-subject="anat">Anatomy</button><button data-subject="histo">Histology</button></div></div><div class="srcbox"><div class="gh">Source of questions</div><div class="chips" id="mode" role="group" aria-label="Source of questions"></div></div>
+<div class="srcbox"><div class="gh">Subject</div><div class="seg" id="subj"><button data-subject="phys">Physiology</button><button data-subject="anat">Anatomy</button><button data-subject="histo">Histology</button><button data-subject="bio">Biochemistry</button></div></div><div class="srcbox"><div class="gh">Source of questions</div><div class="chips" id="mode" role="group" aria-label="Source of questions"></div></div>
 <nav id="nav" aria-label="Topics and subtopics"></nav>
 <div class="tools"><button class="btn" id="hideAll">Hide all</button><button class="btn" id="dhikrBtn">Show / hide dhikr</button><button class="btn" id="clearBm">Clear bookmarks</button><button class="btn" id="resetBtn">Reset progress</button><div class="resetbox" id="resetBox" hidden><button class="btn" data-r="sec">Reset this section</button><button class="btn" data-r="all">Reset everything</button><button class="btn" data-r="no">Cancel</button></div><div class="ankiExportPack"><button class="btn" id="absPdfBtn" type="button" title="Export only the questions currently shown, as a printable PDF">⇩ Export this group to PDF</button><p class="ankiExportNote" id="absPdfNote">Exports the questions currently shown</p><div class="adgate" id="absPdfGate" hidden><div class="hd"><b>🔒 Unlock PDF export</b><i class="free">Ad</i></div><div class="row"><button class="btn pri" data-p="ad"><span>🎬 Watch ad</span><em>unlock 1 export</em></button><button class="btn" data-p="x"><span>Cancel</span><em>later</em></button></div><div class="msg" hidden></div></div></div><!-- Anki export button (disabled): <div class="ankiExportPack"><button class="btn" id="ankiExportBtn" type="button" title="Choose subjects and chapters, then export to Anki">⇩ Choose &amp; export for Anki (.txt)</button><p class="ankiExportNote" id="ankiExportNote">Choose subjects and chapters before exporting</p></div> --><button class="btn" id="absLbBtn" type="button">🏆 Leaderboard — top 20</button><button class="btn" id="absStatsBtn" type="button" style="display:none">📊 Crowd stats — hardest questions</button><button class="btn" id="absAnkiBtn" type="button">🧠 Written — cloze cards</button><button class="btn" id="absVipBtn" type="button">👑 VIP (No Ads)</button><div class="absBuild" id="absBuild">build 26-13 · v9 · <span id="absAdsState" style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted">ads …</span> · <span id="absSyncState">☁ ...</span></div><div class="absStreak" id="absStreak" hidden><span id="absStreakTxt">🔥</span><button class="btn" id="absShieldBtn" type="button" hidden>🛡 Restore streak</button><span id="absScoreWrap">🏆 <b id="absScoreTxt">0</b></span></div></div>
 <p class="save">Progress is saved on this device.</p>
@@ -1015,7 +1017,7 @@ tick();setInterval(tick,5000)})();</script>
 <div id="cards"></div>
 </main>
 </div>
-<script src="absalam_mcqs.js?v=26-32"></script>
+<script src="absalam_mcqs.js?v=26-33"></script>
 
 <!-- Firebase SDK -->
 <script>
@@ -1574,7 +1576,7 @@ tick();setInterval(tick,5000)})();</script>
     }
   });
 </script>
-<script src="absalam_app.js?v=26-33"></script>
+<script src="absalam_app.js?v=26-34"></script>
 <style id="absVirtCss">.qgap{display:block;pointer-events:none}@media print{.qgap{display:none}}</style>
 <script id="absVirtJs">
 /* Question-list windowing.
@@ -2109,6 +2111,7 @@ if(pend().length)poll();
 function gotoQ(num){
  try{num=String(num).toUpperCase();
   var s={Q:'phys',A:'anat',H:'histo'}[num.charAt(0)];
+  if(s==='phys'&&DATA.parts.some(function(p){return p.groups.some(function(q){return q.num===num&&q.subject==='Biochemistry'})}))s='bio';
   if(s&&st.subject!==s){var b=document.querySelector('#subj button[data-subject="'+s+'"]');if(b)b.click()}
   setTimeout(function(){
    try{st.Q=num}catch(e){}
@@ -4569,7 +4572,7 @@ function setup(mode){
  var title=S.mode==='solo'?'Solo vs the clock':S.mode==='live'?'Live duel':'Challenge a friend';
  view(topbar(title,'home')+errBox()+
  '<div class="cCard"><h3>Your name</h3><input class="cInp" id="cName" maxlength="20" value="'+esc(myName())+'"></div>'+
- '<div class="cCard"><h3>Subject</h3>'+seg('sub',[['phys','Physiology'],['anat','Anatomy'],['histo','Histology']],c.sub)+
+ '<div class="cCard"><h3>Subject</h3>'+seg('sub',[['phys','Physiology'],['anat','Anatomy'],['histo','Histology'],['bio','Biochemistry']],c.sub)+
  '<div style="height:10px"></div><h3>Chapter or whole subject</h3><select class="cSel" id="cScope">'+scopeOptions()+'</select></div>'+
  '<div class="cCard"><h3>Time on each clock</h3>'+seg('tm',[[180,'3 min'],[600,'10 min'],[3600,'1 hour'],[0,'\u221e']],c.tm)+'<p class="cNote" style="margin:8px 0 0">\u221e = no clock: no time bonus or penalty, skipping is free, and the knockout rule still applies.</p>'+
  '<div style="height:10px"></div><h3>Questions in the deck</h3>'+seg('n',[[20,'20'],[30,'30'],[50,'50'],[0,'All']],c.n)+'</div>'+
@@ -7028,7 +7031,7 @@ header.top .sw #sclr{right:108px!important}
 var D=document,scope='mcq';
 function toast(m){try{window.__absToast&&window.__absToast(m)}catch(e){}}
 /* ---------- Important tab ---------- */
-var IMP_URL='absalam_important.js?v=11',IMP_CACHE='absimp-v11',IMP_EST=1150000,IMP_LOADING=false;
+var IMP_URL='absalam_important.js?v=12',IMP_CACHE='absimp-v12',IMP_EST=1150000,IMP_LOADING=false;
 function impCloseLoad(){var w=D.getElementById('absImp');if(w)w.remove();D.documentElement.style.overflow='';}
 function impShowLoad(title,msg,pct,meta,showRetry){
  var w=D.getElementById('absImp');
@@ -7260,6 +7263,7 @@ html body header.top:not(#_) #absChalBtn.incoming::after{content:"";position:abs
   transition:background .15s,color .15s,transform .15s;
 }
 #penBtn:active{cursor:grabbing;transform:scale(.95)}
+#penBtn.open{z-index:9061}
 #penBtn.on{background:var(--pri);border-color:var(--pri);color:var(--on-accent,#fff)}
 #penBtn[hidden]{display:none!important}
 #penBtn svg,#penMenu svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
@@ -7374,7 +7378,7 @@ html body header.top:not(#_) #absChalBtn.incoming::after{content:"";position:abs
     btn.hidden = !visible;
     updateMenuLabel();
     if(!visible && !canvas.hidden){
-      canvas.hidden = true; bar.hidden = true; btn.classList.remove('on'); canvas.classList.remove('draw');
+      setOpen(false);
     }
   });
   function mountMenu(){
@@ -7450,18 +7454,24 @@ html body header.top:not(#_) #absChalBtn.incoming::after{content:"";position:abs
     ctx.restore();
   }
 
+  function setPaused(p){
+    state.paused = p; drawing = false;
+    canvas.classList.toggle('draw', !p);
+    btn.classList.toggle('on', !p);
+    var pb = bar.querySelector('[data-act="pause"]');
+    if(pb){ pb.classList.toggle('on', p); pb.textContent = p ? 'Draw' : 'Scroll'; }
+  }
+
   function setOpen(on){
     state.open = on;
     canvas.hidden = !on;
     bar.hidden = !on;
-    btn.classList.toggle('on', on);
+    btn.classList.toggle('open', on);
     if(on){
-      state.paused = false;
-      canvas.classList.add('draw');
-      var pb = bar.querySelector('[data-act="pause"]');
-      if(pb){ pb.classList.remove('on'); pb.textContent = 'Scroll'; }
+      setPaused(false);
       resizeCanvas();
     } else {
+      btn.classList.remove('on');
       canvas.classList.remove('draw');
     }
   }
@@ -7490,10 +7500,7 @@ html body header.top:not(#_) #absChalBtn.incoming::after{content:"";position:abs
       pushUndo();
       ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,canvas.width,canvas.height); ctx.restore();
     } else if(act === 'pause'){
-      state.paused = !state.paused;
-      canvas.classList.toggle('draw', !state.paused);
-      b.classList.toggle('on', state.paused);
-      b.textContent = state.paused ? 'Draw' : 'Scroll';
+      setPaused(!state.paused);
     } else if(act === 'close'){
       setOpen(false);
     }
@@ -7582,7 +7589,8 @@ html body header.top:not(#_) #absChalBtn.incoming::after{content:"";position:abs
         localStorage.setItem(POS_KEY, JSON.stringify({ l: parseFloat(btn.style.left), t: parseFloat(btn.style.top) }));
       }
     } else {
-      setOpen(!state.open);
+      if(!state.open) setOpen(true);
+      else setPaused(!state.paused);
     }
   });
   btn.addEventListener('pointercancel', function(){ dStart = null; moved = false; drop.style.display = 'none'; });
@@ -7715,39 +7723,24 @@ html body header.top:not(#_) #absChalBtn.incoming::after{content:"";position:abs
   function parsePool(){
     if(POOL) return POOL;
     POOL = [];
-    if(typeof window.DATA === 'undefined' && typeof DATA === 'undefined') return POOL;
-    var src = (typeof window.DATA !== 'undefined') ? window.DATA : DATA;
-    var parser = new DOMParser();
+    var banks = {};
+    try{ banks.p = DATA; }catch(e){}
+    try{ banks.a = ANATOMY; }catch(e){}
+    try{ banks.h = HISTO; }catch(e){}
     SUB_META.forEach(function(sm){
-      var raw = src[sm.key];
-      if(typeof raw !== 'string') return;
-      var doc = parser.parseFromString(raw, 'text/html');
-      doc.querySelectorAll('details.m, details.q').forEach(function(d){
-        var txt = (d.textContent || '').toLowerCase();
-        if(txt.indexOf('no settled answer') !== -1) return;
-        var sum = d.querySelector('summary');
-        var ul = d.querySelector('ul');
-        if(!sum || !ul) return;
-        var b = sum.querySelector('b');
-        if(!b) return;
-        var correct = cleanText(b.textContent);
-        if(!correct) return;
-        var sumClone = sum.cloneNode(true);
-        sumClone.querySelectorAll('b, .tgs, mark').forEach(function(el){ el.remove(); });
-        var stem = cleanText(sumClone.textContent);
-        if(!stem) return;
-        var wrongs = [];
-        ul.querySelectorAll('li').forEach(function(li){
-          var t = cleanText(li.textContent);
-          if(t && t !== correct) wrongs.push(t);
-        });
-        if(!wrongs.length) return;
-        POOL.push({
-          sub: sm.key,
-          subLabel: sm.label,
-          stem: stem,
-          correct: correct,
-          opts: [correct].concat(wrongs)
+      var bank = banks[sm.key];
+      if(!bank || !bank.parts) return;
+      bank.parts.forEach(function(part){
+        (part.groups || []).forEach(function(g){
+          if(g.hidden || g.removed || g.cancelled || g.image) return;
+          var opts = g.options || [];
+          var correct = cleanText(opts[g.answer]);
+          var stem = cleanText(g.stem);
+          if(!stem || !correct || opts.length < 2) return;
+          opts = opts.map(cleanText);
+          var fixed = opts.some(function(o){ return /\b(all|none|both|neither)\b|\babove\b|\b[A-E] ?(\+|&|and) ?[A-E]\b/i.test(o); });
+          var bio = g.subject === 'Biochemistry';
+          POOL.push({ sub: bio ? 'b' : sm.key, subLabel: bio ? 'Biochemistry' : sm.label, stem: stem, correct: correct, opts: opts, fixed: fixed });
         });
       });
     });
@@ -7952,7 +7945,7 @@ html body header.top:not(#_) #absChalBtn.incoming::after{content:"";position:abs
     var qs = list.map(function(q){
       return {
         sub: q.sub, subLabel: q.subLabel, stem: q.stem, correct: q.correct,
-        opts: cfg.shuffle ? shuffle(q.opts) : q.opts.slice()
+        opts: (cfg.shuffle && !q.fixed) ? shuffle(q.opts) : q.opts.slice()
       };
     });
     run = {

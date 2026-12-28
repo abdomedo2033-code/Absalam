@@ -521,14 +521,15 @@ const applyExternalReview=()=>{
 };
 
 const st={subject:ld('dig_mcq_subject_v1','phys'),t:'all',j:-1,f:'all',q:'',src:null,m:ld('dig_mcq_mode_v1','topic')};
-if(!['phys','anat','histo'].includes(st.subject))st.subject='phys';
+if(!['phys','anat','histo','bio'].includes(st.subject))st.subject='phys';
 function buildSubjectData(){
  const src=st.subject==='anat'?ANATOMY:st.subject==='histo'?HISTO:DATA,tt=st.subject==='anat'?ANAT_TREE:st.subject==='histo'?HIST_TREE:PHYS_TREE;
  ALL=src.parts.flatMap(p=>p.groups);
+ if(src===DATA)ALL=ALL.filter(q=>(q.subject==='Biochemistry')===(st.subject==='bio'));
  if(st.subject==='histo'){ALL=ALL.filter(q=>tt.some(x=>x[0]===q.topic));}   /* Histology: only the modules covered so far (GIT, Renal) - Reproduction and Endocrine removed */
  BY=Object.fromEntries(ALL.map(q=>[q.num,q]));
  {let _c=0;ALL.forEach(q=>{if(q.hidden){delete q.seq}else{q.seq=++_c}});}
- tree=tt.map(([t,c])=>{const qs=ALL.filter(q=>q.topic===t&&!q.hidden);return{t,c,n:qs.length,subs:[...new Set(qs.map(q=>q.sub))]}});
+ tree=tt.map(([t,c])=>{const qs=ALL.filter(q=>q.topic===t&&!q.hidden);return{t,c,n:qs.length,subs:[...new Set(qs.map(q=>q.sub))]}}).filter(g=>g.n);
  CL=Object.fromEntries(tree.map(g=>[g.t,g.c]));
  SRCGROUPS=st.subject==='anat'?ANAT_SRC:st.subject==='histo'?HIST_SRC:PHYS_SRC;
  ALL.forEach(q=>q.src=SRCGROUPS.filter(g=>SS(q).concat(yearsOf(q)).some(x=>g[1].test(x))).map(g=>g[0]));
@@ -645,7 +646,7 @@ const SRCQ=n=>ALL.filter(q=>!q.hidden&&q.src.includes(n));
 let cur=null,tm=0;
 
 
-const navTopic=()=>`<button class="nv" data-t="all"><span>All questions</span><em>${ALL.filter(q=>!q.hidden).length}</em><u class="mb"><s data-pb="all"></s></u></button>`+(flatTree()?'<div class="allSubs" style="margin:2px 0 8px 14px;padding-left:8px;border-left:2px solid var(--line)">':'')+tree.map((g,gi)=>`<div class="grp ${g.c}" data-t="${g.t}"><button class="nv top" data-t="${g.t}"><i></i><span>${g.t}</span><em id="tp-${gi}"></em><u class="mb"><s data-pb="t:${g.t}"></s></u></button><div class="subs">${(g.subs.length===1&&g.subs[0]===g.t)?'':g.subs.map((s,j)=>`<button class="nv sub" data-t="${g.t}" data-j="${j}"><span>${esc(nm(s))}</span><em>${ALL.filter(q=>!q.hidden&&q.topic===g.t&&q.sub===s).length}</em><u class="mb"><s data-pb="s:${g.t}:${j}"></s></u></button>`).join('')}</div></div>`).join('')+(flatTree()?'</div>':'')+`<div class="sep"></div><div class="bm-nav-group"><button class="nv bmnv" data-bm="1" aria-expanded="false" aria-controls="bmSubjectPicker"><span class="bm-nav-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.75h11a1 1 0 0 1 1 1V21l-6.5-4.3L5.5 21V4.75a1 1 0 0 1 1-1Z"/></svg><span>Bookmarks</span></span><em class="bmN"></em></button><div class="bmSubjectPicker" id="bmSubjectPicker" hidden><div class="gh">Choose a subject</div><button class="nv sub" data-bm-subject="phys"><span>Physiology</span></button><button class="nv sub" data-bm-subject="anat"><span>Anatomy</span></button><button class="nv sub" data-bm-subject="histo"><span>Histology</span></button></div></div>`;
+const navTopic=()=>`<button class="nv" data-t="all"><span>All questions</span><em>${ALL.filter(q=>!q.hidden).length}</em><u class="mb"><s data-pb="all"></s></u></button>`+(flatTree()?'<div class="allSubs" style="margin:2px 0 8px 14px;padding-left:8px;border-left:2px solid var(--line)">':'')+tree.map((g,gi)=>`<div class="grp ${g.c}" data-t="${g.t}"><button class="nv top" data-t="${g.t}"><i></i><span>${g.t}</span><em id="tp-${gi}"></em><u class="mb"><s data-pb="t:${g.t}"></s></u></button><div class="subs">${(g.subs.length===1&&g.subs[0]===g.t)?'':g.subs.map((s,j)=>`<button class="nv sub" data-t="${g.t}" data-j="${j}"><span>${esc(nm(s))}</span><em>${ALL.filter(q=>!q.hidden&&q.topic===g.t&&q.sub===s).length}</em><u class="mb"><s data-pb="s:${g.t}:${j}"></s></u></button>`).join('')}</div></div>`).join('')+(flatTree()?'</div>':'')+`<div class="sep"></div><div class="bm-nav-group"><button class="nv bmnv" data-bm="1" aria-expanded="false" aria-controls="bmSubjectPicker"><span class="bm-nav-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.75h11a1 1 0 0 1 1 1V21l-6.5-4.3L5.5 21V4.75a1 1 0 0 1 1-1Z"/></svg><span>Bookmarks</span></span><em class="bmN"></em></button><div class="bmSubjectPicker" id="bmSubjectPicker" hidden><div class="gh">Choose a subject</div><button class="nv sub" data-bm-subject="phys"><span>Physiology</span></button><button class="nv sub" data-bm-subject="anat"><span>Anatomy</span></button><button class="nv sub" data-bm-subject="histo"><span>Histology</span></button><button class="nv sub" data-bm-subject="bio"><span>Biochemistry</span></button></div></div>`;
 const navSrc=()=>SRCS.map(n=>`<button class="nv src" data-s="${esc(n)}"><span>${esc(n)}</span><em>${SRCQ(n).length}</em><u class="mb"><s data-pb="x:${esc(n)}"></s></u></button>`).join('');
 const grpOpen=new Set();let grpT=null,allShut=false;
 const flatTree=()=>tree.every(g=>g.subs.length===1&&g.subs[0]===g.t); /* Anatomy: the chapters are the subgroups of All */
@@ -733,7 +734,7 @@ function schedRender(){if(!pendingList)return;const tok=pendingList.tok;const ru
 function flushRender(){if(pendingList)renderChunk(1e9)}
 function render(){
  $$('#subj button').forEach(b=>b.classList.toggle('on',b.dataset.subject===st.subject));
- const _sm={phys:{name:'Physiology',icon:'\ud83e\ude7a'},anat:{name:'Anatomy',icon:'\ud83e\uddb4'},histo:{name:'Histology',icon:'\ud83d\udd2c'}}[st.subject]||{name:'Physiology',icon:'\ud83e\ude7a'};document.title='Absalam \u2014 '+_sm.name;
+ const _sm={phys:{name:'Physiology',icon:'\ud83e\ude7a'},anat:{name:'Anatomy',icon:'\ud83e\uddb4'},histo:{name:'Histology',icon:'\ud83d\udd2c'},bio:{name:'Biochemistry',icon:'\ud83e\uddea'}}[st.subject]||{name:'Physiology',icon:'\ud83e\ude7a'};document.title='Absalam \u2014 '+_sm.name;
  const list=ALL.filter(ok).filter(q=>!q.hidden||(st.Q&&q.num===st.Q)),g=tree.find(x=>x.t===st.t);
  const orderMap=new Map(list.map((q,i)=>[q.num,i+1]));
  /* jumped-to question stays in its own place */
@@ -1070,7 +1071,7 @@ $('#cards').addEventListener('click',e=>{
 });
 $('#cards').addEventListener('focusin',e=>{const el=e.target.closest('.q');if(el!==cur){cur&&cur.classList.remove('cur');cur=el;el&&el.classList.add('cur')}});
 function selectSubject(s,bookmarksOnly){
- if(!['phys','anat','histo'].includes(s))return;
+ if(!['phys','anat','histo','bio'].includes(s))return;
  st.subject=s;
  st.t=bookmarksOnly?'bm':'all';st.j=-1;st.f='all';st.q='';st.Q='';st.src=null;st.bmSubject=bookmarksOnly?s:null;
  sv('dig_mcq_subject_v1',st.subject);buildSubjectData();applyExternalReview();__dispPatch();__evPatch();absBetterQuotes();absQuoteFixes();absTerseFix();absExtendQuotes();absKeyFix();absFinalFix();
@@ -1292,7 +1293,7 @@ function ankiFilterEntries(entries,opts){
  });
 }
 function makeAnkiExport(opts){
- {const _cur=st.subject;for(const _s of ['anat','histo','phys']){st.subject=_s;buildSubjectData();applyExternalReview();__dispPatch();__evPatch();absBetterQuotes();absQuoteFixes();absTerseFix();absExtendQuotes();absKeyFix();absFinalFix();}st.subject=_cur;buildSubjectData();applyExternalReview();__dispPatch();__evPatch();absBetterQuotes();absQuoteFixes();absTerseFix();absExtendQuotes();absKeyFix();absFinalFix();}
+ {const _cur=st.subject;for(const _s of ['anat','histo','bio','phys']){st.subject=_s;buildSubjectData();applyExternalReview();__dispPatch();__evPatch();absBetterQuotes();absQuoteFixes();absTerseFix();absExtendQuotes();absKeyFix();absFinalFix();}st.subject=_cur;buildSubjectData();applyExternalReview();__dispPatch();__evPatch();absBetterQuotes();absQuoteFixes();absTerseFix();absExtendQuotes();absKeyFix();absFinalFix();}
  const codeYear={'198':'2026','197':'2025','196':'2024','195':'2023','194':'2022','193':'2021','192':'2020','190':'2018','189':'2017','188':'2016','187':'2015','186':'2014','185':'2013','184':'2012','183':'2011','182':'2010'};
  const entries=[];
  for(const set of ANKI_EXPORT_SETS){

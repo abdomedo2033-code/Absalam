@@ -6,7 +6,7 @@
  */
 'use strict';
 
-var VERSION = 'absalam-v18';
+var VERSION = 'absalam-v19';
 var DATA = 'absdata-v1';                      /* study data: never deleted on a VERSION bump (name must not start with 'absalam-') */
 var SCOPE = self.registration.scope;
 var SHELL_KEY = new URL('index.html', SCOPE).href;
@@ -17,8 +17,8 @@ var LIBS = [
   'https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js'
 ];
 var LOCAL = ['absalam_app.js?v=26-33', 'absalam_extras.js?v=26-16', 'absalam_pdffonts.js?v=1'];   /* app code: keep ?v= the same as in index.html */
-var PRELOAD = ['absalam_mcqs.js?v=26-31', 'absalam_collect.js?v=26-24'];   /* MCQs + Book, saved on first open: same ?v= rule */
-var IS_DATA = /\/absalam_(mcqs|collect|book[a-z0-9_-]*|written|images|slides199|xray)\.(js|json)$/i;
+var PRELOAD = ['absalam_mcqs.js?v=26-32', 'absalam_collect.js?v=26-24'];   /* MCQs + Book, saved on first open: same ?v= rule */
+var IS_DATA = /\/absalam_(mcqs|collect|book[a-z0-9_-]*|written|important|images|slides199|xray)\.(js|json)$/i;
 var STATIC = /\.(js|css|png|jpe?g|gif|webp|svg|ico|woff2?|webmanifest)$/i;
 
 function wait(p, ms) {                       /* resolves undefined if p fails or takes longer than ms */
